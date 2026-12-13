@@ -122,10 +122,21 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 .cc .open{position:absolute;inset:0;z-index:1;border:0;background:none;cursor:pointer;border-radius:inherit}
 .cc a,.cc .sv{position:relative;z-index:2}
 .cvw{position:relative;aspect-ratio:2/1;overflow:hidden}
-.cv{display:block;width:100%;height:100%}
-.cv .art{transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-origin:236px 90px}
-.cc:hover .cv .art{transform:translateY(-4px) scale(1.04)}
-.cv text{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.03em}
+.cv{position:relative;display:block;width:100%;height:100%;background:linear-gradient(135deg,var(--k1),var(--k2));color:#fff;isolation:isolate}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.02);transition:opacity .45s ease,transform .7s cubic-bezier(.2,.7,.2,1);z-index:-1}
+.cv img.ok{opacity:1;transform:none}
+.cv img.ko{display:none}
+.cv::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(0 0 0/0) 38%,rgb(0 0 0/.66))}
+.cc:hover .cv img.ok{transform:scale(1.045)}
+.cv .sg{position:absolute;left:16px;bottom:30px;font:800 30px/1 "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.03em;text-shadow:0 1px 12px rgb(0 0 0/.35)}
+.cv .sg.md{font-size:26px}.cv .sg.sm{font-size:22px}
+.cv small{position:absolute;left:17px;bottom:12px;font-size:12.5px;font-weight:600;opacity:.88}
+.cred{font-size:12px;color:var(--mute);margin:10px 0 0}
+.cred a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.creds{margin-top:28px;font-size:12px;color:var(--mute)}
+.creds summary{cursor:pointer;width:max-content}
+.creds ul{margin:8px 0 0;padding-left:18px;columns:2 260px}
+.creds a{color:inherit}
 .cvw .st{position:absolute;left:12px;top:12px;background:rgb(255 255 255/.94);color:var(--c)}
 .sv{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgb(255 255 255/.94);display:grid;place-items:center;cursor:pointer;transition:transform .2s}
 .sv:hover{transform:scale(1.08)}
@@ -183,6 +194,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
     </div>
     <div class="grid" id="cgrid"></div>
     <p class="asof">Situação em 13 de dezembro de 2026, conforme os sites de notícias de concursos ligados em cada card. Datas e números mudam: confira sempre o edital oficial.</p>
+    <details class="creds" id="creds"><summary>Créditos das fotos</summary><ul></ul></details>
   </div>
 </section>
 
@@ -478,35 +490,33 @@ const Q={port:12,info:6,adm:12,dir:6.9,nadm:4.3,pes:3.4,mat:4.3,arq:7.7,atd:3.4,
 const ST={aberto:['Inscrições abertas','#12a150'],edital:['Edital publicado','#3355ff'],banca:['Banca definida','#c27c00'],autorizado:['Autorizado','#7048e8'],previsto:['Previsto','#6b7080']};
 const ORDER=['aberto','edital','banca','autorizado','previsto'];
 const CONC=[
-{id:'ufba',k:'univ',sg:'UFBA',cl:['#3355ff','#1a2499'],o:'UFBA',c:'Técnico-administrativo em educação',n:'ms',s:'edital',e:1,v:'147',p:'R$ 3.181 a R$ 5.215',b:'Instituto Avalia',w:'Prova em 20 dez 2026',f:'https://folha.qconcursos.com/n/universidade-federal-da-bahia-publica-retificacao-do-concurso-para-tecnico-administrativos-em-educacao',curso:1},
-{id:'ifg',k:'univ',sg:'IFG',cl:['#1098ad','#0a4652'],o:'IFG (Goiás)',c:'Técnico-administrativo em educação',n:'ms',s:'aberto',e:1,v:'36',p:'R$ 2.608 a R$ 5.215',b:'Instituto AOCP',w:'Inscrições até 23 dez · prova 14 fev 2027',f:'https://folha.qconcursos.com/n/instituto-federal-de-educacao-de-goias-abre-concurso-com-36-vagas-para-tecnicos-administrativos-em-educacao'},
-{id:'angra',k:'guarda',sg:'GCM',cl:['#364fc7','#18215c'],o:'Guarda de Angra dos Reis (RJ)',c:'Guarda civil municipal',n:'m',s:'aberto',e:1,v:'200 + 250 reserva',p:'R$ 3.872 + 30% de adicional',b:'IDIB',w:'Inscrições até 21 dez · prova em jan 2027',f:'https://folha.qconcursos.com/n/concurso-guarda-de-angra-dos-reis-rj-2026-edital'},
-{id:'confef',k:'conselho',sg:'CONFEF',cl:['#e64980','#701038'],o:'CONFEF',c:'Assistente administrativo, técnicos e analistas',n:'ms',s:'aberto',e:1,v:'12 no nível médio',p:'R$ 4.240 a R$ 5.615 (médio)',b:'Instituto Quadrix',w:'Inscrições até 11 jan 2027',f:'https://www.agrobase.com.br/concursos/2026/confef-nacional-concurso-1-2026/'},
-{id:'cgu',k:'controle',sg:'CGU',cl:['#7048e8','#2e1975'],o:'CGU',c:'Auditor federal de finanças e controle',n:'s',s:'edital',e:1,v:'60',p:'R$ 20.000',b:'Cebraspe',w:'Prova em 13 dez 2026',f:'https://folha.qconcursos.com/n/concurso-cgu-2026-convocacao-provas'},
-{id:'rfb',k:'fiscal',sg:'Receita',cl:['#f76707','#7d2b00'],o:'Receita Federal',c:'Auditor-fiscal e analista-tributário',n:'s',s:'banca',e:0,v:'146',p:'Até R$ 24 mil',b:'FGV',w:'Edital esperado ainda em dezembro',f:'https://folha.qconcursos.com/n/concurso-receita-federal-2026-banca-contratada'},
-{id:'bacen',k:'banco',sg:'Bacen',cl:['#0c8599','#063a43'],o:'Banco Central',c:'Auditor e técnico',n:'ms',s:'banca',e:0,v:'150',p:'R$ 8.300 a R$ 20.000',b:'FGV',w:'Edital até 30 dez 2026',x:'O Senado aprovou exigir nível superior para técnico; confira o requisito no edital.',f:'https://blog.grancursosonline.com.br/concurso-bacen/'},
-{id:'petro',k:'energia',sg:'Petrobras',cl:['#1c7ed6','#0a3563'],o:'Petrobras',c:'Vários cargos',n:'ms',s:'banca',e:0,v:'1.100 a 1.400 (previsão)',p:'A partir de R$ 5.878 (médio)',b:'Cesgranrio',w:'Sem data de edital',x:'No nível médio, os cargos costumam pedir curso técnico.',f:'https://blog.grancursosonline.com.br/concurso-petrobras-cesgranrio-confirma-certame-em-2026/'},
-{id:'sefaz',k:'fiscal',sg:'Sefaz BA',cl:['#f59f00','#7a4700'],o:'Sefaz Bahia',c:'Auditor fiscal e agente de tributos',n:'s',s:'banca',e:0,v:'187',p:'A confirmar',b:'Definida',w:'Previsto para 2027',f:'https://atarde.com.br/concursos/bahia-define-banca-organizadora-de-concurso-com-187-vagas-na-sefaz-1411115'},
-{id:'pcmg',k:'guarda',sg:'PC MG',cl:['#495057','#141619'],o:'Polícia Civil de MG',c:'Investigador, delegado, perito e médico-legista',n:'s',s:'autorizado',e:0,v:'Até 3.000',p:'A confirmar',b:'A definir',w:'Edital esperado para 2027',f:'https://www.acheconcursos.com.br/noticias/concurso-pc-mg-2027-e-autorizado-e-tem-3-mil-vagas-94953'},
-{id:'pmba',k:'guarda',sg:'PM BA',cl:['#c92a2a','#561010'],o:'PM Bahia',c:'Soldado e oficial',n:'m',s:'previsto',e:0,v:'2.700',p:'A confirmar',b:'A definir',w:'Edital previsto até fev 2027',f:'https://www.direcaoconcursos.com.br/noticias/concurso-pm-ba-edital-ate-fevereiro-2027'},
-{id:'inss',k:'prev',sg:'INSS',cl:['#5f3dc4','#271459'],o:'INSS',c:'Técnico e analista do seguro social',n:'ms',s:'previsto',e:0,v:'10 mil pedidas',p:'R$ 6.355 a R$ 16.770 (carreira)',b:'A definir',w:'Aguarda autorização · previsto para 2027',f:'https://blog.grancursosonline.com.br/concurso-INSS/'}
+{id:'ufba',ph:['2/2e/Reitoria_UFBA%2C_Salvador%2C_March_2014_%2813488351343%29.jpg','Bryn Pinzgauer','CC BY 2.0','center 60%'],k:'univ',sg:'UFBA',cl:['#3355ff','#1a2499'],o:'UFBA',c:'Técnico-administrativo em educação',n:'ms',s:'edital',e:1,v:'147',p:'R$ 3.181 a R$ 5.215',b:'Instituto Avalia',w:'Prova em 20 dez 2026',f:'https://folha.qconcursos.com/n/universidade-federal-da-bahia-publica-retificacao-do-concurso-para-tecnico-administrativos-em-educacao',curso:1},
+{id:'ifg',ph:['3/35/P%C3%A1tio_do_Instituto_Federal_de_Goi%C3%A1s%2C_Campus_Goi%C3%A2nia%2C_agosto_de_2024_%281%29.jpg','Fronteira','CC BY-SA 4.0','center'],k:'univ',sg:'IFG',cl:['#1098ad','#0a4652'],o:'IFG (Goiás)',c:'Técnico-administrativo em educação',n:'ms',s:'aberto',e:1,v:'36',p:'R$ 2.608 a R$ 5.215',b:'Instituto AOCP',w:'Inscrições até 23 dez · prova 14 fev 2027',f:'https://folha.qconcursos.com/n/instituto-federal-de-educacao-de-goias-abre-concurso-com-36-vagas-para-tecnicos-administrativos-em-educacao'},
+{id:'angra',ph:['9/90/1_angra_dos_reis_panorama_2010.jpg','chensiyuan','CC BY-SA 4.0','center'],k:'guarda',sg:'GCM',cl:['#364fc7','#18215c'],o:'Guarda de Angra dos Reis (RJ)',c:'Guarda civil municipal',n:'m',s:'aberto',e:1,v:'200 + 250 reserva',p:'R$ 3.872 + 30% de adicional',b:'IDIB',w:'Inscrições até 21 dez · prova em jan 2027',f:'https://folha.qconcursos.com/n/concurso-guarda-de-angra-dos-reis-rj-2026-edital'},
+{id:'confef',ph:['3/38/Two_people_in_a_gym_using_BOSU_balls.jpg','localfitness.com.au','CC BY-SA 3.0','center 40%'],k:'conselho',sg:'CONFEF',cl:['#e64980','#701038'],o:'CONFEF',c:'Assistente administrativo, técnicos e analistas',n:'ms',s:'aberto',e:1,v:'12 no nível médio',p:'R$ 4.240 a R$ 5.615 (médio)',b:'Instituto Quadrix',w:'Inscrições até 11 jan 2027',f:'https://www.agrobase.com.br/concursos/2026/confef-nacional-concurso-1-2026/'},
+{id:'cgu',ph:['3/38/Sede_da_CGU.jpg','Ascom/CGU','CC BY-SA 4.0','center 45%'],k:'controle',sg:'CGU',cl:['#7048e8','#2e1975'],o:'CGU',c:'Auditor federal de finanças e controle',n:'s',s:'edital',e:1,v:'60',p:'R$ 20.000',b:'Cebraspe',w:'Prova em 13 dez 2026',f:'https://folha.qconcursos.com/n/concurso-cgu-2026-convocacao-provas'},
+{id:'rfb',ph:['3/32/Minist%C3%A9rio_da_Fazenda_2017_03_15_1.jpg','Marcelo Camargo/Agência Brasil','CC BY 2.0','center'],k:'fiscal',sg:'Receita',cl:['#f76707','#7d2b00'],o:'Receita Federal',c:'Auditor-fiscal e analista-tributário',n:'s',s:'banca',e:0,v:'146',p:'Até R$ 24 mil',b:'FGV',w:'Edital esperado ainda em dezembro',f:'https://folha.qconcursos.com/n/concurso-receita-federal-2026-banca-contratada'},
+{id:'bacen',ph:['d/d8/Edif%C3%ADcio_sede_do_Banco_Central_do_Brasil_%2816011634694%29.jpg','Agência Senado','CC BY 2.0','center'],k:'banco',sg:'Bacen',cl:['#0c8599','#063a43'],o:'Banco Central',c:'Auditor e técnico',n:'ms',s:'banca',e:0,v:'150',p:'R$ 8.300 a R$ 20.000',b:'FGV',w:'Edital até 30 dez 2026',x:'O Senado aprovou exigir nível superior para técnico; confira o requisito no edital.',f:'https://blog.grancursosonline.com.br/concurso-bacen/'},
+{id:'petro',ph:['a/ab/Oil_platform_P-51_%28Brazil%29.jpg','Divulgação Petrobras/Agência Brasil','CC BY 3.0 BR','center'],k:'energia',sg:'Petrobras',cl:['#1c7ed6','#0a3563'],o:'Petrobras',c:'Vários cargos',n:'ms',s:'banca',e:0,v:'1.100 a 1.400 (previsão)',p:'A partir de R$ 5.878 (médio)',b:'Cesgranrio',w:'Sem data de edital',x:'No nível médio, os cargos costumam pedir curso técnico.',f:'https://blog.grancursosonline.com.br/concurso-petrobras-cesgranrio-confirma-certame-em-2026/'},
+{id:'sefaz',ph:['8/8b/Pr%C3%A9dio_da_SEFAZ-BA.jpg','Agecom Bahia','CC BY 2.0','center'],k:'fiscal',sg:'Sefaz BA',cl:['#f59f00','#7a4700'],o:'Sefaz Bahia',c:'Auditor fiscal e agente de tributos',n:'s',s:'banca',e:0,v:'187',p:'A confirmar',b:'Definida',w:'Previsto para 2027',f:'https://atarde.com.br/concursos/bahia-define-banca-organizadora-de-concurso-com-187-vagas-na-sefaz-1411115'},
+{id:'pcmg',ph:['d/dc/Belo_Horizonte_%28December_2024%29_275.jpg','Sturm','CC BY-SA 4.0','center 60%'],k:'guarda',sg:'PC MG',cl:['#495057','#141619'],o:'Polícia Civil de MG',c:'Investigador, delegado, perito e médico-legista',n:'s',s:'autorizado',e:0,v:'Até 3.000',p:'A confirmar',b:'A definir',w:'Edital esperado para 2027',f:'https://www.acheconcursos.com.br/noticias/concurso-pc-mg-2027-e-autorizado-e-tem-3-mil-vagas-94953'},
+{id:'pmba',ph:['e/ee/Pm_ba_salvadorIMG_1568.jpg','Igortorres2020','CC BY-SA 4.0','center 78%'],k:'guarda',sg:'PM BA',cl:['#c92a2a','#561010'],o:'PM Bahia',c:'Soldado e oficial',n:'m',s:'previsto',e:0,v:'2.700',p:'A confirmar',b:'A definir',w:'Edital previsto até fev 2027',f:'https://www.direcaoconcursos.com.br/noticias/concurso-pm-ba-edital-ate-fevereiro-2027'},
+{id:'inss',ph:['1/19/Fachada_do_Instituto_Nacional_do_Seguro_Social_%28INSS%29_%2847095608621%29.jpg','Agência Senado','CC BY 2.0','center 55%'],k:'prev',sg:'INSS',cl:['#5f3dc4','#271459'],o:'INSS',c:'Técnico e analista do seguro social',n:'ms',s:'previsto',e:0,v:'10 mil pedidas',p:'R$ 6.355 a R$ 16.770 (carreira)',b:'A definir',w:'Aguarda autorização · previsto para 2027',f:'https://blog.grancursosonline.com.br/concurso-INSS/'}
 ];
 const CAT={univ:'Educação',guarda:'Segurança',conselho:'Conselho profissional',controle:'Controle',fiscal:'Fiscal',banco:'Bancária',energia:'Estatal',prev:'Previdência'};
-const coin=(x,y,r)=>'<ellipse cx="'+x+'" cy="'+(y+6)+'" rx="'+r+'" ry="'+(r*.32)+'" fill="#c98a00"/><rect x="'+(x-r)+'" y="'+y+'" width="'+(2*r)+'" height="6" fill="#e9a800"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(r*.32)+'" fill="#ffd43b"/>';
-const SH='<ellipse cx="236" cy="148" rx="60" ry="6" fill="#000" opacity=".2"/>';
-const ART={
-univ:()=>SH+'<rect x="170" y="130" width="132" height="10" rx="2" fill="#fff"/><rect x="178" y="121" width="116" height="10" rx="2" fill="#fff" opacity=".85"/>'+[186,208,230,252,274].map(x=>'<rect x="'+x+'" y="74" width="12" height="48" rx="2" fill="#fff"/><rect x="'+(x+8)+'" y="74" width="4" height="48" fill="#000" opacity=".1"/>').join('')+'<rect x="176" y="64" width="120" height="11" rx="2" fill="#fff"/><path d="M172 64l64-36 64 36z" fill="#fff"/><circle cx="236" cy="51" r="7" fill="var(--k)"/>',
-guarda:()=>SH+'<path d="M236 20l54 18v41c0 34-23 56-54 68-31-12-54-34-54-68V38z" fill="#fff"/><path d="M236 34l40 13v32c0 26-17 43-40 52-23-9-40-26-40-52V47z" fill="var(--k)"/><path d="M236 58l7.6 15.4 17 2.5-12.3 12 2.9 16.9-15.2-8-15.2 8 2.9-16.9-12.3-12 17-2.5z" fill="#fff"/>',
-fiscal:()=>SH+'<rect x="182" y="22" width="78" height="114" rx="10" fill="#fff"/><rect x="194" y="38" width="42" height="7" rx="3.5" fill="var(--k)"/><rect x="194" y="52" width="54" height="5" rx="2.5" fill="#000" opacity=".12"/><rect x="194" y="62" width="44" height="5" rx="2.5" fill="#000" opacity=".12"/><rect x="196" y="98" width="11" height="26" rx="2" fill="var(--k)" opacity=".45"/><rect x="213" y="86" width="11" height="38" rx="2" fill="var(--k)" opacity=".7"/><rect x="230" y="74" width="11" height="50" rx="2" fill="var(--k)"/>'+coin(284,128,22)+coin(284,116,22)+coin(284,104,22),
-banco:()=>SH+coin(288,118,26)+'<circle cx="226" cy="80" r="46" fill="#e9a800"/><circle cx="222" cy="76" r="46" fill="#ffd43b"/><circle cx="222" cy="76" r="35" fill="none" stroke="#e9a800" stroke-width="4"/><text x="222" y="89" text-anchor="middle" font-size="34" font-weight="800" fill="#a86d00">R$</text>',
-controle:()=>SH+'<rect x="178" y="22" width="78" height="106" rx="10" fill="#fff"/>'+[[40,44],[54,52],[68,38],[82,48]].map(a=>'<rect x="190" y="'+a[0]+'" width="'+a[1]+'" height="6" rx="3" fill="#000" opacity=".12"/>').join('')+'<circle cx="252" cy="96" r="30" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="9"/><path d="M274 118l18 18" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M239 96l9 9 17-19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
-conselho:()=>SH+'<rect x="196" y="78" width="80" height="12" rx="6" fill="#fff"/><rect x="172" y="54" width="16" height="60" rx="5" fill="#fff"/><rect x="190" y="62" width="12" height="44" rx="4" fill="#fff" opacity=".85"/><rect x="284" y="54" width="16" height="60" rx="5" fill="#fff"/><rect x="270" y="62" width="12" height="44" rx="4" fill="#fff" opacity=".85"/><circle cx="236" cy="38" r="15" fill="var(--k)" stroke="#fff" stroke-width="4"/><path d="M236 30v9l5 4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="232" y="16" width="8" height="6" rx="2" fill="#fff"/>',
-energia:()=>'<path d="M150 130c14-6 28-6 42 0s28 6 42 0 28-6 42 0 28 6 42 0v30H150z" fill="#fff" opacity=".25"/><g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M196 94l-8 40M276 94l8 40M222 94v40M250 94v40"/></g><rect x="182" y="84" width="108" height="12" rx="3" fill="#fff"/><path d="M204 84l14-56h6l14 56z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M210 60h22M214 44h14" stroke="#fff" stroke-width="3"/><rect x="250" y="58" width="30" height="26" rx="3" fill="#fff" opacity=".9"/><rect x="270" y="38" width="6" height="22" fill="#fff"/><path d="M273 36c-7-6 0-13 0-20 7 7 7 14 0 20z" fill="#ffb020"/>',
-prev:()=>SH+'<path d="M176 80a60 52 0 0 1 120 0c-8-7-16-7-24 0-8-7-16-7-24 0-8-7-16-7-24 0-8-7-16-7-24 0-8-7-16-7-24 0z" fill="#fff"/><path d="M236 28v-8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'+[[208,104],[236,98],[264,104]].map(a=>'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="9" fill="#fff"/><path d="M'+(a[0]-13)+' '+(a[1]+38)+'v-12a13 13 0 0 1 26 0v12z" fill="#fff" opacity=".9"/>').join('')
-};
+const WM='https://upload.wikimedia.org/wikipedia/commons/thumb/';
+const LIC={'CC BY 2.0':'by/2.0','CC BY-SA 3.0':'by-sa/3.0','CC BY-SA 4.0':'by-sa/4.0','CC BY 3.0 BR':'by/3.0/br'};
+function phFile(c){return c.ph[0].split('/').pop()}
+function phURL(c,w){return WM+c.ph[0]+'/'+w+'px-'+phFile(c)}
 function cover(c,tag){
-  const g='g'+c.id+tag,fs=c.sg.length<=4?40:c.sg.length<=6?32:26;
-  return '<svg class="cv" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" style="--k:'+c.cl[0]+'" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c.cl[0]+'"/><stop offset="1" stop-color="'+c.cl[1]+'"/></linearGradient></defs><rect width="320" height="160" fill="url(#'+g+')"/><circle cx="300" cy="8" r="84" fill="#fff" opacity=".07"/><circle cx="30" cy="172" r="74" fill="#fff" opacity=".06"/><text x="20" y="116" font-size="'+fs+'" font-weight="800" fill="#fff">'+esc(c.sg)+'</text><text x="21" y="138" font-size="13" font-weight="600" fill="#fff" opacity=".8">'+esc(CAT[c.k])+'</text><g class="art">'+ART[c.k]()+'</g></svg>';
+  const fs=c.sg.length<=4?'':c.sg.length<=6?' md':' sm';
+  const img=c.ph?'<img src="'+phURL(c,500)+'" srcset="'+phURL(c,500)+' 500w, '+phURL(c,960)+' 960w" sizes="'+(tag==='d'?'(max-width:640px) 100vw, 560px':'(max-width:700px) 100vw, 380px')+'" alt="" loading="'+(tag==='d'?'eager':'lazy')+'" decoding="async" style="object-position:'+c.ph[3]+'">':'';
+  return '<div class="cv" style="--k1:'+c.cl[0]+';--k2:'+c.cl[1]+'" aria-hidden="true">'+img+'<b class="sg'+fs+'">'+esc(c.sg)+'</b><small>'+esc(CAT[c.k])+'</small></div>';
+}
+function credit(c){
+  if(!c.ph)return '';
+  const name=decodeURIComponent(phFile(c)).replace(/_/g,' ');
+  return '<p class="cred">Foto: <a href="https://commons.wikimedia.org/wiki/File:'+phFile(c)+'" target="_blank" rel="noopener">'+esc(c.ph[1])+'</a>, <a href="https://creativecommons.org/licenses/'+LIC[c.ph[2]]+'/" target="_blank" rel="noopener">'+c.ph[2]+'</a>, via Wikimedia Commons</p>';
 }
 const BM='<svg viewBox="0 0 24 24"><path d="M6.5 4h11v16.5L12 16.8 6.5 20.5z"/></svg>';
 const DIST=[['Conhecimentos específicos',30,'#e8590c'],['Língua Portuguesa',12,'#3355ff'],['Administração Pública',12,'#7048e8'],['Informática',6,'#0b9a8d']];
@@ -674,18 +684,24 @@ function renderConc(){
     const s=ST[c.s];
     return '<article class="cc" style="--i:'+ix+'"><button class="open" type="button" data-o="'+c.id+'" aria-label="Ver detalhes: '+esc(c.o)+'"></button><div class="cvw">'+cover(c,'c')+'<span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><button class="sv" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'" aria-label="Salvar '+esc(c.o)+'">'+BM+'</button></div><div class="cb"><div><h3>'+esc(c.o)+'</h3><div class="cg">'+esc(c.c)+'</div></div><div class="kv"><div><span>Vagas</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca</span><b>'+esc(c.b)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div><div class="ft"><span>'+lvl(c)+'</span>·<span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital ainda')+'</span>'+(c.curso?'<a class="btn pri study" href="#aulas">Estudar aqui</a>':'')+'</div></div></article>';
   }).join('')||'<p style="color:var(--mute)">'+(cf.s?'Você ainda não salvou nenhum concurso. Toque no marcador de um card para salvar.':'Nenhum concurso encontrado.')+'</p>';
+  seeImgs($('cgrid'));
   $('cfilt').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e?String(cf.e):b.dataset.s?String(cf.s):String(b.dataset.n===cf.n)));
   const n=(st.salvos||[]).length;$('cSaved').textContent=n?'Salvos · '+n:'Salvos';
 }
 $('cfilt').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.e)cf.e=!cf.e;else if(b.dataset.s)cf.s=!cf.s;else cf.n=b.dataset.n;renderConc()});
 $('cq').addEventListener('input',e=>{cf.q=e.target.value;renderConc()});
+document.addEventListener('load',e=>{const t=e.target;if(t.tagName==='IMG'&&t.closest('.cv'))t.classList.add('ok')},true);
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.closest('.cv'))t.classList.add('ko')},true);
+function seeImgs(root){root.querySelectorAll('.cv img').forEach(i=>{if(i.complete)i.classList.add(i.naturalWidth?'ok':'ko')})}
+$('creds').querySelector('ul').innerHTML=CONC.filter(c=>c.ph).map(c=>'<li>'+esc(c.o)+': '+credit(c).replace(/^<p class="cred">Foto: /,'').replace(/<\/p>$/,'')+'</li>').join('');
 $('cgrid').addEventListener('click',e=>{const sv=e.target.closest('[data-sv]');if(sv){toggleSave(sv.dataset.sv);return}const o=e.target.closest('[data-o]');if(o)openConc(o.dataset.o)});
 function openConc(id){
   const c=CONC.find(x=>x.id===id);if(!c)return;
   mode='conc';$('modal').hidden=false;$('mBars').innerHTML='';$('mStep').textContent=CAT[c.k];
   $('mTitle').textContent=c.o;$('mSub').textContent=c.c;
   const s=ST[c.s];
-  $('mBody').innerHTML='<div class="dcv">'+cover(c,'d')+'</div><div class="dtags"><span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital ainda')+'</span></div><div class="dkv"><div><span>Vagas</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca</span><b>'+esc(c.b)+'</b></div><div><span>Escolaridade</span><b>'+lvl(c)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div>'+(c.x?'<p class="note" style="color:var(--mute);font-size:14px">'+esc(c.x)+'</p>':'')+'<p class="hint" style="margin-top:16px">Situação em 13 de dezembro de 2026. Confira sempre o edital oficial.</p>';
+  $('mBody').innerHTML='<div class="dcv">'+cover(c,'d')+'</div><div class="dtags"><span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital ainda')+'</span></div><div class="dkv"><div><span>Vagas</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca</span><b>'+esc(c.b)+'</b></div><div><span>Escolaridade</span><b>'+lvl(c)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div>'+(c.x?'<p class="note" style="color:var(--mute);font-size:14px">'+esc(c.x)+'</p>':'')+'<p class="hint" style="margin-top:16px">Situação em 13 de dezembro de 2026. Confira sempre o edital oficial.</p>'+credit(c);
+  seeImgs($('mBody'));
   $('mFoot').innerHTML='<button class="btn" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'">'+(isSaved(c.id)?'Salvo':'Salvar')+'</button><a class="btn" href="'+esc(c.f)+'" target="_blank" rel="noopener">Ver fonte</a>'+(c.curso?'<a class="btn pri" href="#aulas" id="dStudy">Estudar aqui</a>':'');
   $('mBody').parentElement.scrollTop=0;setTimeout(()=>$('mClose').focus({preventScroll:true}),60);
 }
