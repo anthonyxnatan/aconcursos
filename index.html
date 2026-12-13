@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aconcursos</title>
+<meta name="claude:search" content="Plataforma de estudos para concurso público no estilo de um cursinho online, com videoaulas gratuitas do YouTube por disciplina e assunto. Tem página inicial com os principais concursos de nível médio e superior e a situação de cada edital, cadastro de conta e um cronograma de estudos montado a partir das horas livres e da afinidade com cada matéria. Inclui também o edital e o resumo dos assuntos da prova.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1015);--card:light-dark(#f5f6f8,#171a22);--ink:light-dark(#11131a,#eef0f6);--mute:light-dark(#6b7080,#9399ab);--line:light-dark(#e8eaef,#252935);--acc:light-dark(#3355ff,#7d93ff);--tint:light-dark(#eef1ff,#1d2240);--ok:light-dark(#12a150,#3fd17f);--warn:light-dark(#b45309,#f5a524);--r:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.1;margin:0;letter-spacing:-.02em}
+a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;transition:transform .15s,background .2s,color .2s,border-color .2s}
+.btn:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.btn:active{transform:scale(.97)}
+.btn svg{width:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.on{background:color-mix(in srgb,var(--ok) 14%,var(--bg));color:var(--ok);border-color:transparent}
+.btn[hidden]{display:none}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 21px "Plus Jakarta Sans",sans-serif;letter-spacing:-.03em;margin-right:auto}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:19px}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:4px}
+.seg a{text-decoration:none;color:var(--mute);font-weight:500;font-size:15px;padding:0 16px;height:40px;display:flex;align-items:center;border-radius:999px;transition:color .2s,background .2s,box-shadow .2s}
+.seg a:hover{color:var(--ink)}
+.seg a[aria-current]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.08),0 2px 8px rgb(0 0 0/.06)}
+.acct{display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px}
+.acct.out{padding:0 18px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.av{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 14px "Plus Jakarta Sans",sans-serif}
+@media(max-width:820px){.top .seg{display:none}.acct .nm{display:none}.acct{padding:0 6px}.acct.out{padding:0 16px}}
+.tabbar{display:none}
+@media(max-width:820px){
+  .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;z-index:20;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px max(6px,env(safe-area-inset-bottom))}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:12px;font-weight:500;color:var(--mute);padding:6px 0;border-radius:12px}
+  .tabbar a[aria-current]{color:var(--acc)}
+  .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  body{padding-bottom:76px}
+}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#inicio"><span class="mark">A</span>Aconcursos</a>
+    <nav class="seg" id="nav" aria-label="Seções">
+      <a href="#inicio">Início</a>
+      <a href="#aulas">Aulas</a>
+      <a href="#cronograma">Cronograma</a>
+      <a href="#edital">Edital</a>
+    </nav>
+    <button class="acct out" id="acct" type="button">Criar conta</button>
+  </div>
+</header>
+<nav class="tabbar" id="tabbar" aria-label="Seções">
+  <a href="#inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Início</a>
+  <a href="#aulas"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Aulas</a>
+  <a href="#cronograma"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Cronograma</a>
+  <a href="#edital"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Edital</a>
+</nav>
+
+<style>
+.view{animation:in .35s ease}
+.view[hidden]{display:none}
+.hero{background:var(--acc);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(32px,5vw,64px)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.04}
+.hero p{font-size:18px;opacity:.85;margin:16px 0 26px;max-width:46ch}
+.hero .btn{border-color:transparent}
+.hero .btn.w{background:#fff;color:#1a2bd0}
+.hero .btn.g{background:rgb(255 255 255/.14);color:#fff}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap}
+.today{background:var(--bg);color:var(--ink);border-radius:var(--r);padding:20px;box-shadow:0 24px 60px -20px rgb(0 0 30/.45)}
+.today header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.today header b{font:700 18px "Plus Jakarta Sans",sans-serif}
+.today header span{font-size:14px;color:var(--mute)}
+.blk{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.blk i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.blk div{flex:1}
+.blk small{display:block;color:var(--mute);font-size:13px}
+.blk em{font-style:normal;font-size:14px;color:var(--mute);flex:none}
+.hero .today .sample,.sample{font-size:13px;color:var(--mute);opacity:1;margin:10px 0 0;max-width:none}
+.sec{padding-block:clamp(32px,5vw,56px)}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:20px}
+.sh h2{font-size:clamp(26px,3.4vw,36px)}
+.sh p{margin:6px 0 0;color:var(--mute)}
+.filt{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:15px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.chip svg{width:14px;stroke:var(--ok);stroke-width:3;fill:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.cc{border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;animation:in .35s ease;transition:border-color .2s,box-shadow .2s}
+.cc:hover{border-color:color-mix(in srgb,var(--ink) 22%,transparent);box-shadow:0 10px 30px -18px rgb(0 0 0/.3)}
+.cc .t{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cc h3{font-size:20px}
+.cc .cg{color:var(--mute);font-size:15px;margin-top:4px}
+.st{flex:none;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);white-space:nowrap}
+.kv{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.kv span{display:block;font-size:12px;color:var(--mute)}
+.kv b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+.when{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
+.when svg{width:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:2}
+.cc .ft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.cc .ft a{margin-left:auto}
+.cc .note{font-size:13px;color:var(--mute);margin:-4px 0 0}
+.ed{font-weight:600}.ed.y{color:var(--ok)}
+.study{height:38px;font-size:14px;padding:0 14px}
+.asof{font-size:13px;color:var(--mute);margin-top:18px}
+</style>
+<main>
+<section class="view" id="v-inicio">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1 id="hTitle">Estude para o seu concurso com um plano feito para você</h1>
+        <p id="hSub">Aulas gratuitas organizadas por disciplina e um cronograma montado a partir das suas horas livres e das matérias em que você tem mais dificuldade.</p>
+        <div class="acts" id="hActs"></div>
+      </div>
+      <div class="today" id="hToday"></div>
+    </div>
+  </div>
+  <div class="wrap sec">
+    <div class="sh">
+      <div><h2>Concursos em destaque</h2><p>Os principais editais abertos e previstos de nível médio e superior.</p></div>
+      <div class="filt" id="cfilt">
+        <button class="chip" type="button" data-n="todos" aria-pressed="true">Todos</button>
+        <button class="chip" type="button" data-n="m" aria-pressed="false">Nível médio</button>
+        <button class="chip" type="button" data-n="s" aria-pressed="false">Nível superior</button>
+        <button class="chip" type="button" data-e="1" aria-pressed="false">Edital publicado</button>
+      </div>
+    </div>
+    <div class="grid" id="cgrid"></div>
+    <p class="asof">Situação em 13 de dezembro de 2026, conforme os sites de notícias de concursos ligados em cada card. Datas e números mudam: confira sempre o edital oficial.</p>
+  </div>
+</section>
+
+<style>
+.inner{padding-block:28px 56px}
+.course{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.course h1{font-size:clamp(26px,3.6vw,38px)}
+.course p{margin:6px 0 0;color:var(--mute)}
+.course p b{color:var(--acc);font-weight:600}
+.ring{position:relative;width:64px;height:64px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--ok);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:700 15px "Plus Jakarta Sans",sans-serif}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 2px 18px;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chips .chip{scroll-snap-align:start}
+.sep{flex:none;width:1px;background:var(--line);margin:6px 4px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+@media(max-width:920px){.stage{grid-template-columns:minmax(0,1fr)}}
+.player{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0b0c12;box-shadow:0 20px 50px -24px rgb(0 0 0/.45)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ph{position:absolute;inset:0;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 45%,#05060a));display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,3.5vw,36px);animation:in .4s ease;overflow:hidden}
+.ph::before,.ph::after{content:"";position:absolute;border-radius:50%;background:rgb(255 255 255/.08)}
+.ph::before{width:62%;aspect-ratio:1;right:-14%;top:-38%}
+.ph::after{width:34%;aspect-ratio:1;right:16%;bottom:-30%;background:rgb(255 255 255/.06)}
+.ph span{position:relative;font-size:14px;opacity:.8}
+.ph h3{position:relative;font-size:clamp(22px,3.4vw,38px);max-width:24ch;margin-top:6px}
+.play{position:absolute;z-index:1;top:42%;left:50%;translate:-50% -50%;width:76px;height:76px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 10px 30px rgb(0 0 0/.3);transition:transform .2s ease}
+.play:hover{transform:scale(1.07)}
+.play svg{width:24px;margin-left:4px;fill:var(--c)}
+.info{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px 20px;padding:20px 4px 0}
+.info p{margin:0 0 4px;color:var(--mute);font-size:14px}
+.info h2{font-size:clamp(20px,2.4vw,26px)}
+.acts2{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.acts2{width:100%}.acts2 .btn{flex:1;padding:0 10px}}
+.plist{background:var(--card);border-radius:var(--r);padding:18px 10px 10px;position:sticky;top:88px;max-height:calc(100vh - 110px);display:flex;flex-direction:column}
+@media(max-width:920px){.plist{position:static;max-height:none}}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 10px}
+.phead b{font:700 17px "Plus Jakarta Sans",sans-serif}
+.phead span{font-size:14px;color:var(--mute)}
+.pbar{height:4px;border-radius:4px;background:var(--line);margin:12px 10px 8px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--ok);border-radius:4px;transition:width .5s ease}
+.plist ol{list-style:none;margin:0;padding:0;overflow-y:auto;scrollbar-width:thin}
+.plist li{display:flex;align-items:center;gap:4px;border-radius:12px;transition:background .2s}
+.plist li:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.plist li.cur{background:var(--bg);box-shadow:0 1px 3px rgb(0 0 0/.08)}
+.dot{flex:none;width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.dot span{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--mute);transition:background .2s,border-color .2s}
+.dot:hover span{border-color:var(--ok)}
+.dot[aria-pressed=true] span{background:var(--ok);border-color:var(--ok)}
+.dot svg{width:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.it{flex:1;text-align:left;border:0;background:none;cursor:pointer;padding:10px 10px 10px 0;font-size:15px;line-height:1.35}
+.it small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.cur .it{font-weight:600}
+li.done .it{color:var(--mute)}
+</style>
+<section class="view wrap inner" id="v-aulas" hidden>
+  <div class="course">
+    <div>
+      <h1>Assistente em Administração</h1>
+      <p>UFBA 2026 · <b id="count"></b></p>
+    </div>
+    <div class="ring" title="Progresso geral"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" id="ringFg" cx="32" cy="32" r="27"/></svg><span id="ringTxt">0%</span></div>
+  </div>
+  <div class="chips" id="chips" role="toolbar" aria-label="Disciplinas"></div>
+  <div class="stage">
+    <div>
+      <div class="player" id="player"></div>
+      <div class="info">
+        <div><p id="curDisc"></p><h2 id="curTitle"></h2></div>
+        <div class="acts2">
+          <button class="btn" id="mark" type="button"></button>
+          <a class="btn" id="yt" href="#" target="_blank" rel="noopener" aria-label="Abrir no YouTube"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>YouTube</a>
+          <button class="btn pri" id="next" type="button">Próxima<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <aside class="plist">
+      <div class="phead"><b id="pName"></b><span id="pCount"></span></div>
+      <div class="pbar"><i id="pBar"></i></div>
+      <ol id="list"></ol>
+    </aside>
+  </div>
+</section>
+
+<style>
+.empty{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;background:var(--card);border-radius:var(--r);padding:clamp(24px,4vw,48px)}
+@media(max-width:760px){.empty{grid-template-columns:minmax(0,1fr)}}
+.empty h1{font-size:clamp(28px,4vw,42px)}
+.empty p{color:var(--mute);font-size:17px;margin:12px 0 24px}
+.empty ol{margin:0 0 24px;padding-left:20px;color:var(--mute)}
+.empty li{margin:4px 0}
+.cal{background:var(--bg);border-radius:16px;padding:16px;box-shadow:0 20px 50px -24px rgb(0 0 0/.3)}
+.ch{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}
+.ch h1{font-size:clamp(28px,4vw,40px)}
+.ch p{margin:6px 0 0;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.stats div{background:var(--card);border-radius:16px;padding:16px}
+.stats b{display:block;font:700 clamp(24px,3vw,32px) "Plus Jakarta Sans",sans-serif}
+.stats span{font-size:14px;color:var(--mute)}
+.stats .bad b{color:var(--warn)}
+.days{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.day{border:1px solid var(--line);border-radius:var(--r);padding:18px;animation:in .35s ease}
+.day.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--tint)}
+.day header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.day header b{font:700 17px "Plus Jakarta Sans",sans-serif}
+.day header span{font-size:14px;color:var(--mute)}
+.day .free{color:var(--mute);font-size:15px;padding:10px 0 0;margin:0}
+.day.exam{background:var(--acc);color:#fff;border-color:var(--acc)}
+.day.exam header span{color:rgb(255 255 255/.8)}
+.day.exam p{margin:6px 0 0;opacity:.9}
+.row2{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:4px 0}
+.row2 .dot{width:40px;height:40px}
+.row2 .tx{flex:1;padding:6px 0}
+.row2 .tx small{display:block;color:var(--mute);font-size:13px}
+.row2 .tx i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.row2.done .tx{color:var(--mute);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 60%,transparent)}
+.row2 .go{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;cursor:pointer;flex:none}
+.row2 .go svg{width:14px;fill:var(--ink);margin-left:2px}
+.row2 .ic{width:40px;flex:none;display:grid;place-items:center}
+.row2 .ic svg{width:18px;fill:none;stroke:var(--mute);stroke-width:2}
+.warnbox{border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 8%,var(--bg));border-radius:16px;padding:16px 18px;margin-bottom:20px}
+.warnbox b{color:var(--warn)}
+.warnbox p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.more{margin-top:16px}
+</style>
+<section class="view wrap inner" id="v-cronograma" hidden>
+  <div id="crono"></div>
+</section>
+
+<style>
+.hd{font-size:clamp(28px,4vw,44px)}
+.lead{color:var(--mute);margin:10px 0 0;max-width:56ch;font-size:17px}
+.doc{display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:var(--r);padding:clamp(20px,3.5vw,36px)}
+.doc>svg{width:76px;flex:none}
+.doc>div{flex:1 1 300px}
+.doc p{margin:8px 0 18px;color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:16px 0 40px}
+.facts div{border:1px solid var(--line);border-radius:16px;padding:18px}
+.facts span{display:block;font-size:14px;color:var(--mute)}
+.facts b{display:block;font:700 20px/1.25 "Plus Jakarta Sans",sans-serif;margin-top:4px}
+.facts small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.tl{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.tl::before{content:"";position:absolute;left:10%;right:10%;top:11px;height:2px;background:var(--line)}
+.tl li{position:relative;text-align:center;padding:0 6px}
+.tl i{display:grid;place-items:center;width:24px;height:24px;margin:0 auto 12px;border-radius:50%;background:var(--bg);border:2px solid var(--line);position:relative}
+.tl .past i{background:var(--ok);border-color:var(--ok)}
+.tl .past i svg{width:12px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.tl .now i{border-color:var(--acc);box-shadow:0 0 0 6px var(--tint)}
+.tl .now i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{display:block;font:700 17px "Plus Jakarta Sans",sans-serif}
+.tl .now b{color:var(--acc)}
+.tl span{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+@media(max-width:700px){.tl{grid-template-columns:minmax(0,1fr);gap:0}.tl::before{left:11px;right:auto;top:12px;bottom:12px;width:2px;height:auto}.tl li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 16px;text-align:left;padding:0 0 22px}.tl i{margin:0;grid-row:span 2}}
+.rs{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start;margin-top:24px}
+@media(max-width:860px){.rs{grid-template-columns:minmax(0,1fr);gap:28px}}
+.dist{background:var(--card);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline}
+.row b{font-weight:600}
+.row em{font:700 22px "Plus Jakarta Sans",sans-serif;font-style:normal}
+.row div{grid-column:1/-1;height:10px;border-radius:10px;background:var(--line);overflow:hidden}
+.row div i{display:block;height:100%;border-radius:10px;background:var(--c)}
+.dist p{margin:0;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+.grp{font-size:14px;color:var(--mute);font-weight:600;margin:22px 4px 8px}
+.grp:first-child{margin-top:0}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:60px;cursor:pointer;padding:0 4px;font-weight:600;font-size:17px}
+summary::-webkit-details-marker{display:none}
+summary i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+summary span{margin-left:auto;font-weight:400;font-size:14px;color:var(--mute)}
+summary svg{width:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;transition:transform .25s}
+details[open] summary svg{transform:rotate(180deg)}
+details ul{margin:0;padding:0 4px 18px 26px;columns:2 240px;column-gap:28px;animation:in .3s ease}
+details li{margin:0 0 6px;break-inside:avoid}
+.fine{color:var(--mute);font-size:13px;margin-top:20px}
+</style>
+<section class="view wrap inner" id="v-edital" hidden>
+  <div class="doc">
+    <svg viewBox="0 0 76 94" aria-hidden="true"><path d="M8 2h44l22 22v62a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill="#fff" stroke="#dfe3ee"/><path d="M52 2v16a6 6 0 0 0 6 6h16z" fill="#c9d3ff"/><rect x="14" y="40" width="46" height="5" rx="2.5" fill="#3355ff"/><rect x="14" y="52" width="38" height="5" rx="2.5" fill="#c9d3ff"/><rect x="14" y="64" width="42" height="5" rx="2.5" fill="#c9d3ff"/><rect x="14" y="76" width="26" height="5" rx="2.5" fill="#c9d3ff"/></svg>
+    <div>
+      <h1 class="hd">Edital nº 007/2026</h1>
+      <p>Concurso da UFBA para técnico-administrativos em educação, organizado pelo Instituto Avalia.</p>
+      <a class="btn pri" href="https://arquivos-site.avalia.org.br/publicacoes/6b2ced20-4cdd-4cdb-8ad4-acbf42247cf2.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Abrir o edital em PDF</a>
+    </div>
+  </div>
+  <div class="facts">
+    <div><span>Cargo</span><b>Assistente em Administração</b><small>Código 201 · nível médio</small></div>
+    <div><span>Prova</span><b>20 de dezembro</b><small>Pela manhã · 4 horas</small></div>
+    <div><span>Vagas</span><b>147</b><small>No concurso, após retificação</small></div>
+    <div><span>Remuneração</span><b>R$ 3.181 a R$ 5.215</b><small>Faixa do concurso</small></div>
+  </div>
+  <h2 style="font-size:24px">Datas</h2>
+  <ol class="tl" id="tl"></ol>
+  <h2 style="font-size:24px;margin-top:48px">60 questões e uma redação</h2>
+  <p class="lead">Metade da prova objetiva é de conhecimentos específicos. Toque numa disciplina para ver os assuntos.</p>
+  <div class="rs">
+    <div class="dist" id="dist"></div>
+    <div id="acc"></div>
+  </div>
+  <p class="fine">O edital teve retificações. Confira sempre a versão final no <a href="https://www.avalia.org.br" target="_blank" rel="noopener">site do Instituto Avalia</a>.</p>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding-block:20px}
+.modal{position:fixed;inset:0;z-index:50;background:rgb(8 10 20/.5);display:grid;place-items:center;padding:16px;animation:fade .2s ease}
+.modal[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.sheet{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--bg);border-radius:24px;padding:24px;animation:in .3s ease;box-shadow:0 30px 80px -20px rgb(0 0 0/.5)}
+@media(max-width:560px){.modal{place-items:end stretch;padding:0}.sheet{border-radius:24px 24px 0 0;max-height:92dvh;padding:20px 18px max(20px,env(safe-area-inset-bottom))}}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.mh span{font-size:14px;color:var(--mute)}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-size:22px;line-height:1}
+.steps{display:flex;gap:6px;margin-bottom:18px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background .3s}
+.steps i.on{background:var(--acc)}
+.sheet h2{font-size:26px}
+.sheet .sub{color:var(--mute);margin:6px 0 18px}
+.fld{display:block;margin-bottom:16px}
+.fld span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.fld input,.fld select{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+.fld input:focus,.fld select:focus{outline:3px solid var(--tint);border-color:var(--acc)}
+.hint{font-size:14px;color:var(--mute);background:var(--card);border-radius:12px;padding:12px 14px;margin:0}
+.err{color:#d6336c;font-size:14px;margin:-8px 0 12px}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pre button{height:38px;font-size:14px}
+.av7{display:flex;flex-direction:column}
+.dr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.dr b{font-weight:500}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:20px;line-height:1}
+.stp output{width:64px;text-align:center;font-weight:600}
+.tot{display:flex;justify-content:space-between;padding:14px 0 0;font-weight:600}
+.af{padding:10px 0;border-bottom:1px solid var(--line)}
+.af>div:first-child{display:flex;align-items:center;gap:8px;font-weight:500;margin-bottom:8px}
+.af i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.sc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sc button{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;transition:background .15s,color .15s}
+.sc button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.mf{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+.mf .btn{min-width:120px}
+.me{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.me .av{width:52px;height:52px;font-size:22px}
+.me b{font:700 20px "Plus Jakarta Sans",sans-serif;display:block}
+.me span{color:var(--mute);font-size:14px}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu .btn{justify-content:flex-start;width:100%}
+.menu .del{color:#d6336c}
+</style>
+<footer><div class="wrap">Aconcursos é gratuito. As aulas são vídeos públicos do YouTube, de outros canais, exibidos no player oficial. Sem ligação com a UFBA, com as bancas ou com os órgãos citados.</div></footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="mh"><span id="mStep"></span><button class="x" id="mClose" type="button" aria-label="Fechar">×</button></div>
+    <div class="steps" id="mBars"></div>
+    <h2 id="mTitle"></h2>
+    <p class="sub" id="mSub"></p>
+    <div id="mBody"></div>
+    <div class="mf" id="mFoot"></div>
+  </div>
+</div>
+
+<script>
+{
+const D=[
+{id:'port',g:'Gerais',c:'#3355ff',n:'Língua Portuguesa',a:[
+['Compreensão e interpretação de textos','z0PX0-KjI6U'],['Tipos textuais e gêneros textuais','h0CKy8IFxh4'],['Ortografia e acentuação','lZb8yx7oSm8'],['Coesão e coerência','f1vCAm294i8'],['Morfossintaxe','ltrzPijgKi4'],['Pontuação','G8Stjzy-87k'],['Concordância verbal e nominal','J83S10smTgA'],['Regência verbal e nominal','Ul6rogRczCs'],['Crase','5uMooAjtVis'],['Colocação pronominal','6zsVwix7Uh0'],['Semântica e figuras de linguagem','yiNBsB6hfPo'],['Reescrita de frases e parágrafos','7QowcblsmbM'],['Variação linguística','ep5iOBV0w5w'],['Redação oficial','qZUgL3YbUrs']]},
+{id:'info',g:'Gerais',c:'#0b9a8d',n:'Informática',a:[
+['Conceitos básicos de informática','muheWXjnHvA'],['Windows 10','873JmQ2c6SE'],['Gerenciamento de arquivos e pastas','873JmQ2c6SE','Mesma aula do Windows 10'],['Word, Excel e PowerPoint','N8tizX5Wvl4'],['Outlook e correio eletrônico','kO7kwla_-4I'],['Navegadores Chrome e Firefox','tlq2iHgG-h0'],['Ferramentas de busca','3TOFZzh1tQY'],['Computação em nuvem','e3rQ373LnC0'],['Internet, intranet e extranet','6G_onNf0IMc'],['Phishing, senhas e autenticação','RuIYXkJAURQ'],['Vírus, ransomware e malwares','mOMKbwUNplE'],['Antivírus, firewall e backup','mOMKbwUNplE','Mesma aula de malwares']]},
+{id:'adm',g:'Gerais',c:'#7048e8',n:'Administração Pública',a:[
+['Constituição: Administração Pública','mEzbwu5Fin0'],['Estrutura da Administração Federal','zjmdP5ZGLak'],['Agentes públicos','CNr2Nt50WOA'],['Lei 8.112/1990','Ac7n8LNkw1E'],['Código de Ética (Decreto 1.171/1994)','00izlYOFbWw'],['Improbidade (Lei 8.429/1992)','QwNcy04oq8I'],['Processo administrativo (Lei 9.784/1999)','XvYfFz48T3M'],['Acesso à informação (Lei 12.527/2011)','kdj7QA1z5ms'],['LGPD (Lei 13.709/2018)','QRIGXoIiZ_8'],['Licitações (Lei 14.133/2021)','C90eLjVvBy0'],['Decreto 9.830/2019','I1mxo9zUf6M'],['Governo digital (Lei 14.129/2021)','RZtPqpm-ank'],['Lei de Arquivos (Lei 8.159/1991)','2y7D3svm9wU'],['Materiais e patrimônio','qBz4RoIn7Aw'],['Sustentabilidade (A3P)','JuEcOCVjTOs'],['Carta de Serviços ao Usuário','U9VX-1uyj0A'],['Redação oficial','sl1AW-mIGfI'],['Instituições Federais de Ensino Superior',null,'Sem vídeo · estude pelo texto'],['Estatuto da UFBA',null,'Sem vídeo · leia no site da UFBA']]},
+{id:'dir',g:'Específicos',c:'#e8590c',n:'Direito Administrativo',a:[
+['Estado, governo e princípios','FTtZ2vp5-KI'],['Administração direta e indireta','R2NHZhQ3hFw'],['Cargo, emprego e função','sJ5uFUZdU3g'],['Poderes administrativos e abuso de poder','l0YNZxpTZ34'],['Serviços públicos','rOREQ4OwKtA'],['Controle da Administração','a_Jq4UE1APw'],['Responsabilidade civil do Estado','fS0LrjO5Wfs'],['Licitações: modalidades, dispensa e inexigibilidade','S3KsJvJTWnw']]},
+{id:'nadm',g:'Específicos',c:'#d6336c',n:'Noções de Administração',a:[
+['Estrutura organizacional e departamentalização','8V3fHbW2oUg'],['Processo organizacional','WRd6Ig9zV1U'],['Gestão de processos','6JQZuURiUrc'],['Gestão da qualidade','-qE97fo-R3o'],['Gestão de projetos','q2A5CzvctFY']]},
+{id:'pes',g:'Específicos',c:'#c27c00',n:'Gestão de Pessoas',a:[
+['Conceitos de gestão de pessoas','2fBypccQLCo'],['Funções da área de pessoas','mKlGh256VTA'],['Motivação','pwXjSZiEmzU'],['Liderança','6dJyysPLq0s']]},
+{id:'mat',g:'Específicos',c:'#1c7ed6',n:'Recursos Materiais',a:[
+['Classificação de materiais','ZPxibqZF8Ao'],['Gestão de estoques','dHoegcRIJfc'],['Compras e fornecedores','atRubLuoLcg'],['Recebimento e conferência','DitgxQLNDHo'],['Armazenagem','cVn5ybOEkfg']]},
+{id:'arq',g:'Específicos',c:'#5f3dc4',n:'Arquivologia',a:[
+['Conceitos fundamentais','BuFuHsOBTvo'],['Gestão de documentos e diagnósticos','D4LRKRlKtPk'],['Teoria das três idades','MFEo99A3HEE'],['Protocolo','PAGxRD4th9A'],['Tabela de temporalidade','wTACbF76_VY'],['Arquivos permanentes','BHwXlb2ifWU'],['Tipologias documentais e suportes','PfZPoWPtGlc'],['Microfilmagem e automação','zk3ZIEIGc-o'],['Preservação e conservação','sLbfUYqaaCQ']]},
+{id:'atd',g:'Específicos',c:'#c2255c',n:'Atendimento ao Público',a:[
+['Qualidade no atendimento','LsrdGPCl_eU'],['Trabalho em equipe','8NoLB5hFmV8'],['Postura profissional','LMCRKa_MssU'],['Comunicação','abDRnHE9H2w']]},
+{id:'red',g:'Redação',c:'#495057',n:'Redação',a:[
+['Redação de concurso, passo a passo','IEdNjbJJQq0']]}
+];
+// peso de cada disciplina na prova (específicos: 30 questões repartidas pelo número de assuntos; redação com peso próprio)
+const Q={port:12,info:6,adm:12,dir:6.9,nadm:4.3,pes:3.4,mat:4.3,arq:7.7,atd:3.4,red:8};
+
+const ST={aberto:['Inscrições abertas','#12a150'],edital:['Edital publicado','#3355ff'],banca:['Banca definida','#c27c00'],autorizado:['Autorizado','#7048e8'],previsto:['Previsto','#6b7080']};
+const ORDER=['aberto','edital','banca','autorizado','previsto'];
+const CONC=[
+{o:'UFBA',c:'Técnico-administrativo em educação',n:'ms',s:'edital',e:1,v:'147',p:'R$ 3.181 a R$ 5.215',b:'Instituto Avalia',w:'Prova em 20 dez 2026',f:'https://folha.qconcursos.com/n/universidade-federal-da-bahia-publica-retificacao-do-concurso-para-tecnico-administrativos-em-educacao',curso:1},
+{o:'IFG (Goiás)',c:'Técnico-administrativo em educação',n:'ms',s:'aberto',e:1,v:'36',p:'R$ 2.608 a R$ 5.215',b:'Instituto AOCP',w:'Inscrições até 23 dez · prova 14 fev 2027',f:'https://folha.qconcursos.com/n/instituto-federal-de-educacao-de-goias-abre-concurso-com-36-vagas-para-tecnicos-administrativos-em-educacao'},
+{o:'Guarda de Angra dos Reis (RJ)',c:'Guarda civil municipal',n:'m',s:'aberto',e:1,v:'200 + 250 reserva',p:'R$ 3.872 + 30% de adicional',b:'IDIB',w:'Inscrições até 21 dez · prova em jan 2027',f:'https://folha.qconcursos.com/n/concurso-guarda-de-angra-dos-reis-rj-2026-edital'},
+{o:'CONFEF',c:'Assistente administrativo, técnicos e analistas',n:'ms',s:'aberto',e:1,v:'12 no nível médio',p:'R$ 4.240 a R$ 5.615 (médio)',b:'Instituto Quadrix',w:'Inscrições até 11 jan 2027',f:'https://www.agrobase.com.br/concursos/2026/confef-nacional-concurso-1-2026/'},
+{o:'CGU',c:'Auditor federal de finanças e controle',n:'s',s:'edital',e:1,v:'60',p:'R$ 20.000',b:'Cebraspe',w:'Prova em 13 dez 2026',f:'https://folha.qconcursos.com/n/concurso-cgu-2026-convocacao-provas'},
+{o:'Receita Federal',c:'Auditor-fiscal e analista-tributário',n:'s',s:'banca',e:0,v:'146',p:'Até R$ 24 mil',b:'FGV',w:'Edital esperado ainda em dezembro',f:'https://folha.qconcursos.com/n/concurso-receita-federal-2026-banca-contratada'},
+{o:'Banco Central',c:'Auditor e técnico',n:'ms',s:'banca',e:0,v:'150',p:'R$ 8.300 a R$ 20.000',b:'FGV',w:'Edital até 30 dez 2026',x:'O Senado aprovou exigir nível superior para técnico; confira o requisito no edital.',f:'https://blog.grancursosonline.com.br/concurso-bacen/'},
+{o:'Petrobras',c:'Vários cargos',n:'ms',s:'banca',e:0,v:'1.100 a 1.400 (previsão)',p:'A partir de R$ 5.878 (médio)',b:'Cesgranrio',w:'Sem data de edital',x:'No nível médio, os cargos costumam pedir curso técnico.',f:'https://blog.grancursosonline.com.br/concurso-petrobras-cesgranrio-confirma-certame-em-2026/'},
+{o:'Sefaz Bahia',c:'Auditor fiscal e agente de tributos',n:'s',s:'banca',e:0,v:'187',p:'A confirmar',b:'Definida',w:'Previsto para 2027',f:'https://atarde.com.br/concursos/bahia-define-banca-organizadora-de-concurso-com-187-vagas-na-sefaz-1411115'},
+{o:'Polícia Civil de MG',c:'Investigador, delegado, perito e médico-legista',n:'s',s:'autorizado',e:0,v:'Até 3.000',p:'A confirmar',b:'A definir',w:'Edital esperado para 2027',f:'https://www.acheconcursos.com.br/noticias/concurso-pc-mg-2027-e-autorizado-e-tem-3-mil-vagas-94953'},
+{o:'PM Bahia',c:'Soldado e oficial',n:'m',s:'previsto',e:0,v:'2.700',p:'A confirmar',b:'A definir',w:'Edital previsto até fev 2027',f:'https://www.direcaoconcursos.com.br/noticias/concurso-pm-ba-edital-ate-fevereiro-2027'},
+{o:'INSS',c:'Técnico e analista do seguro social',n:'ms',s:'previsto',e:0,v:'10 mil pedidas',p:'R$ 6.355 a R$ 16.770 (carreira)',b:'A definir',w:'Aguarda autorização · previsto para 2027',f:'https://blog.grancursosonline.com.br/concurso-INSS/'}
+];
+const DIST=[['Conhecimentos específicos',30,'#e8590c'],['Língua Portuguesa',12,'#3355ff'],['Administração Pública',12,'#7048e8'],['Informática',6,'#0b9a8d']];
+const TL=[['2026-10-29','Inscrições','28 set a 29 out'],['2026-12-11','Locais de prova','11 dez'],['2026-12-20','Prova','20 dez · manhã'],['2026-12-21','Gabarito','21 dez'],['2027-01-20','Resultado','20 jan 2027']];
+const DOWS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const WEEK=[1,2,3,4,5,6,0];
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const CHECK='<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+const PLAY='<svg viewBox="0 0 20 22"><path d="M1 1.5l18 9.5-18 9.5z"/></svg>';
+const CAL='<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
+const local=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const isoL=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const hm=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
+const dName=d=>d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','');
+const today=new Date();today.setHours(0,0,0,0);
+const k=(d,i)=>d+':'+i;
+const disc=id=>D.find(x=>x.id===id);
+
+/* ---------- dados do aluno ---------- */
+const KEY='aconcursos-ufba26',KP='aconcursos-perfil';
+let st={done:{},d:'port',i:0};
+let prof=null;
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+try{prof=JSON.parse(localStorage.getItem(KP)||'null')}catch(e){}
+if(!disc(st.d)){st.d='port';st.i=0}
+let DB=null,UID=null,wq=Promise.resolve(),pt=0;
+const P=n=>'data/users/'+UID+'/'+n;
+const put=(n,data)=>{if(!DB)return;wq=wq.then(()=>DB.doc(P(n)).set(data)).catch(e=>console.warn('db',e))};
+const saveProg=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}clearTimeout(pt);pt=setTimeout(()=>put('progresso',{done:st.done,d:st.d,i:st.i}),800)};
+const saveProf=()=>{try{localStorage.setItem(KP,JSON.stringify(prof))}catch(e){}if(prof)put('perfil',prof)};
+const copy=o=>JSON.parse(JSON.stringify(o));
+
+async function connect(){
+  if(!window.claude||typeof claude.use!=='function')return;
+  try{
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    DB=db;UID=id;
+    const tm=new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000));
+    const [p,g]=await Promise.race([Promise.all([db.doc(P('perfil')).get(),db.doc(P('progresso')).get()]),tm]);
+    if(p.exists)prof=copy(p.data());
+    else if(prof&&!(p.metadata&&p.metadata.fromCache))put('perfil',prof);
+    if(g.exists){const x=copy(g.data());st={done:x.done||{},d:disc(x.d)?x.d:'port',i:+x.i||0}}
+    try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KP,JSON.stringify(prof))}catch(e){}
+    renderAll();
+  }catch(e){console.warn('conta',e)}
+}
+
+/* ---------- cronograma ---------- */
+function plan(){
+  if(!prof)return null;
+  const end=local(prof.prova),days=[];
+  for(let d=new Date(today);d<end;d=addD(d,1))days.push(new Date(d));
+  const W={},alloc={},qs={};
+  D.forEach(d=>{
+    const af=(prof.af&&prof.af[d.id])||3;
+    W[d.id]=Q[d.id]*(6-af);alloc[d.id]=0;
+    const m=Math.round((25+(6-af)*7)/5)*5;
+    let t=d.a.map((a,i)=>({d:d.id,i,t:a[0],m,v:!!a[1]}));
+    if(d.id==='red')for(let n=1;n<=3;n++)t.push({d:'red',i:'p'+n,t:'Escrever uma redação e revisar',m:60});
+    qs[d.id]=t.filter(x=>!st.done[k(x.d,x.i)]);
+  });
+  const ids=D.map(d=>d.id),top=ids.filter(x=>x!=='red').sort((a,b)=>W[b]-W[a]);
+  let rv=0;
+  const out=days.map((dt,ix)=>({dt,cap:(prof.disp&&prof.disp[dt.getDay()])||0,b:[],rev:days.length>=3&&ix===days.length-1}));
+  for(const day of out){
+    let rem=day.cap;
+    if(day.rev){
+      const n=rem>=90?3:rem>=40?2:rem>=20?1:0;
+      for(let j=0;j<n;j++){const m=j<n-1?Math.floor(rem/(n-j)/5)*5:rem;day.b.push({d:top[j],t:'Revisão de '+disc(top[j]).n,m,x:1});rem-=m}
+      continue;
+    }
+    let extra=false;
+    while(rem>=20){
+      const cand=ids.filter(id=>qs[id].length).sort((a,b)=>alloc[a]/W[a]-alloc[b]/W[b]);
+      if(!cand.length){const id=top[rv++%top.length],m=Math.min(rem,60);day.b.push({d:id,t:'Revisão e questões de '+disc(id).n,m,x:1});rem-=m;continue}
+      let placed=false;
+      for(const id of cand){const t=qs[id][0];if(t.m<=rem){qs[id].shift();day.b.push(t);rem-=t.m;alloc[id]+=t.m;placed=true;break}}
+      if(!placed){if(!extra){const id=cand[0],m=Math.floor(rem/5)*5;day.b.push({d:id,t:'Questões de '+disc(id).n,m,x:1});alloc[id]+=m;rem-=m;extra=true}break}
+    }
+  }
+  const left=[].concat(...ids.map(id=>qs[id]));
+  const total=out.reduce((s,d)=>s+d.b.reduce((a,b)=>a+b.m,0),0);
+  const lessons=out.reduce((s,d)=>s+d.b.filter(b=>!b.x).length,0);
+  return {days:out,left,end,total,lessons};
+}
+
+/* ---------- conta (janela) ---------- */
+const DEF=()=>({nome:'',conc:'ufba-201',prova:'2026-12-20',disp:[240,120,120,120,120,120,240],af:Object.fromEntries(D.map(d=>[d.id,3]))});
+let dr=null,step=0,mode='new',delArm=false;
+function openModal(m,s){mode=m;step=s||0;delArm=false;dr=prof?copy(prof):DEF();if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();setTimeout(()=>{const f=$('mBody').querySelector('input,button');if(f)f.focus()},50)}
+function closeModal(){$('modal').hidden=true}
+function renderModal(){
+  const acc=mode==='acct';
+  $('mBars').innerHTML=acc?'':[0,1,2].map(i=>'<i class="'+(i<=step?'on':'')+'"></i>').join('');
+  $('mStep').textContent=acc?'Sua conta':'Passo '+(step+1)+' de 3';
+  let b='',f='';
+  if(acc){
+    $('mTitle').textContent='Olá, '+(prof.nome||'');$('mSub').textContent='';
+    b='<div class="me"><span class="av">'+esc((prof.nome||'?').trim().charAt(0).toUpperCase())+'</span><div><b>'+esc(prof.nome)+'</b><span>'+(DB?'Conta ligada ao seu login do Claude':'Salvo neste navegador')+'</span></div></div><div class="menu"><button class="btn" type="button" data-go="0">Editar nome e concurso</button><button class="btn" type="button" data-go="1">Ajustar horas de estudo</button><button class="btn" type="button" data-go="2">Ajustar afinidade com as matérias</button><button class="btn del" type="button" id="del">'+(delArm?'Toque de novo para apagar tudo':'Apagar minha conta e progresso')+'</button></div>';
+  }else if(step===0){
+    $('mTitle').textContent=mode==='new'?'Crie sua conta':'Seus dados';
+    $('mSub').textContent='Leva um minuto. Com isso, o Aconcursos monta seu cronograma.';
+    b='<label class="fld"><span>Como você quer ser chamado?</span><input id="fNome" maxlength="40" autocomplete="given-name" value="'+esc(dr.nome)+'"></label><p class="err" id="fErr" hidden>Escreva seu nome para continuar.</p><label class="fld"><span>Concurso</span><select id="fConc"><option value="ufba-201">UFBA 2026 · Assistente em Administração</option></select></label><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova)+'"></label><p class="hint">'+(DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' Outros concursos ganham curso em breve.</p>';
+  }else if(step===1){
+    $('mTitle').textContent='Quanto tempo você tem?';
+    $('mSub').textContent='Diga quanto pode estudar em cada dia da semana.';
+    const tot=dr.disp.reduce((a,b)=>a+b,0);
+    b='<div class="pre"><button class="btn" type="button" data-pre="60,60,60,60,60,60,60">1h por dia</button><button class="btn" type="button" data-pre="240,120,120,120,120,120,240">2h na semana, 4h no fim de semana</button><button class="btn" type="button" data-pre="180,180,180,180,180,180,180">3h por dia</button></div><div class="av7">'+WEEK.map(w=>'<div class="dr"><b>'+DOWS[w].charAt(0).toUpperCase()+DOWS[w].slice(1)+'</b><div class="stp"><button type="button" data-w="'+w+'" data-dv="-30" aria-label="Menos 30 minutos na '+DOWS[w]+'">−</button><output>'+(dr.disp[w]?hm(dr.disp[w]):'Livre')+'</output><button type="button" data-w="'+w+'" data-dv="30" aria-label="Mais 30 minutos na '+DOWS[w]+'">+</button></div></div>').join('')+'</div><div class="tot"><span>Total na semana</span><span>'+hm(tot)+'</span></div>';
+  }else{
+    $('mTitle').textContent='Como você vai em cada matéria?';
+    $('mSub').textContent='Matérias difíceis e com mais questões ganham mais tempo no cronograma.';
+    b=D.map(d=>'<div class="af" style="--c:'+d.c+'"><div><i></i>'+esc(d.n)+'</div><div class="sc" role="group" aria-label="'+esc(d.n)+'">'+[1,2,3,4,5].map(v=>'<button type="button" data-af="'+d.id+'" data-v="'+v+'" aria-pressed="'+(dr.af[d.id]===v)+'">'+v+'</button>').join('')+'</div><div class="scl"><span>Tenho dificuldade</span><span>Domino</span></div></div>').join('');
+  }
+  if(!acc)f=(step>0?'<button class="btn" type="button" id="mBack">Voltar</button>':'')+'<button class="btn pri" type="button" id="mNext">'+(step<2?'Continuar':mode==='new'?'Criar conta':'Salvar')+'</button>';
+  $('mBody').innerHTML=b;$('mFoot').innerHTML=f;
+}
+function grab(){
+  if(step===0){dr.nome=$('fNome').value.trim().slice(0,40);dr.conc=$('fConc').value;dr.prova=$('fProva').value||'2026-12-20'}
+}
+$('modal').addEventListener('click',e=>{
+  if(e.target===$('modal')||e.target.closest('#mClose')){closeModal();return}
+  const go=e.target.closest('[data-go]');if(go){mode='edit';step=+go.dataset.go;renderModal();return}
+  if(e.target.closest('#del')){
+    if(!delArm){delArm=true;renderModal();return}
+    prof=null;st={done:{},d:'port',i:0};
+    try{localStorage.removeItem(KP);localStorage.removeItem(KEY)}catch(x){}
+    if(DB){wq=wq.then(()=>Promise.all([DB.doc(P('perfil')).delete(),DB.doc(P('progresso')).delete()])).catch(x=>console.warn(x))}
+    closeModal();renderAll();location.hash='#inicio';return;
+  }
+  const pre=e.target.closest('[data-pre]');if(pre){dr.disp=pre.dataset.pre.split(',').map(Number);renderModal();return}
+  const dv=e.target.closest('[data-dv]');if(dv){const w=+dv.dataset.w;dr.disp[w]=Math.max(0,Math.min(600,dr.disp[w]+ +dv.dataset.dv));renderModal();const nb=$('mBody').querySelector('[data-w="'+w+'"][data-dv="'+dv.dataset.dv+'"]');if(nb)nb.focus();return}
+  const af=e.target.closest('[data-af]');if(af){dr.af[af.dataset.af]=+af.dataset.v;af.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===af));return}
+  if(e.target.closest('#mBack')){grab();step--;renderModal();return}
+  if(e.target.closest('#mNext')){
+    grab();
+    if(step===0&&!dr.nome){$('fErr').hidden=false;$('fNome').focus();return}
+    if(step<2&&mode==='new'){step++;renderModal();return}
+    const wasNew=!prof;prof=copy(dr);if(wasNew)prof.criado=isoL(today);
+    saveProf();closeModal();renderAll();
+    if(wasNew)location.hash='#cronograma';
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
+$('acct').addEventListener('click',()=>prof?openModal('acct'):openModal('new',0));
+
+/* ---------- início ---------- */
+let cf={n:'todos',e:false};
+function renderConc(){
+  const list=CONC.filter(c=>(cf.n==='todos'||c.n.includes(cf.n))&&(!cf.e||c.e)).sort((a,b)=>ORDER.indexOf(a.s)-ORDER.indexOf(b.s));
+  $('cgrid').innerHTML=list.map(c=>{
+    const s=ST[c.s];
+    const lv=c.n==='ms'?'Médio e superior':c.n==='m'?'Nível médio':'Nível superior';
+    return '<article class="cc"><div class="t"><div><h3>'+esc(c.o)+'</h3><div class="cg">'+esc(c.c)+'</div></div><span class="st" style="--c:'+s[1]+'">'+s[0]+'</span></div><div class="kv"><div><span>Vagas</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca</span><b>'+esc(c.b)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div>'+(c.x?'<p class="note">'+esc(c.x)+'</p>':'')+'<div class="ft"><span>'+lv+'</span>·<span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital ainda')+'</span>'+(c.curso?'<a class="btn pri study" href="#aulas">Estudar aqui</a>':'<a href="'+esc(c.f)+'" target="_blank" rel="noopener">Fonte</a>')+'</div></article>';
+  }).join('')||'<p style="color:var(--mute)">Nenhum concurso com esse filtro.</p>';
+  $('cfilt').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e?String(cf.e):String(b.dataset.n===cf.n)));
+}
+$('cfilt').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.e)cf.e=!cf.e;else cf.n=b.dataset.n;renderConc()});
+
+function blkHTML(b){const d=disc(b.d);return '<div class="blk" style="--c:'+d.c+'"><i></i><div>'+esc(b.t)+'<small>'+esc(d.n)+'</small></div><em>'+hm(b.m)+'</em></div>'}
+function renderHome(){
+  const p=plan();
+  if(prof){
+    $('hTitle').textContent='Olá, '+prof.nome+'. Vamos estudar?';
+    const days=Math.round((local(prof.prova)-today)/864e5);
+    $('hSub').textContent=days>1?'Faltam '+days+' dias para a prova. Seu cronograma já separou o que estudar hoje.':days===1?'A prova é amanhã. Hoje é dia de revisão leve e descanso.':days===0?'Hoje é dia de prova. Boa sorte!':'A data da prova já passou. Atualize-a na sua conta.';
+    const d0=p&&p.days[0];
+    const first=d0&&d0.b.find(b=>!b.x&&typeof b.i==='number');
+    $('hActs').innerHTML=(first?'<button class="btn w" type="button" id="goFirst">Começar a estudar</button>':'<a class="btn w" href="#aulas">Ir para as aulas</a>')+'<a class="btn g" href="#cronograma">Ver cronograma</a>';
+    if(first)$('goFirst').onclick=()=>openLesson(first.d,first.i);
+    $('hToday').innerHTML='<header><b>Hoje</b><span>'+(d0?hm(d0.b.reduce((a,b)=>a+b.m,0)):'')+'</span></header>'+(d0&&d0.b.length?d0.b.slice(0,5).map(blkHTML).join(''):'<p class="sample">'+(d0?'Dia livre no seu cronograma.':'Sem dias de estudo até a prova.')+'</p>');
+  }else{
+    $('hTitle').textContent='Estude para o seu concurso com um plano feito para você';
+    $('hSub').textContent='Aulas gratuitas organizadas por disciplina e um cronograma montado a partir das suas horas livres e das matérias em que você tem mais dificuldade.';
+    $('hActs').innerHTML='<button class="btn w" type="button" id="hNew">Criar conta grátis</button><a class="btn g" href="#aulas">Ver as aulas</a>';
+    $('hNew').onclick=()=>openModal('new',0);
+    const ex=[{d:'port',t:'Crase',m:45},{d:'arq',t:'Protocolo',m:60},{d:'adm',t:'Lei 8.112/1990',m:45}];
+    $('hToday').innerHTML='<header><b>Seu dia de estudo</b><span>2h30</span></header>'+ex.map(blkHTML).join('')+'<p class="sample">Exemplo. O seu sai das horas que você informar.</p>';
+  }
+}
+
+/* ---------- aulas ---------- */
+const cur=()=>disc(st.d)||D[0];
+const nDone=d=>d.a.filter((_,i)=>st.done[k(d.id,i)]).length;
+const pdays=Math.round((local('2026-12-20')-today)/864e5);
+$('count').textContent=pdays>1?'faltam '+pdays+' dias para a prova':pdays===1?'a prova é amanhã':pdays===0?'a prova é hoje':'prova realizada em 20 de dezembro';
+function chips(){
+  let g='';
+  $('chips').innerHTML=D.map(d=>{const sep=g&&d.g!==g?'<span class="sep"></span>':'';g=d.g;return sep+'<button class="chip" type="button" data-d="'+d.id+'" style="--c:'+d.c+'" aria-pressed="'+(d.id===st.d)+'">'+(nDone(d)===d.a.length?CHECK:'<i></i>')+esc(d.n)+'</button>'}).join('');
+}
+function list(){
+  const d=cur(),n=nDone(d);
+  $('pName').textContent=d.n;$('pCount').textContent=n+' de '+d.a.length;$('pBar').style.width=(100*n/d.a.length)+'%';
+  $('list').innerHTML=d.a.map((a,i)=>{const on=!!st.done[k(d.id,i)];return '<li class="'+(i===st.i?'cur ':'')+(on?'done':'')+'"><button class="dot" type="button" data-c="'+i+'" aria-pressed="'+on+'" aria-label="Concluída: '+esc(a[0])+'"><span>'+(on?CHECK:i+1)+'</span></button><button class="it" type="button" data-i="'+i+'">'+esc(a[0])+(a[2]?'<small>'+esc(a[2])+'</small>':'')+'</button></li>'}).join('');
+}
+function markBtn(){const on=!!st.done[k(st.d,st.i)];$('mark').classList.toggle('on',on);$('mark').innerHTML=on?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Concluída':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>Concluir'}
+function player(){
+  const d=cur(),a=d.a[st.i]||d.a[0];
+  $('curDisc').textContent='Aula '+(st.i+1)+' de '+d.a.length;$('curTitle').textContent=a[0];
+  $('yt').hidden=!a[1];if(a[1])$('yt').href='https://www.youtube.com/watch?v='+a[1];
+  markBtn();
+  $('player').innerHTML='<div class="ph" style="--c:'+d.c+'">'+(a[1]?'<button class="play" id="play" type="button" aria-label="Assistir à aula">'+PLAY+'</button>':'')+'<span>'+esc(a[1]?d.n:(a[2]||d.n))+'</span><h3>'+esc(a[0])+'</h3></div>';
+}
+function ring(){const tot=D.reduce((s,d)=>s+d.a.length,0),n=D.reduce((s,d)=>s+nDone(d),0),c=2*Math.PI*27,p=n/tot;const fg=$('ringFg');fg.style.strokeDasharray=c;fg.style.strokeDashoffset=c*(1-p);$('ringTxt').textContent=Math.round(p*100)+'%'}
+function aulas(){chips();list();player();ring()}
+function toggle(dId,i){const key=k(dId,i);if(st.done[key])delete st.done[key];else st.done[key]=1;saveProg()}
+function openLesson(dId,i){st.d=dId;st.i=i;saveProg();aulas();if(location.hash!=='#aulas')location.hash='#aulas';else window.scrollTo({top:0})}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.dataset.d===st.d)return;st.d=b.dataset.d;st.i=0;saveProg();aulas();b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})});
+$('list').addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]');if(c){toggle(st.d,+c.dataset.c);chips();list();ring();if(+c.dataset.c===st.i)markBtn();return}
+  const b=e.target.closest('[data-i]');if(b&&+b.dataset.i!==st.i){st.i=+b.dataset.i;saveProg();list();player();if(window.innerWidth<=920)$('player').scrollIntoView({block:'start',behavior:'smooth'})}
+});
+$('player').addEventListener('click',e=>{if(!e.target.closest('#play'))return;const a=cur().a[st.i];$('player').innerHTML='<iframe src="https://www.youtube.com/embed/'+encodeURIComponent(a[1])+'?rel=0&autoplay=1" title="'+esc(a[0])+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'});
+$('mark').addEventListener('click',()=>{toggle(st.d,st.i);chips();list();ring();markBtn()});
+$('next').addEventListener('click',()=>{const d=cur();if(st.i<d.a.length-1)st.i++;else{st.d=D[(D.indexOf(d)+1)%D.length].id;st.i=0}saveProg();aulas();const ch=document.querySelector('.chips .chip[aria-pressed=true]');if(ch)ch.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})});
+
+/* ---------- cronograma (tela) ---------- */
+let showAll=false;
+function renderCrono(){
+  if(!prof){
+    const ex=[{d:'port',t:'Concordância verbal e nominal',m:45},{d:'dir',t:'Poderes administrativos',m:50},{d:'info',t:'Windows 10',m:30}];
+    $('crono').innerHTML='<div class="empty"><div><h1>Seu cronograma, do seu jeito</h1><p>Conte quanto tempo você tem em cada dia e como vai em cada matéria. O Aconcursos distribui as aulas até a data da prova.</p><ol><li>Matérias com mais questões e mais difíceis para você ganham mais tempo.</li><li>Aulas que você já concluiu saem do plano.</li><li>A véspera da prova fica para revisão.</li></ol><button class="btn pri" type="button" id="cNew">Criar conta e montar</button></div><div class="cal"><div class="today" style="box-shadow:none;padding:4px"><header><b>Segunda-feira</b><span>2h05</span></header>'+ex.map(blkHTML).join('')+'<p class="sample">Exemplo</p></div></div></div>';
+    $('cNew').onclick=()=>openModal('new',0);return;
+  }
+  const p=plan(),wk=prof.disp.reduce((a,b)=>a+b,0);
+  let h='<div class="ch"><div><h1>Seu cronograma</h1><p>Até a prova em '+dName(p.end)+' · '+hm(wk)+' por semana</p></div><div class="acts2"><button class="btn" type="button" id="cHours">Ajustar horas</button><button class="btn" type="button" id="cAf">Ajustar matérias</button></div></div>';
+  h+='<div class="stats"><div><b>'+p.lessons+'</b><span>aulas no plano</span></div><div><b>'+hm(p.total)+'</b><span>de estudo até a prova</span></div><div class="'+(p.left.length?'bad':'')+'"><b>'+p.left.length+'</b><span>assuntos ficaram de fora</span></div></div>';
+  if(p.left.length)h+='<div class="warnbox"><b>O tempo não dá para tudo.</b><p>Ficaram de fora '+p.left.length+' assuntos, entre eles '+p.left.slice(0,3).map(t=>esc(t.t)).join(', ')+'. Aumente as horas de estudo ou marque como concluído o que você já domina.</p></div>';
+  if(!p.days.length){h+='<p class="hint">Não há dias de estudo antes da data da prova. Atualize a data na sua conta.</p>';$('crono').innerHTML=h;bindCrono();return}
+  const shown=showAll?p.days:p.days.slice(0,14);
+  h+='<div class="days">'+shown.map((day,ix)=>{
+    const lbl=ix===0?'Hoje':ix===1?'Amanhã':DOWS[day.dt.getDay()].charAt(0).toUpperCase()+DOWS[day.dt.getDay()].slice(1);
+    const sum=day.b.reduce((a,b)=>a+b.m,0);
+    const rows=day.b.map(b=>{
+      const d=disc(b.d);
+      if(b.x)return '<div class="row2" style="--c:'+d.c+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></span><div class="tx"><i></i>'+esc(b.t)+'<small>'+hm(b.m)+'</small></div></div>';
+      const on=!!st.done[k(b.d,b.i)],lesson=typeof b.i==='number'&&d.a[b.i][1];
+      return '<div class="row2'+(on?' done':'')+'" style="--c:'+d.c+'"><button class="dot" type="button" data-cd="'+b.d+'" data-ci="'+b.i+'" aria-pressed="'+on+'" aria-label="Concluída: '+esc(b.t)+'"><span>'+(on?CHECK:'')+'</span></button><div class="tx"><i></i>'+esc(b.t)+'<small>'+esc(d.n)+' · '+hm(b.m)+'</small></div>'+(lesson?'<button class="go" type="button" data-od="'+b.d+'" data-oi="'+b.i+'" aria-label="Assistir: '+esc(b.t)+'">'+PLAY+'</button>':'')+'</div>';
+    }).join('');
+    return '<article class="day'+(ix===0?' now':'')+'"><header><b>'+lbl+(day.rev?' · revisão final':'')+'</b><span>'+dName(day.dt)+(sum?' · '+hm(sum):'')+'</span></header>'+(rows||'<p class="free">Dia livre</p>')+'</article>';
+  }).join('');
+  if(showAll||p.days.length<=14)h+='<article class="day exam"><header><b>Dia da prova</b><span>'+dName(p.end)+'</span></header><p>Chegue cedo, leve documento com foto e caneta preta. Você se preparou.</p></article>';
+  h+='</div>';
+  if(!showAll&&p.days.length>14)h+='<button class="btn more" type="button" id="cAll">Ver todos os '+p.days.length+' dias</button>';
+  $('crono').innerHTML=h;bindCrono();
+}
+function bindCrono(){
+  const a=$('cHours'),b=$('cAf'),c=$('cAll');
+  if(a)a.onclick=()=>openModal('edit',1);
+  if(b)b.onclick=()=>openModal('edit',2);
+  if(c)c.onclick=()=>{showAll=true;renderCrono()};
+}
+$('crono').addEventListener('click',e=>{
+  const c=e.target.closest('[data-cd]');if(c){const i=c.dataset.ci;toggle(c.dataset.cd,/^\d+$/.test(i)?+i:i);const row=c.closest('.row2'),on=c.getAttribute('aria-pressed')!=='true';c.setAttribute('aria-pressed',on);c.querySelector('span').innerHTML=on?CHECK:'';row.classList.toggle('done',on);return}
+  const o=e.target.closest('[data-od]');if(o)openLesson(o.dataset.od,+o.dataset.oi);
+});
+
+/* ---------- edital ---------- */
+$('dist').innerHTML=DIST.map(r=>'<div class="row" style="--c:'+r[2]+'"><b>'+esc(r[0])+'</b><em>'+r[1]+'</em><div><i style="width:'+(100*r[1]/30)+'%"></i></div></div>').join('')+'<p>Mais uma redação dissertativa de 20 a 30 linhas. O tema só sai no dia da prova.</p>';
+let g2='';
+$('acc').innerHTML=D.map(d=>{const h=d.g!==g2?'<div class="grp">'+({Gerais:'Conhecimentos gerais',Específicos:'Conhecimentos específicos',Redação:'Redação'}[d.g])+'</div>':'';g2=d.g;return h+'<details style="--c:'+d.c+'"><summary><i></i>'+esc(d.n)+'<span>'+d.a.length+(d.a.length>1?' assuntos':' assunto')+'</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><ul>'+d.a.map(a=>'<li>'+esc(a[0])+'</li>').join('')+'</ul></details>'}).join('');
+let nowSet=false;
+$('tl').innerHTML=TL.map(t=>{const past=local(t[0])<today;let cls=past?'past':'';if(!past&&!nowSet){cls='now';nowSet=true}return '<li class="'+cls+'"><i>'+(past?CHECK:'')+'</i><b>'+esc(t[1])+'</b><span>'+esc(t[2])+'</span></li>'}).join('');
+
+/* ---------- conta no topo + rotas ---------- */
+function renderAcct(){
+  const a=$('acct');
+  if(prof){a.className='acct';a.innerHTML='<span class="nm">'+esc(prof.nome)+'</span><span class="av">'+esc((prof.nome||'?').trim().charAt(0).toUpperCase())+'</span>';a.setAttribute('aria-label','Sua conta')}
+  else{a.className='acct out';a.textContent='Criar conta';a.removeAttribute('aria-label')}
+}
+function renderAll(){renderAcct();renderHome();renderConc();aulas();renderCrono()}
+const VIEWS=['inicio','aulas','cronograma','edital'];
+let last='';
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+  VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});
+  document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='cronograma')renderCrono();
+  if(v==='inicio')renderHome();
+  if(v==='aulas'){chips();list();ring();markBtn()}
+  if(last&&last!==v)window.scrollTo({top:0});
+  last=v;
+}
+window.addEventListener('hashchange',route);
+renderAll();route();
+connect();
+}
+</script>
+</body>
+</html>
