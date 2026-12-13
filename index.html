@@ -445,6 +445,16 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
 .menu{display:flex;flex-direction:column;gap:8px}
 .menu .btn{justify-content:flex-start;width:100%}
 .menu .del{color:#d6336c}
+.lnks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;margin-top:14px}
+.lk{background:none;border:0;padding:6px 0;color:var(--acc);font:600 14px Inter,sans-serif;cursor:pointer}
+.lk:hover{text-decoration:underline;text-underline-offset:3px}
+.fld small{display:block;color:var(--mute);font-size:13px;margin-top:6px;min-height:1em}
+.fld small.bad{color:#d6336c}.fld small.good{color:#0b9a6d}
+.pwr{position:relative}.pwr input{padding-right:84px}
+.pwr button{position:absolute;right:6px;top:6px;height:36px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--mute);font:600 13px Inter,sans-serif;cursor:pointer}
+.okm{color:#0b9a6d;font-size:14px;background:color-mix(in srgb,#0b9a6d 10%,transparent);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.aform .btn.pri{width:100%;height:50px;margin-top:4px}
+.aform .btn.pri[disabled]{opacity:.6;cursor:progress}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer><div class="wrap">Aconcursos é gratuito. As aulas são vídeos públicos do YouTube, de outros canais, exibidos no player oficial. Sem ligação com a UFBA, com as bancas ou com os órgãos citados.</div></footer>
@@ -541,6 +551,7 @@ const k=(d,i)=>d+':'+i;
 const disc=id=>D.find(x=>x.id===id);
 
 /* ---------- dados do aluno ---------- */
+const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 const KEY='aconcursos-ufba26',KP='aconcursos-perfil';
 let st={done:{},d:'port',i:0,salvos:[]};
 let prof=null;
@@ -549,13 +560,15 @@ try{prof=JSON.parse(localStorage.getItem(KP)||'null')}catch(e){}
 if(!disc(st.d)){st.d='port';st.i=0}
 let DB=null,UID=null,wq=Promise.resolve(),pt=0;
 const P=n=>'data/users/'+UID+'/'+n;
-const put=(n,data)=>{if(!DB)return;wq=wq.then(()=>DB.doc(P(n)).set(data)).catch(e=>console.warn('db',e))};
+const put=(n,data)=>{
+  if(SB){if(!ME)return;const row={user_id:ME.id,updated_at:new Date().toISOString()};row[n]=data;wq=wq.then(()=>SB.from('user_data').upsert(row,{onConflict:'user_id'})).then(r=>{if(r&&r.error)throw r.error}).catch(e=>{console.warn('db',e);toast('Não deu para salvar agora. Confira sua internet.')});return}
+  if(!DB)return;wq=wq.then(()=>DB.doc(P(n)).set(data)).catch(e=>console.warn('db',e))};
 const saveProg=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}clearTimeout(pt);pt=setTimeout(()=>put('progresso',{done:st.done,d:st.d,i:st.i,salvos:st.salvos||[]}),800)};
 const saveProf=()=>{try{localStorage.setItem(KP,JSON.stringify(prof))}catch(e){}if(prof)put('perfil',prof)};
 const copy=o=>JSON.parse(JSON.stringify(o));
 
 async function connect(){
-  if(!window.claude||typeof claude.use!=='function')return;
+  if(!IN_CLAUDE)return;
   try{
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
     if(!db||!user)return;
@@ -569,6 +582,145 @@ async function connect(){
     try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KP,JSON.stringify(prof))}catch(e){}
     renderAll();
   }catch(e){console.warn('conta',e)}
+}
+
+/* ---------- contas: nome de usuário, e-mail e senha (Supabase) ---------- */
+const SB_URL='https://jrcnipjqkcocgpisaxnk.supabase.co',SB_KEY='sb_publishable_cQLnuqey-PyBBM7kGaJlJg_A6U_XPnx';
+const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+const OWN='aconcursos-dono';
+const AUTH_HASH=/access_token=|error_description=|type=recovery/.test(location.hash)?location.hash:'';
+let SB=null,ME=null,WANT_SB=!IN_CLAUDE,sbReady=null;
+const USER_RE=/^[a-z0-9_.]{3,20}$/;
+function loadScript(src){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=()=>no(new Error('script'));document.head.append(x)})}
+function fresh(){return {done:{},d:'port',i:0,salvos:[]}}
+function cacheLocal(){try{localStorage.setItem(KEY,JSON.stringify(st));if(prof)localStorage.setItem(KP,JSON.stringify(prof));else localStorage.removeItem(KP)}catch(e){}}
+function wipeLocal(){prof=null;st=fresh();try{[KP,KEY,OWN].forEach(x=>localStorage.removeItem(x))}catch(e){}}
+async function loadMe(u){
+  const [p,d]=await Promise.all([SB.from('profiles').select('username,nome').eq('id',u.id).maybeSingle(),SB.from('user_data').select('perfil,progresso').eq('user_id',u.id).maybeSingle()]);
+  if(p.error||d.error)throw p.error||d.error;
+  ME={id:u.id,email:u.email||'',username:(p.data&&p.data.username)||((u.user_metadata||{}).username)||'',nome:(p.data&&p.data.nome)||''};
+  UID=u.id;
+  let owner='';try{owner=localStorage.getItem(OWN)||''}catch(e){}
+  const mine=!owner||owner===u.id,x=d.data||{};
+  if(x.perfil)prof=copy(x.perfil);else if(!mine)prof=null;
+  if(x.progresso){const g=x.progresso;st={done:g.done||{},d:disc(g.d)?g.d:'port',i:+g.i||0,salvos:Array.isArray(g.salvos)?g.salvos.filter(v=>typeof v==='string'):[]}}
+  else if(!mine)st=fresh();
+  try{localStorage.setItem(OWN,u.id)}catch(e){}
+  cacheLocal();
+  if(!x.perfil&&prof)put('perfil',prof);
+  if(!x.progresso&&(Object.keys(st.done).length||(st.salvos||[]).length))put('progresso',{done:st.done,d:st.d,i:st.i,salvos:st.salvos||[]});
+}
+function connectSB(){
+  sbReady=(async()=>{
+    try{await loadScript(SB_JS)}catch(e){console.warn('supabase',e);WANT_SB=false;renderAll();return}
+    SB=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'implicit',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&ME){setTimeout(()=>{ME=null;UID=null;wipeLocal();renderAll()},0)}});
+    try{
+      const {data}=await SB.auth.getSession();
+      if(data&&data.session)await loadMe(data.session.user);
+    }catch(e){console.warn('conta',e)}
+    if(AUTH_HASH){
+      try{history.replaceState(null,'',location.pathname+location.search+'#inicio')}catch(e){}
+      route();
+      if(/error_description=/.test(AUTH_HASH))setTimeout(()=>toast('Esse link expirou ou já foi usado. Peça outro em "Esqueci minha senha".'),300);
+      else if(/type=recovery/.test(AUTH_HASH)&&ME)openModal('reset');
+    }
+    renderAll();
+  })();
+}
+async function needSB(){if(sbReady)await sbReady;return !!SB}
+function authErr(e){
+  const c=(e&&(e.code||''))+' '+(e&&e.message||'');
+  if(/user_already_exists|already registered|email_exists/i.test(c))return 'Esse e-mail já tem conta. Entre ou use "Esqueci minha senha".';
+  if(/username|23505|duplicate/i.test(c))return 'Esse nome de usuário já está em uso. Tente outro.';
+  if(/weak_password|at least/i.test(c))return 'Senha fraca. Use pelo menos 8 caracteres, misturando letras e números.';
+  if(/email_address_invalid|invalid.*email|unable to validate email/i.test(c))return 'Esse e-mail não parece válido.';
+  if(/invalid_credentials|invalid login/i.test(c))return 'Usuário ou senha incorretos.';
+  if(/muitas_tentativas/.test(c))return 'Muitas tentativas erradas. Espere 15 minutos e tente de novo.';
+  if(/rate|429|too many/i.test(c))return 'Muitas tentativas seguidas. Espere um pouco e tente de novo.';
+  if(/same_password|different from the old/i.test(c))return 'A senha nova precisa ser diferente da atual.';
+  if(/fetch|network/i.test(c))return 'Sem conexão. Confira sua internet.';
+  return 'Algo deu errado. Tente de novo.';
+}
+const pwField=(id,label,ac)=>'<label class="fld"><span>'+label+'</span><span class="pwr"><input id="'+id+'" type="password" autocomplete="'+ac+'" minlength="8" maxlength="72" required><button type="button" data-eye="'+id+'">Mostrar</button></span></label>';
+const AUTH={
+  login:()=>['Entrar','Que bom te ver de volta.','<label class="fld"><span>Nome de usuário ou e-mail</span><input id="aId" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" required></label>'+pwField('aPw','Senha','current-password'),'Entrar','<button type="button" class="lk" data-m="forgot">Esqueci minha senha</button><button type="button" class="lk" data-m="signup">Criar conta grátis</button>'],
+  signup:()=>['Crie sua conta','Seu plano de estudos fica salvo e é só seu.','<label class="fld"><span>Nome de usuário</span><input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required><small id="uMsg">De 3 a 20 caracteres: letras, números, ponto ou _</small></label><label class="fld"><span>E-mail</span><input id="aEmail" type="email" autocomplete="email" maxlength="120" required><small>Serve para recuperar a senha. Ninguém vê.</small></label>'+pwField('aPw','Senha','new-password'),'Criar conta','<button type="button" class="lk" data-m="login">Já tenho conta</button>'],
+  forgot:()=>['Recuperar senha','Mandamos um link para você criar uma senha nova.','<label class="fld"><span>E-mail da conta</span><input id="aEmail" type="email" autocomplete="email" maxlength="120" required></label>','Enviar link','<button type="button" class="lk" data-m="login">Voltar para entrar</button>'],
+  reset:()=>['Crie uma senha nova','Depois disso você já continua estudando.',pwField('aPw','Senha nova','new-password')+pwField('aPw2','Repita a senha nova','new-password'),'Salvar senha','']
+};
+function renderAuth(){
+  const a=AUTH[mode]();
+  $('mBars').innerHTML='';$('mStep').textContent='Sua conta';$('mTitle').textContent=a[0];$('mSub').textContent=a[1];
+  $('mBody').innerHTML='<form class="aform" id="aForm" novalidate><p class="err" id="aErr" role="alert" hidden></p>'+a[2]+'<button class="btn pri" type="submit" id="aGo">'+a[3]+'</button>'+(a[4]?'<div class="lnks">'+a[4]+'</div>':'')+'</form>';
+  $('mFoot').innerHTML='';
+}
+function aErr(msg){const e=$('aErr');if(!e)return;e.textContent=msg;e.hidden=!msg}
+let uT=0,uSeq=0;
+function checkUser(){
+  const el=$('aUser'),m=$('uMsg');if(!el||!m)return;
+  const u=el.value.trim().toLowerCase();clearTimeout(uT);
+  if(!u){m.className='';m.textContent='De 3 a 20 caracteres: letras, números, ponto ou _';return}
+  if(!USER_RE.test(u)){m.className='bad';m.textContent=u.length<3?'Use pelo menos 3 caracteres.':'Use só letras sem acento, números, ponto ou _';return}
+  m.className='';m.textContent='Conferindo…';const q=++uSeq;
+  uT=setTimeout(async()=>{const r=await SB.rpc('username_available',{u});if(q!==uSeq)return;if(r.error){m.textContent='';return}m.className=r.data?'good':'bad';m.textContent=r.data?'@'+u+' está livre':'@'+u+' já existe. Tente outro.'},350);
+}
+async function submitAuth(){
+  const go=$('aGo'),label=go.textContent;aErr('');
+  const busy=b=>{go.disabled=b;go.textContent=b?'Aguarde…':label};
+  busy(true);
+  try{
+    if(mode==='login'){
+      const id=$('aId').value.trim(),pw=$('aPw').value;
+      if(!id||!pw){aErr('Preencha usuário e senha.');return}
+      let email=id;
+      if(!id.includes('@')){const r=await SB.rpc('email_for_login',{u:id,pw});if(r.error){aErr(authErr(r.error));return}if(!r.data){aErr('Usuário ou senha incorretos.');return}email=r.data}
+      const {data,error}=await SB.auth.signInWithPassword({email,password:pw});
+      if(error){aErr(authErr(error));return}
+      await loadMe(data.user);closeModal();renderAll();toast('Olá, '+(prof&&prof.nome||ME.username)+'!');
+      if(!prof)openModal('new',0);
+    }else if(mode==='signup'){
+      const u=$('aUser').value.trim().toLowerCase(),email=$('aEmail').value.trim(),pw=$('aPw').value;
+      if(!USER_RE.test(u)){aErr('Escolha um nome de usuário de 3 a 20 caracteres: letras sem acento, números, ponto ou _.');return}
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){aErr('Escreva um e-mail válido.');return}
+      if(pw.length<8){aErr('A senha precisa ter pelo menos 8 caracteres.');return}
+      const av=await SB.rpc('username_available',{u});
+      if(av.error){aErr(authErr(av.error));return}
+      if(av.data===false){aErr('Esse nome de usuário já está em uso. Tente outro.');return}
+      const {data,error}=await SB.auth.signUp({email,password:pw,options:{data:{username:u,nome:prof&&prof.nome||''}}});
+      if(error){aErr(authErr(error));return}
+      if(!data.session){$('mBody').innerHTML='<p class="okm">Enviamos um link de confirmação para '+esc(email)+'. Abra o e-mail e depois entre aqui.</p>';return}
+      await loadMe(data.user);renderAll();toast('Conta criada');
+      if(prof){closeModal()}else openModal('new',0);
+    }else if(mode==='forgot'){
+      const email=$('aEmail').value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){aErr('Escreva o e-mail da sua conta.');return}
+      const {error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+      if(error){aErr(authErr(error));return}
+      $('mBody').innerHTML='<p class="okm">Pronto. Se esse e-mail tiver conta no Aconcursos, chega um link em alguns minutos. Olhe também a caixa de spam.</p><div class="lnks"><button type="button" class="lk" data-m="login">Voltar para entrar</button></div>';
+    }else if(mode==='reset'){
+      const a=$('aPw').value,b=$('aPw2').value;
+      if(a.length<8){aErr('A senha precisa ter pelo menos 8 caracteres.');return}
+      if(a!==b){aErr('As duas senhas não são iguais.');return}
+      const {error}=await SB.auth.updateUser({password:a});
+      if(error){aErr(authErr(error));return}
+      closeModal();toast('Senha nova salva');
+    }
+  }catch(e){console.warn('auth',e);aErr(authErr(e))}
+  finally{if(document.body.contains(go))busy(false)}
+}
+async function logout(){
+  try{await SB.auth.signOut({scope:'local'})}catch(e){}
+  ME=null;UID=null;wipeLocal();closeModal();renderAll();location.hash='#inicio';toast('Você saiu da conta');
+}
+async function openAcct(){
+  if(WANT_SB&&!(await needSB())){openAcct();return}
+  if(SB){if(!ME)openModal('login');else if(!prof)openModal('new',0);else openModal('acct');return}
+  prof?openModal('acct'):openModal('new',0);
+}
+async function startPlan(){
+  if(WANT_SB&&!(await needSB())){startPlan();return}
+  if(SB&&!ME)openModal('signup');else openModal('new',0);
 }
 
 /* ---------- cronograma ---------- */
@@ -613,20 +765,21 @@ function plan(){
 /* ---------- conta (janela) ---------- */
 const DEF=()=>({nome:'',conc:'ufba-201',prova:'2026-12-20',disp:[240,120,120,120,120,120,240],af:Object.fromEntries(D.map(d=>[d.id,3]))});
 let dr=null,step=0,mode='new',delArm=false;
-function openModal(m,s){mode=m;step=s||0;delArm=false;dr=prof?copy(prof):DEF();if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();setTimeout(()=>{const f=$('mBody').querySelector('input,button');if(f)f.focus()},50)}
+function openModal(m,s){mode=m;step=s||0;delArm=false;uSeq++;dr=prof?copy(prof):DEF();if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();setTimeout(()=>{const f=$('mBody').querySelector('input,button');if(f)f.focus()},50)}
 function closeModal(){$('modal').hidden=true}
 function renderModal(){
+  if(AUTH[mode]){renderAuth();return}
   const acc=mode==='acct';
   $('mBars').innerHTML=acc?'':[0,1,2].map(i=>'<i class="'+(i<=step?'on':'')+'"></i>').join('');
   $('mStep').textContent=acc?'Sua conta':'Passo '+(step+1)+' de 3';
   let b='',f='';
   if(acc){
     $('mTitle').textContent='Olá, '+(prof.nome||'');$('mSub').textContent='';
-    b='<div class="me"><span class="av">'+esc((prof.nome||'?').trim().charAt(0).toUpperCase())+'</span><div><b>'+esc(prof.nome)+'</b><span>'+(DB?'Conta ligada ao seu login do Claude':'Salvo neste navegador')+'</span></div></div><div class="menu"><button class="btn" type="button" data-go="0">Editar nome e concurso</button><button class="btn" type="button" data-go="1">Ajustar horas de estudo</button><button class="btn" type="button" data-go="2">Ajustar afinidade com as matérias</button><button class="btn del" type="button" id="del">'+(delArm?'Toque de novo para apagar tudo':'Apagar minha conta e progresso')+'</button></div>';
+    b='<div class="me"><span class="av">'+esc((prof.nome||'?').trim().charAt(0).toUpperCase())+'</span><div><b>'+esc(prof.nome)+'</b><span>'+(ME?'@'+esc(ME.username)+' · '+esc(ME.email):DB?'Conta ligada ao seu login do Claude':'Salvo neste navegador')+'</span></div></div><div class="menu"><button class="btn" type="button" data-go="0">Editar nome e concurso</button><button class="btn" type="button" data-go="1">Ajustar horas de estudo</button><button class="btn" type="button" data-go="2">Ajustar afinidade com as matérias</button>'+(ME?'<button class="btn" type="button" id="out">Sair da conta</button>':'')+'<button class="btn del" type="button" id="del">'+(delArm?'Toque de novo para apagar tudo':'Apagar minha conta e progresso')+'</button></div>';
   }else if(step===0){
-    $('mTitle').textContent=mode==='new'?'Crie sua conta':'Seus dados';
+    $('mTitle').textContent=mode==='new'?(SB?'Monte seu plano':'Crie sua conta'):'Seus dados';
     $('mSub').textContent='Leva um minuto. Com isso, o Aconcursos monta seu cronograma.';
-    b='<label class="fld"><span>Como você quer ser chamado?</span><input id="fNome" maxlength="40" autocomplete="given-name" value="'+esc(dr.nome)+'"></label><p class="err" id="fErr" hidden>Escreva seu nome para continuar.</p><label class="fld"><span>Concurso</span><select id="fConc"><option value="ufba-201">UFBA 2026 · Assistente em Administração</option></select></label><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova)+'"></label><p class="hint">'+(DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' Outros concursos ganham curso em breve.</p>';
+    b='<label class="fld"><span>Como você quer ser chamado?</span><input id="fNome" maxlength="40" autocomplete="given-name" value="'+esc(dr.nome)+'"></label><p class="err" id="fErr" hidden>Escreva seu nome para continuar.</p><label class="fld"><span>Concurso</span><select id="fConc"><option value="ufba-201">UFBA 2026 · Assistente em Administração</option></select></label><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova)+'"></label><p class="hint">'+(ME?'Seu plano fica salvo na sua conta: entre de qualquer aparelho com seu usuário e senha.':DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' Outros concursos ganham curso em breve.</p>';
   }else if(step===1){
     $('mTitle').textContent='Quanto tempo você tem?';
     $('mSub').textContent='Diga quanto pode estudar em cada dia da semana.';
@@ -637,19 +790,28 @@ function renderModal(){
     $('mSub').textContent='Matérias difíceis e com mais questões ganham mais tempo no cronograma.';
     b=D.map(d=>'<div class="af" style="--c:'+d.c+'"><div><i></i>'+esc(d.n)+'</div><div class="sc" role="group" aria-label="'+esc(d.n)+'">'+[1,2,3,4,5].map(v=>'<button type="button" data-af="'+d.id+'" data-v="'+v+'" aria-pressed="'+(dr.af[d.id]===v)+'">'+v+'</button>').join('')+'</div><div class="scl"><span>Tenho dificuldade</span><span>Domino</span></div></div>').join('');
   }
-  if(!acc)f=(step>0?'<button class="btn" type="button" id="mBack">Voltar</button>':'')+'<button class="btn pri" type="button" id="mNext">'+(step<2?'Continuar':mode==='new'?'Criar conta':'Salvar')+'</button>';
+  if(!acc)f=(step>0?'<button class="btn" type="button" id="mBack">Voltar</button>':'')+'<button class="btn pri" type="button" id="mNext">'+(step<2?'Continuar':mode==='new'?(SB?'Salvar meu plano':'Criar conta'):'Salvar')+'</button>';
   $('mBody').innerHTML=b;$('mFoot').innerHTML=f;
 }
 function grab(){
   if(step===0){dr.nome=$('fNome').value.trim().slice(0,40);dr.conc=$('fConc').value;dr.prova=$('fProva').value||'2026-12-20'}
 }
-$('modal').addEventListener('click',e=>{
+$('modal').addEventListener('click',async e=>{
   if(e.target===$('modal')||e.target.closest('#mClose')){closeModal();return}
+  const lm=e.target.closest('[data-m]');if(lm){openModal(lm.dataset.m);return}
+  const eye=e.target.closest('[data-eye]');if(eye){const i=$(eye.dataset.eye);const sh=i.type==='password';i.type=sh?'text':'password';eye.textContent=sh?'Ocultar':'Mostrar';return}
+  if(e.target.closest('#out')){logout();return}
   const svb=e.target.closest('[data-sv]');if(svb){toggleSave(svb.dataset.sv);svb.textContent=isSaved(svb.dataset.sv)?'Salvo':'Salvar';return}
   if(e.target.closest('#dStudy')){closeModal();return}
   const go=e.target.closest('[data-go]');if(go){mode='edit';step=+go.dataset.go;renderModal();return}
   if(e.target.closest('#del')){
     if(!delArm){delArm=true;renderModal();return}
+    if(SB&&ME){
+      const r=await SB.rpc('delete_me');
+      if(r.error){toast('Não deu para apagar agora. Tente de novo.');return}
+      try{await SB.auth.signOut({scope:'local'})}catch(x){}
+      ME=null;UID=null;wipeLocal();closeModal();renderAll();location.hash='#inicio';toast('Conta apagada');return;
+    }
     prof=null;st={done:{},d:'port',i:0,salvos:[]};
     try{localStorage.removeItem(KP);localStorage.removeItem(KEY)}catch(x){}
     if(DB){wq=wq.then(()=>Promise.all([DB.doc(P('perfil')).delete(),DB.doc(P('progresso')).delete()])).catch(x=>console.warn(x))}
@@ -663,13 +825,16 @@ $('modal').addEventListener('click',e=>{
     grab();
     if(step===0&&!dr.nome){$('fErr').hidden=false;$('fNome').focus();return}
     if(step<2&&mode==='new'){step++;renderModal();return}
-    const wasNew=!prof;prof=copy(dr);if(wasNew)prof.criado=isoL(today);
-    saveProf();closeModal();renderAll();toast(wasNew?'Conta criada':'Alterações salvas');
+    const wasNew=!prof,oldNome=prof&&prof.nome;prof=copy(dr);if(wasNew)prof.criado=isoL(today);
+    saveProf();
+    if(SB&&ME&&prof.nome!==oldNome){SB.from('profiles').update({nome:prof.nome}).eq('id',ME.id).then(r=>{if(r.error)console.warn(r.error)});ME.nome=prof.nome}closeModal();renderAll();toast(wasNew?'Conta criada':'Alterações salvas');
     if(wasNew)location.hash='#cronograma';
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
-$('acct').addEventListener('click',()=>prof?openModal('acct'):openModal('new',0));
+$('modal').addEventListener('submit',e=>{if(e.target.id==='aForm'){e.preventDefault();submitAuth()}});
+$('modal').addEventListener('input',e=>{if(e.target.id==='aUser')checkUser()});
+$('acct').addEventListener('click',openAcct);
 
 /* ---------- início ---------- */
 let cf={n:'todos',e:false,s:false,q:''};
@@ -722,7 +887,7 @@ function renderHome(){
     $('hTitle').textContent='Estude para o seu concurso com um plano feito para você';
     $('hSub').textContent='Aulas gratuitas organizadas por disciplina e um cronograma montado a partir das suas horas livres e das matérias em que você tem mais dificuldade.';
     $('hActs').innerHTML='<button class="btn w" type="button" id="hNew">Criar conta grátis</button><a class="btn g" href="#aulas">Ver as aulas</a>';
-    $('hNew').onclick=()=>openModal('new',0);
+    $('hNew').onclick=startPlan;
     const ex=[{d:'port',t:'Crase',m:45},{d:'arq',t:'Protocolo',m:60},{d:'adm',t:'Lei 8.112/1990',m:45}];
     $('hToday').innerHTML='<header><b>Seu dia de estudo</b><span>2h30</span></header>'+ex.map(blkHTML).join('')+'<p class="sample">Exemplo. O seu sai das horas que você informar.</p>';
   }
@@ -771,7 +936,7 @@ function renderCrono(){
   if(!prof){
     const ex=[{d:'port',t:'Concordância verbal e nominal',m:45},{d:'dir',t:'Poderes administrativos',m:50},{d:'info',t:'Windows 10',m:30}];
     $('crono').innerHTML='<div class="empty"><div><h1>Seu cronograma, do seu jeito</h1><p>Conte quanto tempo você tem em cada dia e como vai em cada matéria. O Aconcursos distribui as aulas até a data da prova.</p><ol><li>Matérias com mais questões e mais difíceis para você ganham mais tempo.</li><li>Aulas que você já concluiu saem do plano.</li><li>A véspera da prova fica para revisão.</li></ol><button class="btn pri" type="button" id="cNew">Criar conta e montar</button></div><div class="cal"><div class="today" style="box-shadow:none;padding:4px"><header><b>Segunda-feira</b><span>2h05</span></header>'+ex.map(blkHTML).join('')+'<p class="sample">Exemplo</p></div></div></div>';
-    $('cNew').onclick=()=>openModal('new',0);return;
+    $('cNew').onclick=startPlan;return;
   }
   const p=plan(),wk=prof.disp.reduce((a,b)=>a+b,0);
   let h='<div class="ch"><div><h1>Seu cronograma</h1><p>Até a prova em '+dName(p.end)+' · '+hm(wk)+' por semana</p></div><div class="acts2"><button class="btn" type="button" id="cHours">Ajustar horas</button><button class="btn" type="button" id="cAf">Ajustar matérias</button></div></div>';
@@ -816,7 +981,9 @@ $('tl').innerHTML=TL.map(t=>{const past=local(t[0])<today;let cls=past?'past':''
 /* ---------- conta no topo + rotas ---------- */
 function renderAcct(){
   const a=$('acct');
-  if(prof){a.className='acct';a.innerHTML='<span class="nm">'+esc(prof.nome)+'</span><span class="av">'+esc((prof.nome||'?').trim().charAt(0).toUpperCase())+'</span>';a.setAttribute('aria-label','Sua conta')}
+  if(prof&&(!WANT_SB||ME)){a.className='acct';a.innerHTML='<span class="nm">'+esc(prof.nome)+'</span><span class="av">'+esc((prof.nome||'?').trim().charAt(0).toUpperCase())+'</span>';a.setAttribute('aria-label','Sua conta')}
+  else if(ME){a.className='acct';a.innerHTML='<span class="nm">@'+esc(ME.username)+'</span><span class="av">'+esc((ME.username||'?').charAt(0).toUpperCase())+'</span>';a.setAttribute('aria-label','Sua conta')}
+  else if(WANT_SB){a.className='acct out';a.textContent='Entrar';a.removeAttribute('aria-label')}
   else{a.className='acct out';a.textContent='Criar conta';a.removeAttribute('aria-label')}
 }
 function renderAll(){renderAcct();renderHome();renderConc();aulas();renderCrono()}
@@ -840,7 +1007,7 @@ window.addEventListener('resize',ind,{passive:true});
 window.addEventListener('scroll',()=>document.querySelector('.top').classList.toggle('scrolled',scrollY>8),{passive:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ind);
 renderAll();route();
-connect();
+if(IN_CLAUDE)connect();else connectSB();
 }
 </script>
 </body>
