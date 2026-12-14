@@ -407,6 +407,29 @@ li.done .it{color:var(--mute)}
 .upd{position:fixed;z-index:60;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:999px;box-shadow:0 14px 40px -10px rgb(0 0 0/.45);font-size:15px;animation:in .3s ease;max-width:calc(100% - 24px)}
 .upd button{height:38px;padding:0 16px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;flex:none}
 @media(max-width:860px){.upd{bottom:calc(76px + env(safe-area-inset-bottom))}}
+.plans2{margin:0 0 22px}
+.p2h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.p2h b{font:700 17px "Plus Jakarta Sans",sans-serif}
+.p2h span{font-size:13px;color:var(--mute)}
+.prow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,360px);gap:12px;overflow-x:auto;padding:3px 3px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.pcard{scroll-snap-align:start;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);padding:10px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
+.pcard:hover{border-color:color-mix(in srgb,var(--acc) 50%,var(--line));transform:translateY(-1px)}
+.pcard.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--tint);cursor:default}
+.pcv{display:block;height:100%;min-height:104px;border-radius:12px;overflow:hidden}
+.pcv .cv small{display:none}.pcv .cv .sg{font-size:17px!important;left:9px;bottom:9px!important}
+.pci{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pctop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pctop b{font-weight:700;font-size:15px}
+.now{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--acc);padding:2px 8px;border-radius:999px}
+.pci small{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-top:2px}
+.pcp .pb{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.pcp .pb i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.padd2{grid-template-columns:44px minmax(0,1fr);border-style:dashed;align-content:center;min-height:126px}
+.padd2 .plus{width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--acc);display:grid;place-items:center;font-size:26px;font-weight:500}
+.padd2 b{display:block;color:var(--acc)}.padd2 small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+@media(max-width:520px){.prow{grid-auto-columns:86%}.pcard{grid-template-columns:76px minmax(0,1fr)}.pcv{min-height:96px}}
+#pbarA .plans2{margin:14px 0 0}
 .plans{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px}
 .plans span{font-size:14px;color:var(--mute);margin-right:4px}
 .plans button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font:600 14px Inter,sans-serif;cursor:pointer;transition:background .15s,color .15s}
@@ -426,7 +449,7 @@ li.done .it{color:var(--mute)}
 .pb{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
 .pb i{display:block;height:100%;border-radius:8px;background:var(--c)}
 .pq{font-size:14px;font-weight:600;text-align:right}
-@media(max-width:600px){.pmr{grid-template-columns:minmax(0,1fr) auto}.pb{grid-column:1/-1;order:3}.pc{display:none}}
+@media(max-width:600px){.pmr{grid-template-columns:minmax(0,1fr) auto}.pmr .pb{grid-column:1/-1;order:3}.pmr .pc{display:none}}
 .days{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 .day{border:1px solid var(--line);border-radius:var(--r);padding:18px;animation:in .35s ease}
 .day.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--tint)}
@@ -734,7 +757,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261214150443';
+const APP_VERSION='20261214150900';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -947,7 +970,15 @@ function removePlan(id){
 }
 function planBar(){
   const ids=Object.keys(PLANS);if(!prof)return '';
-  return '<div class="plans" role="group" aria-label="Seus concursos"><span>Estudando para</span>'+ids.map(id=>{const c=CONC.find(x=>x.id===id)||CONC[0];return '<button type="button" data-psw="'+id+'" aria-pressed="'+(id===prof.conc)+'" title="'+esc(c.o+' · '+c.c)+'">'+esc(c.sg)+'</button>'}).join('')+'<button type="button" class="padd" data-pnew="1">+ Novo concurso</button></div>';
+  const card=id=>{
+    const c=CONC.find(x=>x.id===id)||CONC[0],pl=id===prof.conc?prof:PLANS[id],on=id===prof.conc;
+    const done=on?st.done:((PROG[id]||{}).done||{}),ms=D.filter(d=>c.m.includes(d.id)),tot=ms.reduce((a,d)=>a+d.a.length,0),n=ms.reduce((a,d)=>a+d.a.filter((_,i)=>done[k(d.id,i)]).length,0),pc=tot?Math.round(n/tot*100):0;
+    const pv=pl&&pl.prova?local(pl.prova):null,dd=pv?Math.round((pv-today)/864e5):null;
+    const when=pv?(dd>1?'Prova em '+dName(pv)+' · faltam '+dd+' dias':dd===1?'Prova amanhã':dd===0?'Prova hoje':'Prova em '+dName(pv)+' · já passou'):'Sem data de prova';
+    const s2=ST[c.s];
+    return '<button type="button" class="pcard'+(on?' on':'')+'" data-psw="'+id+'" aria-pressed="'+on+'"><span class="pcv">'+cover(c,'p')+'</span><span class="pci"><span class="pctop"><b>'+esc(c.o)+'</b>'+(on?'<em class="now">Estudando agora</em>':'')+'</span><small>'+esc(c.c)+'</small><span class="pkt"><em class="st" style="--c:'+s2[1]+'">'+s2[0]+'</em><em class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital')+'</em></span><span class="pkw">'+CAL+esc(when)+'</span><span class="pcp"><span class="pb"><i style="width:'+pc+'%"></i></span><span>'+pc+'%</span></span></span></button>';
+  };
+  return '<section class="plans2" aria-label="Seus concursos"><div class="p2h"><b>Seus concursos</b><span>'+ids.length+(ids.length===1?' plano':' planos')+' · toque para trocar</span></div><div class="prow">'+[prof.conc].concat(ids.filter(x=>x!==prof.conc)).map(card).join('')+'<button type="button" class="pcard padd2" data-pnew="1"><span class="plus">+</span><span><b>Novo concurso</b><small>Monte outro plano, com cronograma e progresso separados</small></span></button></div></section>';
 }
 document.addEventListener('click',e=>{
   const sw=e.target.closest('[data-psw]');if(sw){switchPlan(sw.dataset.psw);return}
