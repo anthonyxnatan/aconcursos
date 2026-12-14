@@ -744,8 +744,8 @@ const D=[
 // peso de cada disciplina na prova (específicos: 30 questões repartidas pelo número de assuntos; redação com peso próprio)
 const Q={port:12,info:6,adm:12,dir:6.9,nadm:4.3,pes:3.4,mat:4.3,arq:7.7,atd:3.4,red:8};
 
-const ST={aberto:['Inscrições abertas','#12a150'],edital:['Edital publicado','#3355ff'],banca:['Banca definida','#c27c00'],autorizado:['Autorizado','#7048e8'],previsto:['Previsto','#6b7080']};
-const ORDER=['aberto','edital','banca','autorizado','previsto'];
+const ST={aberto:['Inscrições abertas','#12a150'],edital:['Edital publicado','#3355ff'],banca:['Banca definida','#c27c00'],autorizado:['Autorizado','#7048e8'],previsto:['Previsto','#6b7080'],espera:['Aguardando o próximo','#868e96']};
+const ORDER=['aberto','edital','banca','autorizado','previsto','espera'];
 const CONC=[
 {id:'ufba',ins:'https://www.avalia.org.br',ed2:'https://arquivos-site.avalia.org.br/publicacoes/6b2ced20-4cdd-4cdb-8ad4-acbf42247cf2.pdf',insFim:'2026-10-29',uf:'BA',m:['port','info','adm','dir','nadm','pes','mat','arq','atd','red'],pd:'2026-12-20',ed:'#edital',ph:['2/2e/Reitoria_UFBA%2C_Salvador%2C_March_2014_%2813488351343%29.jpg','Bryn Pinzgauer','CC BY 2.0','center 60%'],k:'univ',sg:'UFBA',cl:['#3355ff','#1a2499'],o:'UFBA',c:'Técnico-administrativo em educação',n:'ms',s:'edital',e:1,v:'147',p:'R$ 3.181 a R$ 5.215',b:'Instituto Avalia',w:'Prova em 20 dez 2026',f:'https://folha.qconcursos.com/n/universidade-federal-da-bahia-publica-retificacao-do-concurso-para-tecnico-administrativos-em-educacao'},
 {id:'ifg',ins:'https://www.institutoaocp.org.br',ed2:'https://cdn.direcaoconcursos.com.br/uploads/2026/11/8ff48c83-7e97-4366-9376-1205e69dbab6.pdf',insFim:'2026-12-23',uf:'GO',m:['port','info','adm','dir','nadm','pes','mat','arq','atd'],pd:'2027-02-14',ph:['3/35/P%C3%A1tio_do_Instituto_Federal_de_Goi%C3%A1s%2C_Campus_Goi%C3%A2nia%2C_agosto_de_2024_%281%29.jpg','Fronteira','CC BY-SA 4.0','center'],k:'univ',sg:'IFG',cl:['#1098ad','#0a4652'],o:'IFG (Goiás)',c:'Técnico-administrativo em educação',n:'ms',s:'aberto',e:1,v:'36',p:'R$ 2.608 a R$ 5.215',b:'Instituto AOCP',w:'Inscrições até 23 dez · prova 14 fev 2027',f:'https://folha.qconcursos.com/n/instituto-federal-de-educacao-de-goias-abre-concurso-com-36-vagas-para-tecnicos-administrativos-em-educacao'},
@@ -774,7 +774,7 @@ function bancaHost(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(
 function linksHTML(c){
   const aberto=c.insFim&&local(c.insFim)>=today;
   const it=[];
-  if(c.ed2)it.push('<a class="lnk" href="'+esc(c.ed2)+'" target="_blank" rel="noopener"><i>'+ICO.doc+'</i><span><b>Edital completo</b><small>'+(/\.pdf($|\?)/i.test(c.ed2)?'PDF':'Diário Oficial / site oficial')+'</small></span></a>');
+  if(c.ed2)it.push('<a class="lnk" href="'+esc(c.ed2)+'" target="_blank" rel="noopener"><i>'+ICO.doc+'</i><span><b>'+(c.ult?'Edital anterior':'Edital completo')+'</b><small>'+(/\.pdf($|\?)/i.test(c.ed2)?'PDF':'Diário Oficial / site oficial')+'</small></span></a>');
   if(c.ins)it.push('<a class="lnk'+(aberto?' hot':'')+'" href="'+esc(c.ins)+'" target="_blank" rel="noopener"><i>'+ICO.link+'</i><span><b>'+(aberto?'Fazer inscrição':'Site da banca')+'</b><small>'+esc(c.b)+' · '+esc(bancaHost(c.ins))+(aberto?' · até '+dName(local(c.insFim)):'')+'</small></span></a>');
   it.push('<a class="lnk" href="'+esc(c.f)+'" target="_blank" rel="noopener"><i>'+ICO.news+'</i><span><b>Notícia com os detalhes</b><small>'+esc(bancaHost(c.f))+'</small></span></a>');
   return '<p class="lt">Links</p><div class="lnks2">'+it.join('')+'</div>'+(c.ins||c.ed2?'':'<p class="note" style="color:var(--mute);font-size:14px">Ainda sem edital nem site de inscrição. Quando saírem, os links aparecem aqui.</p>');
@@ -812,6 +812,13 @@ const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const hm=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
 const dName=d=>d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','');
 const today=new Date();today.setHours(0,0,0,0);
+/* situação automática: inscrição encerrada vira "Edital publicado"; depois da prova o concurso fica aguardando o próximo, mas continua na lista */
+CONC.forEach(c=>{
+  if(c.pd&&local(c.pd)<today){
+    c.ult=c.pd;c.s='espera';c.e=0;c.insFim=null;c.pd=null;
+    c.w='Prova aplicada em '+local(c.ult).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})+' · aguardando o próximo concurso';
+  }else if(c.s==='aberto'&&c.insFim&&local(c.insFim)<today)c.s='edital';
+});
 let tt=0;
 function toast(msg){const t=$('toast');t.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';t.append(msg);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
 const k=(d,i)=>d+':'+i;
@@ -820,7 +827,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261214153534';
+const APP_VERSION='20261214153958';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1101,7 +1108,7 @@ let dr=null,step=0,mode='new',delArm=false;
 let PRE='',rmArm=false,pf={uf:'',n:'todos',st:'',nac:true,q:''};
 function pickCard(c){
   const s2=ST[c.s],on=concOf(dr).id===c.id,has=PLANS[c.id]&&mode==='new';
-  return '<button type="button" class="pk'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-pick="'+c.id+'"><span class="pkc">'+cover(c,'p')+'</span><span class="pkb"><b>'+esc(c.o)+'</b><small>'+esc(c.c)+'</small><span class="pkt"><em class="st" style="--c:'+s2[1]+'">'+s2[0]+'</em><em class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital')+'</em><em class="uf">'+ufLbl(c)+'</em></span><span class="pkw">'+CAL+esc(c.pd?'Prova em '+dLong(local(c.pd)):c.w)+'</span>'+(has?'<span class="pkh">Você já tem plano</span>':'')+'</span><span class="pkr" aria-hidden="true"></span></button>';
+  return '<button type="button" class="pk'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-pick="'+c.id+'"><span class="pkc">'+cover(c,'p')+'</span><span class="pkb"><b>'+esc(c.o)+'</b><small>'+esc(c.c)+'</small><span class="pkt"><em class="st" style="--c:'+s2[1]+'">'+s2[0]+'</em><em class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital')+'</em><em class="uf">'+ufLbl(c)+'</em></span><span class="pkw">'+CAL+esc(c.pd?'Prova em '+dLong(local(c.pd)):c.w)+'</span>'+(has?'<span class="pkh">Você já tem plano</span>':'')+'</span><span class="pkr" aria-hidden="true"></span></button>';
 }
 function pickConc(id){
   const c=CONC.find(x=>x.id===id);if(!c)return;
@@ -1260,7 +1267,7 @@ function toggleSave(id){st.salvos=st.salvos||[];const on=!isSaved(id);if(on)st.s
 const lvl=c=>c.n==='ms'?'Médio e superior':c.n==='m'?'Nível médio':'Nível superior';
 function card(c,ix){
   const s=ST[c.s];
-  return '<article class="cc" style="--i:'+ix+'"><button class="open" type="button" data-o="'+c.id+'" aria-label="Ver detalhes: '+esc(c.o)+'"></button><div class="cvw">'+cover(c,'c')+'<span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><button class="sv" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'" aria-label="Salvar '+esc(c.o)+'">'+BM+'</button></div><div class="cb"><div><h3>'+esc(c.o)+'</h3><div class="cg">'+esc(c.c)+'</div><span class="ufb">'+(c.uf==='BR'?'Nacional':esc(UFN[c.uf]||c.uf))+'</span></div><div class="kv"><div><span>Vagas</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca</span><b>'+esc(c.b)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div><div class="ft"><span>'+lvl(c)+'</span>·<span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital ainda')+'</span></div></div></article>';
+  return '<article class="cc" style="--i:'+ix+'"><button class="open" type="button" data-o="'+c.id+'" aria-label="Ver detalhes: '+esc(c.o)+'"></button><div class="cvw">'+cover(c,'c')+'<span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><button class="sv" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'" aria-label="Salvar '+esc(c.o)+'">'+BM+'</button></div><div class="cb"><div><h3>'+esc(c.o)+'</h3><div class="cg">'+esc(c.c)+'</div><span class="ufb">'+(c.uf==='BR'?'Nacional':esc(UFN[c.uf]||c.uf))+'</span></div><div class="kv"><div><span>Vagas'+(c.ult?' (último)':'')+'</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca'+(c.ult?' (último)':'')+'</span><b>'+esc(c.b)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div><div class="ft"><span>'+lvl(c)+'</span>·<span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital ainda')+'</span></div></div></article>';
 }
 function renderFeat(){
   const top=CONC.slice().sort((a,b)=>ORDER.indexOf(a.s)-ORDER.indexOf(b.s)).slice(0,6);
@@ -1298,7 +1305,7 @@ function openConc(id){
   mode='conc';$('modal').hidden=false;$('mBars').innerHTML='';$('mStep').textContent=CAT[c.k];
   $('mTitle').textContent=c.o;$('mSub').textContent=c.c;
   const s=ST[c.s];
-  $('mBody').innerHTML='<div class="dcv">'+cover(c,'d')+'</div><div class="dtags"><span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital ainda')+'</span></div><div class="dkv"><div><span>Vagas</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca</span><b>'+esc(c.b)+'</b></div><div><span>Escolaridade</span><b>'+lvl(c)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div>'+(c.x?'<p class="note" style="color:var(--mute);font-size:14px">'+esc(c.x)+'</p>':'')+''+linksHTML(c)+((PROVAS[c.id]||PROVA_NOTA[c.id])?'<p class="lt">Provas anteriores</p>'+provasHTML(c.id,true):'')+'<div class="cmat">'+D.filter(d=>c.m.includes(d.id)).map(d=>'<span>'+esc(d.n)+'</span>').join('')+'</div><p class="hint" style="margin-top:16px">Acima, as matérias com aulas no Aconcursos que costumam cair nesse concurso. Situação em 13 de dezembro de 2026; confira sempre o edital oficial.</p>'+credit(c);
+  $('mBody').innerHTML='<div class="dcv">'+cover(c,'d')+'</div><div class="dtags"><span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital ainda')+'</span></div><div class="dkv"><div><span>Vagas'+(c.ult?' (último)':'')+'</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca'+(c.ult?' (último)':'')+'</span><b>'+esc(c.b)+'</b></div><div><span>Escolaridade</span><b>'+lvl(c)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div>'+(c.x?'<p class="note" style="color:var(--mute);font-size:14px">'+esc(c.x)+'</p>':'')+''+linksHTML(c)+((PROVAS[c.id]||PROVA_NOTA[c.id])?'<p class="lt">Provas anteriores</p>'+provasHTML(c.id,true):'')+'<div class="cmat">'+D.filter(d=>c.m.includes(d.id)).map(d=>'<span>'+esc(d.n)+'</span>').join('')+'</div><p class="hint" style="margin-top:16px">Acima, as matérias com aulas no Aconcursos que costumam cair nesse concurso. Situação em 13 de dezembro de 2026; confira sempre o edital oficial.</p>'+credit(c);
   seeImgs($('mBody'));
   $('mFoot').innerHTML='<button class="btn" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'">'+(isSaved(c.id)?'Salvo':'Salvar')+'</button>'+(c.ed?'<a class="btn" href="'+c.ed+'" id="dStudy">Conteúdo do edital</a>':'')+'<button class="btn pri" type="button" data-plan="'+c.id+'">'+(PLANS[c.id]?(prof&&prof.conc===c.id?'Ver meu cronograma':'Estudar para este'):'Montar meu plano')+'</button>';
   $('mBody').parentElement.scrollTop=0;setTimeout(()=>$('mClose').focus({preventScroll:true}),60);
