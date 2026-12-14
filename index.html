@@ -820,7 +820,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261214153245';
+const APP_VERSION='20261214153534';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1545,7 +1545,7 @@ const CBANCA={ufba:'avalia',ifg:'aocp',angra:'idib',confef:'quadrix',cgu:'cebras
 const LET='ABCDE';
 // embaralha as alternativas de forma fixa por questão (o gabarito não fica sempre na mesma letra)
 QB.forEach(q=>{if(q.o===CE)return;let h=0;for(const ch of q.id+'aconcursos')h=(h*31+ch.charCodeAt(0))>>>0;const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}const right=q.o[q.c];q.o=idx.map(i=>q.o[i]);q.c=q.o.indexOf(right)});
-let qTab='pr',qf={d:'',b:'',m:'all',meu:true},qList=null,qi=0,qSel=null,qRev=false,sim=null,simT=0,zArm=false;
+let qTab='pr',qf={d:'',b:'',m:'all',c:''},qList=null,qi=0,qSel=null,qRev=false,sim=null,simT=0,zArm=false;
 const isCE=q=>q.o===CE;
 function qSug(q){return q.s.map(x=>Array.isArray(x)?{d:x[0],i:x[1]}:{d:q.d,i:x}).filter(x=>disc(x.d)&&disc(x.d).a[x.i])}
 function qAss(q){const s=qSug(q)[0];return s?disc(s.d).a[s.i][0]:''}
@@ -1558,7 +1558,7 @@ function qCard(q,o){
   if(rev){const ok=ch===q.c;fb='<div class="qfb '+(ok?'ok':'bad')+'"><b>'+(ch==null?'Sem resposta. ':ok?'Você acertou! ':'Você errou. ')+'Gabarito: '+(isCE(q)?q.o[q.c]:LET[q.c])+'</b><p>'+esc(q.e)+'</p><div class="qsug"><span>Aulas sugeridas</span>'+qSug(q).map(x=>'<button type="button" class="chip" data-ql="'+x.d+':'+x.i+'" style="--c:'+disc(x.d).c+'"><i></i>'+esc(disc(x.d).a[x.i][0])+'</button>').join('')+'</div></div>'}
   return '<article class="qc" style="--c:'+d.c+'">'+(o.idx?'<p class="qn">'+o.idx+'</p>':'')+'<div class="qtags"><span class="qd"><i></i>'+esc(d.n)+'</span><span>'+esc(qAss(q))+'</span><span class="qo2" title="Questão escrita pelo Aconcursos no estilo dessa banca">Inédita · estilo '+esc(BANCAS[q.b])+'</span><span>'+(isCE(q)?'Certo ou errado':'Múltipla escolha')+'</span></div><p class="qe">'+esc(q.q)+'</p><div class="qops'+(isCE(q)?' ce':'')+'">'+opts+'</div>'+fb+'</article>';
 }
-function qFilter(){const ms=prof?concOf(prof).m:null;return QB.filter(q=>(!qf.d||q.d===qf.d)&&(!qf.b||q.b===qf.b)&&(!qf.meu||!ms||ms.includes(q.d))&&(qf.m==='all'||(qf.m==='new'&&!QS.r[q.id])||(qf.m==='wrong'&&QS.r[q.id]&&!QS.r[q.id].ok))).map(q=>q.id)}
+function qFilter(){const cc=qf.c&&CONC.find(x=>x.id===qf.c),ms=cc?cc.m:null;return QB.filter(q=>(!qf.d||q.d===qf.d)&&(!qf.b||q.b===qf.b)&&(!ms||ms.includes(q.d))&&(qf.m==='all'||(qf.m==='new'&&!QS.r[q.id])||(qf.m==='wrong'&&QS.r[q.id]&&!QS.r[q.id].ok))).map(q=>q.id)}
 function qTabs(){return '<div class="qtabs" role="tablist"><a href="#questoes" role="tab" aria-selected="'+(qTab==='pr')+'">Praticar</a><a href="#simulado" role="tab" aria-selected="'+(qTab==='si')+'">Simulado</a><a href="#desempenho" role="tab" aria-selected="'+(qTab==='de')+'">Desempenho</a><a href="#provas" role="tab" aria-selected="'+(qTab==='pv')+'">Provas anteriores</a></div>'}
 function renderQ(){
   const el=$('qv');if(!el)return;
@@ -1572,7 +1572,7 @@ function renderQ(){
   if(!qList){qList=qFilter();qi=0;qSel=null;qRev=false}
   const ms=prof?concOf(prof).m:null;
   let h=qTabs()+'<div class="qhead"><div><h1 class="hd">Questões</h1><p class="lead">Resolva, veja o gabarito comentado e vá direto para a aula do assunto.</p></div></div>';
-  h+='<div class="sels qsels"><label class="sel"><span>Matéria</span><select id="qD"><option value="">Todas</option>'+D.filter(d=>QB.some(q=>q.d===d.id)).map(d=>'<option value="'+d.id+'"'+(qf.d===d.id?' selected':'')+'>'+esc(d.n)+' ('+QB.filter(q=>q.d===d.id).length+')</option>').join('')+'</select></label><label class="sel"><span>Estilo da banca</span><select id="qB"><option value="">Todas</option>'+Object.keys(BANCAS).filter(b=>QB.some(q=>q.b===b)).map(b=>'<option value="'+b+'"'+(qf.b===b?' selected':'')+'>'+BANCAS[b]+'</option>').join('')+'</select></label><label class="sel"><span>Mostrar</span><select id="qM"><option value="all"'+(qf.m==='all'?' selected':'')+'>Todas</option><option value="new"'+(qf.m==='new'?' selected':'')+'>Não respondidas</option><option value="wrong"'+(qf.m==='wrong'?' selected':'')+'>Que eu errei</option></select></label>'+(ms?'<label class="ck"><input type="checkbox" id="qMeu"'+(qf.meu?' checked':'')+'> Só matérias de '+esc(concOf(prof).sg)+'</label>':'')+'</div>';
+  h+='<div class="sels qsels"><label class="sel"><span>Matéria</span><select id="qD"><option value="">Todas</option>'+D.filter(d=>QB.some(q=>q.d===d.id)).map(d=>'<option value="'+d.id+'"'+(qf.d===d.id?' selected':'')+'>'+esc(d.n)+' ('+QB.filter(q=>q.d===d.id).length+')</option>').join('')+'</select></label><label class="sel"><span>Estilo da banca</span><select id="qB"><option value="">Todas</option>'+Object.keys(BANCAS).filter(b=>QB.some(q=>q.b===b)).map(b=>'<option value="'+b+'"'+(qf.b===b?' selected':'')+'>'+BANCAS[b]+'</option>').join('')+'</select></label><label class="sel"><span>Mostrar</span><select id="qM"><option value="all"'+(qf.m==='all'?' selected':'')+'>Todas</option><option value="new"'+(qf.m==='new'?' selected':'')+'>Não respondidas</option><option value="wrong"'+(qf.m==='wrong'?' selected':'')+'>Que eu errei</option></select></label><label class="sel"><span>Concurso</span><select id="qC"><option value="">Todos</option>'+CONC.slice().sort((x,y)=>(PLANS[y.id]?1:0)-(PLANS[x.id]?1:0)).map(c=>'<option value="'+c.id+'"'+(qf.c===c.id?' selected':'')+'>'+esc(c.sg)+(PLANS[c.id]?' (seu plano)':'')+'</option>').join('')+'</select></label></div>';
   if(!qList.length){h+='<div class="qempty"><b>'+(qf.m==='wrong'?'Nenhuma questão errada com esses filtros.':qf.m==='new'?'Você já respondeu todas as questões desses filtros.':'Nenhuma questão com esses filtros.')+'</b><p>Mude os filtros ou volte depois: o banco cresce com o tempo.</p></div>';el.innerHTML=h;bindQ();return}
   const q=QB.find(x=>x.id===qList[qi]),prev=QS.r[q.id];
   h+='<div class="qbar"><span>Questão '+(qi+1)+' de '+qList.length+'</span>'+(prev&&!qRev?'<em class="'+(prev.ok?'y':'n')+'">Você '+(prev.ok?'acertou':'errou')+' da última vez</em>':'')+'<span class="qpb"><i style="width:'+Math.round((qi+1)/qList.length*100)+'%"></i></span></div>';
@@ -1582,8 +1582,8 @@ function renderQ(){
 }
 function bindQ(){
   const re=()=>{qList=null;renderQ()};
-  const a=$('qD'),b=$('qB'),c=$('qM'),m=$('qMeu');
-  if(a)a.onchange=()=>{qf.d=a.value;re()};if(b)b.onchange=()=>{qf.b=b.value;re()};if(c)c.onchange=()=>{qf.m=c.value;re()};if(m)m.onchange=()=>{qf.meu=m.checked;re()};
+  const a=$('qD'),b=$('qB'),c=$('qM'),m=$('qC');
+  if(a)a.onchange=()=>{qf.d=a.value;re()};if(b)b.onchange=()=>{qf.b=b.value;re()};if(c)c.onchange=()=>{qf.m=c.value;re()};if(m)m.onchange=()=>{qf.c=m.value;re()};
   const go=$('qGo');if(go)go.onclick=()=>{const q=QB.find(x=>x.id===qList[qi]);const ok=qRecord(q,qSel);qRev=true;renderQ();toast(ok?'Resposta certa':'Resposta errada');const f=document.querySelector('#qv .qfb');if(f)f.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'})};
   const nx=$('qNext');if(nx)nx.onclick=()=>{qi=qi<qList.length-1?qi+1:0;qSel=null;qRev=false;renderQ();$('qv').scrollIntoView({block:'start'})};
   const pv=$('qPrev');if(pv)pv.onclick=()=>{if(qi){qi--;qSel=null;qRev=false;renderQ()}};
@@ -1596,7 +1596,7 @@ document.addEventListener('click',e=>{
   }
   const ql=e.target.closest('[data-ql]');if(ql){const [d,i]=ql.dataset.ql.split(':');openLesson(d,+i);return}
   const tr=e.target.closest('[data-qtrain]');if(tr){qf.d=tr.dataset.qtrain;qf.m='all';qList=null;location.hash='#questoes';return}
-  if(e.target.closest('#dWrong')){qf={d:'',b:'',m:'wrong',meu:false};qList=null;location.hash='#questoes';return}
+  if(e.target.closest('#dWrong')){qf={d:'',b:'',m:'wrong',c:''};qList=null;location.hash='#questoes';return}
   if(e.target.closest('#dZero')){if(!zArm){zArm=true;e.target.closest('#dZero').textContent='Toque de novo para zerar';return}QS={r:{},sims:[]};zArm=false;saveProg();renderQ();toast('Estatísticas zeradas');return}
 });
 // ---------- simulado ----------
