@@ -238,6 +238,15 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 .info p{margin:0 0 4px;color:var(--mute);font-size:14px}
 .info h2{font-size:clamp(20px,2.4vw,26px)}
 .acts2{display:flex;gap:8px;flex-wrap:wrap}
+.alt{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.alt a,.alt button{display:inline-flex;align-items:center;gap:6px;padding:6px 0;border:0;background:none;color:var(--acc);font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.alt a:hover,.alt button:hover{text-decoration:underline;text-underline-offset:3px}
+.alt svg{width:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.why{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.why button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font:500 14px Inter,sans-serif;cursor:pointer}
+.why button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fld textarea{width:100%;min-height:96px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:12px 14px;font:16px Inter,sans-serif;resize:vertical}
+.fld textarea:focus{outline:3px solid var(--tint);border-color:var(--acc)}
 @media(max-width:520px){.acts2{width:100%}.acts2 .btn{flex:1;padding:0 10px}}
 .plist{background:var(--card);border-radius:var(--r);padding:18px 10px 10px;position:sticky;top:88px;max-height:calc(100vh - 110px);display:flex;flex-direction:column}
 @media(max-width:920px){.plist{position:static;max-height:none}}
@@ -292,7 +301,7 @@ li.done .it{color:var(--mute)}
     <div>
       <div class="player" id="player"></div>
       <div class="info">
-        <div><p id="curDisc"></p><h2 id="curTitle"></h2></div>
+        <div><p id="curDisc"></p><h2 id="curTitle"></h2><div class="alt"><a id="ytSearch" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar este assunto no YouTube</a><button type="button" id="sug"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Sugerir outra aula</button></div></div>
         <div class="acts2">
           <button class="btn" id="mark" type="button"></button>
           <a class="btn" id="yt" href="#" target="_blank" rel="noopener" aria-label="Abrir no YouTube"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>YouTube</a>
@@ -708,7 +717,7 @@ async function submitAuth(){
       const {data,error}=await SB.auth.signInWithPassword({email,password:pw});
       if(error){aErr(authErr(error));return}
       await loadMe(data.user);closeModal();renderAll();toast('Olá, '+(prof&&prof.nome||ME.username)+'!');
-      if(!prof)openModal('new',0);
+      if(AFTER==='sug'){AFTER='';openModal('sug')}else if(!prof)openModal('new',0);
     }else if(mode==='signup'){
       const u=$('aUser').value.trim().toLowerCase(),email=$('aEmail').value.trim(),pw=$('aPw').value;
       if(!USER_RE.test(u)){aErr('Escolha um nome de usuário de 3 a 20 caracteres: letras sem acento, números, ponto ou _.');return}
@@ -799,7 +808,33 @@ let dr=null,step=0,mode='new',delArm=false;
 let PRE='';
 function openModal(m,s){mode=m;step=s||0;delArm=false;uSeq++;dr=prof?copy(prof):DEF();if(PRE&&(m==='new'||m==='edit')){const c=CONC.find(x=>x.id===PRE);if(c){dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}if(prof&&m!=='new'){mode='edit';step=0}PRE=''}if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();setTimeout(()=>{const f=$('mBody').querySelector('input,button');if(f)f.focus()},50)}
 function closeModal(){$('modal').hidden=true}
+const WHY=['Vídeo indisponível','Explica mal o assunto','Áudio ou imagem ruim','Conteúdo desatualizado','Muito longo'];
+let sugWhy=[];
+function renderSug(){
+  const d=cur(),a=d.a[st.i]||d.a[0];
+  $('mBars').innerHTML='';$('mStep').textContent=d.n;$('mTitle').textContent='Sugerir outra aula';$('mSub').textContent=a[0];
+  $('mBody').innerHTML='<form class="aform" id="sForm" novalidate><p class="err" id="aErr" role="alert" hidden></p><p style="margin:0 0 8px;font-weight:600;font-size:14px">O que acontece com a aula atual?</p><div class="why">'+WHY.map(w=>'<button type="button" data-why="'+esc(w)+'" aria-pressed="'+sugWhy.includes(w)+'">'+esc(w)+'</button>').join('')+'</div><label class="fld"><span>Link de uma aula melhor no YouTube (opcional)</span><input id="sUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." maxlength="200"></label><label class="fld"><span>Comentário (opcional)</span><textarea id="sTxt" maxlength="400" placeholder="Ex.: esse vídeo é de antes da lei nova"></textarea></label><button class="btn pri" type="submit" id="aGo">Enviar sugestão</button><p class="hint" style="margin-top:14px">A equipe do Aconcursos revisa as sugestões antes de trocar a aula.</p></form>';
+  $('mFoot').innerHTML='';
+}
+async function submitSug(){
+  const d=cur(),i=st.i,a=d.a[i]||d.a[0],go=$('aGo');aErr('');
+  let url=$('sUrl').value.trim();const txt=$('sTxt').value.trim();
+  if(url&&!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(url)){aErr('Cole um link do YouTube (começa com https://www.youtube.com ou https://youtu.be).');return}
+  const motivo=[sugWhy.join(', '),txt].filter(Boolean).join(' — ').slice(0,500);
+  if(!url&&!motivo){aErr('Escolha um motivo, cole um link ou escreva um comentário.');return}
+  go.disabled=true;go.textContent='Enviando…';
+  const r=await SB.from('suggestions').insert({aula:d.id+':'+i,materia:d.n,assunto:a[0].slice(0,160),video_atual:a[1]||null,video_sugerido:url||null,motivo:motivo||null});
+  if(r.error){go.disabled=false;go.textContent='Enviar sugestão';aErr(/limite_sugestoes/.test(r.error.message||'')?'Você já mandou 10 sugestões hoje. Tente amanhã.':authErr(r.error));return}
+  sugWhy=[];closeModal();toast('Obrigado! Sugestão enviada');
+}
+async function openSug(){
+  if(!(await needSB())){toast('Sugestões só funcionam com internet.');return}
+  if(!ME){openModal('login');setTimeout(()=>{$('mSub').textContent='Entre para sugerir outra aula. Leva só um instante.'},0);AFTER='sug';return}
+  sugWhy=[];openModal('sug');
+}
+let AFTER='';
 function renderModal(){
+  if(mode==='sug'){renderSug();return}
   if(AUTH[mode]){renderAuth();return}
   const acc=mode==='acct';
   $('mBars').innerHTML=acc?'':[0,1,2].map(i=>'<i class="'+(i<=step?'on':'')+'"></i>').join('');
@@ -830,7 +865,8 @@ function grab(){
 }
 $('modal').addEventListener('click',async e=>{
   if(e.target===$('modal')||e.target.closest('#mClose')){closeModal();return}
-  const lm=e.target.closest('[data-m]');if(lm){openModal(lm.dataset.m);return}
+  const lm=e.target.closest('[data-m]');if(lm){if(lm.dataset.m!=='login'&&lm.dataset.m!=='signup')AFTER='';openModal(lm.dataset.m);return}
+  const wy=e.target.closest('[data-why]');if(wy){const w=wy.dataset.why;sugWhy=sugWhy.includes(w)?sugWhy.filter(x=>x!==w):sugWhy.concat(w);wy.setAttribute('aria-pressed',sugWhy.includes(w));return}
   const eye=e.target.closest('[data-eye]');if(eye){const i=$(eye.dataset.eye);const sh=i.type==='password';i.type=sh?'text':'password';eye.textContent=sh?'Ocultar':'Mostrar';return}
   if(e.target.closest('#out')){logout();return}
   const svb=e.target.closest('[data-sv]');if(svb){toggleSave(svb.dataset.sv);svb.textContent=isSaved(svb.dataset.sv)?'Salvo':'Salvar';return}
@@ -866,7 +902,8 @@ $('modal').addEventListener('click',async e=>{
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
-$('modal').addEventListener('submit',e=>{if(e.target.id==='aForm'){e.preventDefault();submitAuth()}});
+$('modal').addEventListener('submit',e=>{if(e.target.id==='aForm'){e.preventDefault();submitAuth()}if(e.target.id==='sForm'){e.preventDefault();submitSug()}});
+$('sug').addEventListener('click',openSug);
 $('modal').addEventListener('input',e=>{if(e.target.id==='aUser')checkUser()});
 $('modal').addEventListener('change',e=>{if(e.target.id!=='fConc')return;const c=CONC.find(x=>x.id===e.target.value);if(!c)return;const f=$('fProva');if(c.pd&&local(c.pd)>today)f.value=c.pd;else if(!f.value||concOf(dr).pd===f.value)f.value=isoL(addD(today,90));$('fPd').textContent=c.pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.';dr.conc=c.id});
 $('acct').addEventListener('click',openAcct);
@@ -959,6 +996,8 @@ function player(){
   const d=cur(),a=d.a[st.i]||d.a[0];
   $('curDisc').textContent='Aula '+(st.i+1)+' de '+d.a.length;$('curTitle').textContent=a[0];
   $('yt').hidden=!a[1];if(a[1])$('yt').href='https://www.youtube.com/watch?v='+a[1];
+  $('ytSearch').href='https://www.youtube.com/results?search_query='+encodeURIComponent(a[0]+' '+d.n+' para concurso');
+  $('sug').hidden=IN_CLAUDE;
   markBtn();
   $('player').innerHTML='<div class="ph" style="--c:'+d.c+'">'+(a[1]?'<button class="play" id="play" type="button" aria-label="Assistir à aula">'+PLAY+'</button>':'')+'<span>'+esc(a[1]?d.n:(a[2]||d.n))+'</span><h3>'+esc(a[0])+'</h3></div>';
 }
