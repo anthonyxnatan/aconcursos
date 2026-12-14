@@ -782,7 +782,7 @@ const CONC=[
 {id:'pmba',uf:'BA',m:['port','info','dir','red'],ph:['e/ee/Pm_ba_salvadorIMG_1568.jpg','Igortorres2020','CC BY-SA 4.0','center 78%'],k:'guarda',sg:'PM BA',cl:['#c92a2a','#561010'],o:'PM Bahia',c:'Soldado e oficial',n:'m',s:'previsto',e:0,v:'2.700',p:'A confirmar',b:'A definir',w:'Edital previsto até fev 2027',f:'https://www.direcaoconcursos.com.br/noticias/concurso-pm-ba-edital-ate-fevereiro-2027'},
 {id:'inss',uf:'BR',m:['port','info','adm','dir','nadm','atd'],ph:['1/19/Fachada_do_Instituto_Nacional_do_Seguro_Social_%28INSS%29_%2847095608621%29.jpg','Agência Senado','CC BY 2.0','center 55%'],k:'prev',sg:'INSS',cl:['#5f3dc4','#271459'],o:'INSS',c:'Técnico e analista do seguro social',n:'ms',s:'previsto',e:0,v:'10 mil pedidas',p:'R$ 6.355 a R$ 16.770 (carreira)',b:'A definir',w:'Aguarda autorização · previsto para 2027',f:'https://blog.grancursosonline.com.br/concurso-INSS/'},
 {id:'pmsp',ins:'https://www.vunesp.com.br',insFim:'2026-12-22',pd:'2027-02-28',uf:'SP',m:['port','info','red'],k:'guarda',sg:'PM SP',cl:['#1c3d7a','#0b1a38'],o:'PM São Paulo',c:'Aluno-soldado',n:'m',s:'aberto',e:1,v:'2.000',p:'R$ 5.482',b:'Vunesp',w:'Inscrições até 22 dez 2026 · prova em 28 fev 2027',f:'https://www.direcaoconcursos.com.br/noticias/edital-concurso-pm-sp-soldado-publicado',x:'A prova também cobra matemática e conhecimentos gerais, que ainda não têm aulas no Aconcursos.'},
-{id:'trf3',ins:'https://www.vunesp.com.br',ed2:'https://www.trf3.jus.br/documentos/sege/RING_-_Concursos/2026/Editais/Edital_01_2026_completo.pdf',pd:'2027-01-31',uf:'SP',m:['port','info','adm','dir','nadm','red'],k:'tribunal',sg:'TRF3',cl:['#5c3d2e','#24150d'],o:'TRF 3ª Região (SP e MS)',c:'Técnico e analista judiciário',n:'s',s:'edital',e:1,v:'11 + cadastro',p:'R$ 9.776 a R$ 20.013',b:'Vunesp',w:'Prova em 31 jan 2027',f:'https://www.aprovaconcursos.com.br/noticias/concurso-trf3/',x:'Todos os cargos exigem nível superior, inclusive o de técnico. As inscrições já terminaram.'},
+{id:'trf3',ins:'https://www.vunesp.com.br',ed2:'https://www.trf3.jus.br/documentos/sege/RING_-_Concursos/2026/Editais/Edital_01_2026_completo.pdf',pd:'2027-01-31',uf:'SP',m:['port','info','adm','dir','nadm','red'],k:'tribunal',sg:'TRF3',cl:['#5c3d2e','#24150d'],o:'TRF 3ª Região (SP e MS)',c:'Técnico e analista judiciário',n:'s',s:'edital',e:1,v:'11 + cadastro',p:'R$ 9.776 a R$ 20.013',b:'Vunesp',w:'Prova em 31 jan 2027',f:'https://www.novaconcursos.com.br/portal/noticias/edital-trf3-publicado-tecnico-analista/',x:'Todos os cargos exigem nível superior, inclusive o de técnico. As inscrições já terminaram.'},
 {id:'caixa',ins:'https://www.cesgranrio.org.br',uf:'BR',m:['port','info','nadm','atd','red'],k:'banco',sg:'Caixa',cl:['#1864ab','#0b2e57'],o:'Caixa Econômica Federal',c:'Técnico bancário',n:'m',s:'previsto',e:0,v:'A definir',p:'R$ 3.762 (último)',b:'Cesgranrio (provável)',w:'Edital previsto para 2027',f:'https://jcconcursos.com.br/noticia/concursos/concurso-caixa-economica-federal-edital-de-tecnico-bancario-previsto-para-2027-146302',x:'A prova costuma cobrar também matemática e conhecimentos bancários.'},
 {id:'bb',uf:'BR',m:['port','info','atd','red'],k:'banco',sg:'BB',cl:['#b38600','#3d2e00'],o:'Banco do Brasil',c:'Escriturário',n:'m',s:'previsto',e:0,v:'A definir',p:'R$ 6.412 com benefícios',b:'A definir',w:'Edital deve ficar para 2027',f:'https://jcconcursos.com.br/noticia/concursos/concurso-banco-do-brasil-2026-144764',x:'A prova costuma cobrar também matemática, conhecimentos bancários e vendas.'},
 {id:'prf',uf:'BR',m:['port','info','adm','dir','nadm','arq','atd'],k:'guarda',sg:'PRF',cl:['#343a40','#101214'],o:'PRF (área administrativa)',c:'Agente administrativo',n:'m',s:'previsto',e:0,v:'264 (pedido)',p:'R$ 5.173',b:'A definir',w:'Pedido de 264 vagas em análise no governo',f:'https://folha.qconcursos.com/n/concurso-prf-administrativo-ministra-fala-sobre-edital-em-2027',x:'O último concurso para o cargo foi em 2014.'},
@@ -830,13 +830,30 @@ function matchConc(c,f){
 }
 function ufOptions(sel,withAll){const used=[...new Set(CONC.map(c=>c.uf))];return (withAll?'<option value="">Todos os estados</option>':'')+'<option value="BR"'+(sel==='BR'?' selected':'')+'>Nacional (todo o Brasil)</option>'+Object.keys(UFN).filter(u=>u!=='BR').map(u=>{const n=CONC.filter(c=>c.uf===u).length;return '<option value="'+u+'"'+(sel===u?' selected':'')+'>'+UFN[u]+(n?' ('+n+')':'')+'</option>'}).join('')}
 function bancaHost(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}}
+/* edital da edição anterior, para concursos sem edital novo publicado */
+const EANT={
+ pmba:[['Soldado 2022 (FCC)','https://folha.qconcursos.com/n/concurso-pm-ba-2022-edital','Notícia com o edital completo'],['Oficial CFO 2022','https://www.cfopmbm2022.uneb.br/documentos/EDITAL_CFO_PM_2022__DOE__Final.pdf','PDF oficial']],
+ inss:[['Técnico do Seguro Social 2022','https://www.gov.br/inss/pt-br/assuntos/inss-e-autorizado-a-nomear-mais-250-tecnicos-aprovados-no-ultimo-concurso/EditalconcursoINSS2022.pdf','PDF oficial (gov.br)']],
+ rfb:[['Auditor e Analista 2022','https://arquivos.qconcursos.com/regulamento/arquivo/67581/receita-federal-2022-edital-n-1-edital.pdf','PDF']],
+ bacen:[['Analista 2024','https://www.bcb.gov.br/content/acessoinformacao/analista_2024/Edital-n-1-de-Abertura-do-concurso.pdf','PDF oficial (bcb.gov.br)']],
+ petro:[['Nível técnico 2023/2024','https://canalfornecedor.petrobras.com.br/documents/d/f3a44542-113e-11ee-be56-0242ac120002/edital_abertura_psp_2023-2','PDF oficial (Petrobras)']],
+ sefaz:[['Auditor fiscal 2019','https://www.direcaoconcursos.com.br/wp-content/uploads/2021/03/SEFAZ-BA-Edital-2019.pdf','PDF']],
+ pcmg:[['Concurso 2021 (FUMARC)','https://www.novaconcursos.com.br/laravel/blog/pdf/edital/stream/concursos/4664/edital.pdf?download=1','PDF']],
+ caixa:[['Técnico bancário 2024','https://afnoticias.com.br/arquivos/shares/EDITAL%20CONCURSO%20CAIXA%20N%C3%8DVEL%20M%C3%89DIO%20retificado.pdf','PDF']],
+ bb:[['Escriturário 2022','https://cdn.direcaoconcursos.com.br/uploads/2024/06/EDITAL-DE-ABERTURA-SELECAO-EXTERNA-2022_001-EDITAL-DE-ABERTURA-SELECAO-EXTERNA-2022_001-DOU-Imprensa-Nacional.pdf','PDF (cópia do Diário Oficial)']],
+ prf:[['Agente administrativo 2014','https://www.gov.br/mj/pt-br/assuntos/noticias/publicado-edital-para-concurso-da-policia-rodoviaria-federal/edital.pdf','PDF oficial (gov.br)']]
+};
+/* resumo do edital atual quando não há PDF direto */
+const EATU={pmsp:['Edital DP-4/321/26 (resumo e link)','https://www.acheconcursos.com.br/concursos-sao-paulo/concurso-pmsp-2026-2027-edital-inscricao-soldado-94418']};
 function linksHTML(c){
   const aberto=c.insFim&&local(c.insFim)>=today;
   const it=[];
   if(c.ed2)it.push('<a class="lnk" href="'+esc(c.ed2)+'" target="_blank" rel="noopener"><i>'+ICO.doc+'</i><span><b>'+(c.ult?'Edital anterior':'Edital completo')+'</b><small>'+(/\.pdf($|\?)/i.test(c.ed2)?'PDF':'Diário Oficial / site oficial')+'</small></span></a>');
   if(c.ins)it.push('<a class="lnk'+(aberto?' hot':'')+'" href="'+esc(c.ins)+'" target="_blank" rel="noopener"><i>'+ICO.link+'</i><span><b>'+(aberto?'Fazer inscrição':'Site da banca')+'</b><small>'+esc(c.b)+' · '+esc(bancaHost(c.ins))+(aberto?' · até '+dName(local(c.insFim)):'')+'</small></span></a>');
+  if(!c.ed2&&EATU[c.id])it.push('<a class="lnk" href="'+esc(EATU[c.id][1])+'" target="_blank" rel="noopener"><i>'+ICO.doc+'</i><span><b>Edital</b><small>'+esc(EATU[c.id][0])+'</small></span></a>');
+  if(!c.ed2&&!EATU[c.id])(EANT[c.id]||[]).forEach(a=>it.push('<a class="lnk" href="'+esc(a[1])+'" target="_blank" rel="noopener"><i>'+ICO.doc+'</i><span><b>Edital anterior · '+esc(a[0])+'</b><small>'+esc(a[2])+'</small></span></a>'));
   it.push('<a class="lnk" href="'+esc(c.f)+'" target="_blank" rel="noopener"><i>'+ICO.news+'</i><span><b>Notícia com os detalhes</b><small>'+esc(bancaHost(c.f))+'</small></span></a>');
-  return '<p class="lt">Links</p><div class="lnks2">'+it.join('')+'</div>'+(c.ins||c.ed2?'':'<p class="note" style="color:var(--mute);font-size:14px">Ainda sem edital nem site de inscrição. Quando saírem, os links aparecem aqui.</p>');
+  return '<p class="lt">Links</p><div class="lnks2">'+it.join('')+'</div>'+(c.ed2||EATU[c.id]?'':EANT[c.id]?'<p class="note" style="color:var(--mute);font-size:14px">O edital novo ainda não saiu. O da edição anterior mostra o que costuma cair e como é a prova; quando o novo sair, o link aparece aqui.</p>':c.ins?'':'<p class="note" style="color:var(--mute);font-size:14px">Ainda sem edital nem site de inscrição. Quando saírem, os links aparecem aqui.</p>');
 }
 const ICO={doc:'<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',link:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',news:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h10M7 16h7"/></svg>'};
 const CAT={univ:'Educação',guarda:'Segurança',conselho:'Conselho profissional',controle:'Controle',fiscal:'Fiscal',banco:'Bancária',energia:'Estatal',prev:'Previdência',tribunal:'Tribunais'};
@@ -886,7 +903,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261214154636';
+const APP_VERSION='20261214155107';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1592,12 +1609,12 @@ const PROVAS={
       ['Receita Federal 2022 · todas as provas e gabaritos','FGV','https://conhecimento.fgv.br/concursos/rfb22','o','Página oficial do concurso anterior']],
  bacen:[['Banco Central 2024 · Analista (provas e gabaritos)','Cebraspe','https://www.cebraspe.org.br/concursos/BCB_24','o','Página oficial do último concurso'],
         ['Banco Central 2010 · Técnico (Área 2)','Cesgranrio','https://www.pciconcursos.com.br/provas/download/tecnico-area-2-banco-central-cesgranrio-2010','a','Último concurso para técnico']],
- petro:[['Petrobras 2024 · Nível técnico (Operador)','Cebraspe','https://www.aprovaconcursos.com.br/questoes-de-concurso/prova/cebraspe-cespe-2024-petrobras-operador','a','Último concurso de nível técnico']],
+ petro:[['Petrobras 2024 · Nível técnico (conhecimentos básicos)','Cebraspe','https://cdn.cebraspe.org.br/concursos/PETROBRAS_23_NTJ/arquivos/950_PETROBRAS_23_CB1_01.PDF','o','Parte comum a todas as ênfases do último concurso']],
  sefaz:[['Sefaz BA · Agente de Tributos Estaduais (Administração e Finanças)','FGV','https://conhecimento.fgv.br/sites/default/files/concursos/agente_de_tributos_estaduais_administracao_e_financascns001_tipo_3.pdf','o','Último concurso para agente de tributos'],
-        ['Sefaz BA 2019 · Auditor Fiscal','FCC','https://www.aprovaconcursos.com.br/questoes-de-concurso/prova/fcc-2019-sefaz-ba-auditor-fiscal-administracao-financas-e-controle-interno','a','Último concurso para auditor fiscal']],
+        ['Sefaz BA · Agente de Tributos Estaduais (Administração Tributária)','FGV','https://conhecimento.fgv.br/sites/default/files/concursos/agente_de_tributos_estaduais_administracao_tributariacns003_tipo_4.pdf','o','Outra área do mesmo concurso']],
  pcmg:[['PC MG · Investigador de Polícia I','FGV','https://conhecimento.fgv.br/sites/default/files/concursos/investigador-de-policia-icns401-tipo-4.pdf','o','Prova mais recente para investigador'],
-       ['PC MG 2021 · Delegado de Polícia','FUMARC','https://www.aprovaconcursos.com.br/questoes-de-concurso/prova/fumarc-2021-pc-mg-delegado-de-policia','a','Concurso de 2021']],
- pmba:[['PM BA 2020 · Soldado','IBFC','https://www.aprovaconcursos.com.br/questoes-de-concurso/prova/ibfc-2020-pm-ba-soldado','a','Concurso de soldado de 2019/2020']],
+       ['PC MG 2021 · Investigador, perito e médico legista','FUMARC','https://folha.qconcursos.com/n/concurso-pc-mg-2021-gabaritos-provas-12-dezembro','a','Notícia com os gabaritos e o link dos cadernos']],
+ pmba:[['PM BA 2019/2020 · Soldado (prova e gabarito)','IBFC','https://www.direcaoconcursos.com.br/noticias/concurso-pm-ba-ultima-prova-2019','a','Notícia com a prova para baixar']],
  inss:[['INSS 2022 · Técnico do Seguro Social (provas e gabaritos)','Cebraspe','https://www.cebraspe.org.br/concursos/INSS_22','o','Página oficial do último concurso']]
 };
 const PROVA_NOTA={angra:'É o primeiro concurso da Guarda Civil Municipal de Angra dos Reis, então não há prova anterior.',confef:'Não encontramos a prova do concurso anterior do CONFEF publicada on-line.'};
