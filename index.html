@@ -223,6 +223,13 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 .ccbar em{display:block;width:4px;border-radius:2px;background:currentColor;opacity:.22}
 .ccbar em:nth-child(1){height:6px}.ccbar em:nth-child(2){height:9px}.ccbar em:nth-child(3){height:12px}
 .ccbar em.on{opacity:1}
+.cgs{display:grid;gap:8px}
+.cgb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.cgb b{font-size:15px}.cgb small{font-size:13px;color:var(--mute)}
+.cgb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--bg));box-shadow:0 0 0 1px var(--acc)}
+#cgFld{margin-top:18px}
+.cg1{margin:4px 0 0;font-weight:600}
+.cgl{display:grid;gap:8px;margin-top:6px}.cgl div{padding:10px 14px;border-radius:12px;background:var(--card)}.cgl b{display:block;font-size:15px}.cgl span{font-size:13px;color:var(--mute)}
 .ccd{margin:16px 0;padding:16px 18px;border-radius:16px;background:var(--card)}
 .cch{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);font-weight:600}
 .cch b{color:#fff;background:var(--c);padding:3px 12px;border-radius:999px;font-size:13px}
@@ -819,8 +826,28 @@ function ccBox(c){
   const l=CCL[c.cc[0]];
   return '<div class="ccd" style="--c:'+l[1]+'"><div class="cch"><span>Concorrência estimada</span><b>'+l[0]+'</b></div><div class="ccn"><strong>'+ccFmt(c.cn)+'</strong> candidatos por vaga</div><div class="ccm" aria-hidden="true"><i style="left:'+ccPos(c.cn)+'%"></i></div><div class="ccs" aria-hidden="true"><span>Baixa<br><small>até 60</small></span><span>Média<br><small>60 a 300</small></span><span>Alta<br><small>mais de 300</small></span></div><p>'+esc(c.cc[1])+'</p><small class="ccw">É uma previsão do Aconcursos, feita com base em concursos anteriores, salário, vagas e requisitos, contando inscritos por vaga imediata. Não é garantia: o número real só se sabe quando a banca divulga os inscritos, e muitos inscritos faltam à prova.</small></div>';
 }
-const CCI=n=>'<i class="ccbar" aria-hidden="true">'+[1,2,3].map(i=>'<em'+(i<=n?' class="on"':'')+'></em>').join('')+'</i>';const concOf=pr=>CONC.find(c=>c.id===(pr&&pr.conc==='ufba-201'?'ufba':pr&&pr.conc))||CONC[0];
-const matsOf=pr=>{const c=concOf(pr);return D.filter(d=>c.m.includes(d.id))};
+const CCI=n=>'<i class="ccbar" aria-hidden="true">'+[1,2,3].map(i=>'<em'+(i<=n?' class="on"':'')+'></em>').join('')+'</i>';/* cargos de cada concurso: [id, nome, matérias com aulas no Aconcursos] */
+const CARG={
+ ufba:[['assist','Assistente em Administração',['port','info','adm','dir','nadm','pes','mat','arq','atd','red']],['outros','Outros cargos (só a parte comum)',['port','info','adm']]],
+ ifg:[['assist','Assistente em Administração',['port','info','adm','dir','nadm','pes','mat','arq','atd']],['outros','Outros cargos (só a parte comum)',['port','info','adm']]],
+ confef:[['assist','Assistente administrativo',['port','info','adm','dir','nadm','pes','arq','atd']],['tecan','Técnicos e analistas (parte comum)',['port','info','adm','dir']]],
+ rfb:[['atrfb','Analista-Tributário',['port','info','adm','dir','nadm','red']],['afrfb','Auditor-Fiscal',['port','info','adm','dir','red']]],
+ bacen:[['tec','Técnico',['port','info','adm','nadm','red']],['aud','Auditor (analista)',['port','info','adm','dir','nadm','red']]],
+ sefaz:[['agente','Agente de tributos',['port','info','adm','dir','red']],['auditor','Auditor fiscal',['port','info','dir','red']]],
+ pcmg:[['invest','Investigador',['port','info','dir','red']],['escriv','Escrivão',['port','info','dir','red']],['deleg','Delegado',['port','dir','red']]],
+ pmba:[['soldado','Soldado',['port','info','dir','red']],['cfo','Oficial (CFO)',['port','dir','red']]],
+ trf3:[['tec','Técnico judiciário',['port','info','adm','dir','nadm','red']],['ana','Analista judiciário',['port','info','adm','dir','red']]],
+ caixa:[['tbn','Técnico bancário',['port','info','nadm','atd','red']],['ti','Técnico bancário (TI)',['port','info','red']]],
+ bb:[['com','Agente comercial',['port','info','atd','red']],['tec','Agente de tecnologia',['port','info','red']]]
+};
+CONC.forEach(c=>{c.cg=CARG[c.id]||null});
+const baseId=id=>String(id||'').split('~')[0];
+const keyOf=(c,g)=>c.cg?c.id+'~'+(g||c.cg[0][0]):c.id;
+const concOf=pr=>{const id=baseId(pr&&pr.conc);return CONC.find(c=>c.id===(id==='ufba-201'?'ufba':id))||CONC[0]};
+const cargoOf=pr=>{const c=concOf(pr);if(!c.cg)return null;const g=String(pr&&pr.conc||'').split('~')[1];return c.cg.find(x=>x[0]===g)||c.cg[0]};
+const matsOf=pr=>{const c=concOf(pr),g=cargoOf(pr),m=g?g[2]:c.m;return D.filter(d=>m.includes(d.id))};
+const planFor=cid=>Object.keys(PLANS).find(k=>baseId(k)===cid);
+const cargoTxt=id=>{const g=cargoOf({conc:id});return g?g[1]:concOf({conc:id}).c};
 const UFN={BR:'Nacional',AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
 const ufLbl=c=>c.uf==='BR'?'Nacional':c.uf;
 // filtro comum: f={uf,n,k,st,e,s,q}
@@ -903,7 +930,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261214155107';
+const APP_VERSION='20261214155432';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -924,11 +951,12 @@ const copy=o=>JSON.parse(JSON.stringify(o));
 const KEY='aconcursos-ufba26',KP='aconcursos-perfil';
 let st={done:{},d:'port',i:0,salvos:[]};
 let prof=null,PLANS={},PROG={},QS={r:{},sims:[]};
-const normConc=id=>id==='ufba-201'?'ufba':(id||'ufba');
+const normConc=id=>{id=id==='ufba-201'?'ufba':(id||'ufba');if(id.includes('~')||id==='_')return id;const c=CONC.find(x=>x.id===id);return c?keyOf(c):id};
+const migKeys=o=>{const r={};Object.keys(o||{}).forEach(k=>{const n=k==='_'?k:normConc(k);if(!r[n])r[n]=o[k]});return r};
 function packProf(){if(prof)PLANS[prof.conc]=copy(prof);return prof?{v:2,nome:prof.nome,ativo:prof.conc,planos:PLANS}:null}
 function unpackProf(x){
   PLANS={};prof=null;if(!x)return;
-  if(x.v===2){PLANS=x.planos||{};const a=PLANS[x.ativo]?x.ativo:Object.keys(PLANS)[0];if(a){prof=copy(PLANS[a]);prof.conc=a;if(x.nome)prof.nome=x.nome}}
+  if(x.v===2){PLANS=migKeys(x.planos);const at=normConc(x.ativo),a=PLANS[at]?at:Object.keys(PLANS)[0];if(a){prof=copy(PLANS[a]);prof.conc=a;if(x.nome)prof.nome=x.nome}}
   else{const q=copy(x);q.conc=normConc(q.conc);PLANS[q.conc]=q;prof=q}
 }
 const curKey=()=>prof?prof.conc:'_';
@@ -936,7 +964,7 @@ function packProg(){PROG[curKey()]={done:st.done,d:st.d,i:st.i};return {v:2,por:
 function unpackProg(x){
   const salvos=x&&Array.isArray(x.salvos)?x.salvos.filter(v=>typeof v==='string'):[];
   QS=x&&x.qs&&x.qs.r?x.qs:{r:{},sims:[]};if(!QS.sims)QS.sims=[];
-  if(!x)PROG={};else if(x.v===2)PROG=x.por||{};else PROG={[prof?prof.conc:'_']:{done:x.done||{},d:x.d,i:x.i}};
+  if(!x)PROG={};else if(x.v===2)PROG=migKeys(x.por);else PROG={[prof?prof.conc:'_']:{done:x.done||{},d:x.d,i:x.i}};
   const g=PROG[curKey()]||{};
   st={done:g.done||{},d:disc(g.d)?g.d:'port',i:+g.i||0,salvos};
 }
@@ -1107,7 +1135,7 @@ function switchPlan(id){
   prof=copy(PLANS[id]);prof.conc=id;if(nome)prof.nome=nome;
   const g=PROG[id]||{},ms=matsOf(prof);
   st={done:g.done||{},d:disc(g.d)?g.d:ms[0].id,i:+g.i||0,salvos:st.salvos||[]};
-  qList=null;saveProf();saveProg();renderAll();toast('Estudando para '+concOf(prof).o);
+  qList=null;saveProf();saveProg();renderAll();toast('Estudando para '+concOf(prof).o+(cargoOf(prof)?' · '+cargoOf(prof)[1]:''));
 }
 function removePlan(id){
   delete PLANS[id];delete PROG[id];
@@ -1118,12 +1146,12 @@ function removePlan(id){
 function planBar(){
   const ids=Object.keys(PLANS);if(!prof)return '';
   const card=id=>{
-    const c=CONC.find(x=>x.id===id)||CONC[0],pl=id===prof.conc?prof:PLANS[id],on=id===prof.conc;
-    const done=on?st.done:((PROG[id]||{}).done||{}),ms=D.filter(d=>c.m.includes(d.id)),tot=ms.reduce((a,d)=>a+d.a.length,0),n=ms.reduce((a,d)=>a+d.a.filter((_,i)=>done[k(d.id,i)]).length,0),pc=tot?Math.round(n/tot*100):0;
+    const c=concOf({conc:id}),pl=id===prof.conc?prof:PLANS[id],on=id===prof.conc;
+    const done=on?st.done:((PROG[id]||{}).done||{}),ms=matsOf({conc:id}),tot=ms.reduce((a,d)=>a+d.a.length,0),n=ms.reduce((a,d)=>a+d.a.filter((_,i)=>done[k(d.id,i)]).length,0),pc=tot?Math.round(n/tot*100):0;
     const pv=pl&&pl.prova?local(pl.prova):null,dd=pv?Math.round((pv-today)/864e5):null;
     const when=pv?(dd>1?'Prova em '+dName(pv)+' · faltam '+dd+' dias':dd===1?'Prova amanhã':dd===0?'Prova hoje':'Prova em '+dName(pv)+' · já passou'):'Sem data de prova';
     const s2=ST[c.s];
-    return '<button type="button" class="pcard'+(on?' on':'')+'" data-psw="'+id+'" aria-pressed="'+on+'"><span class="pcv">'+cover(c,'p')+'</span><span class="pci"><span class="pctop"><b>'+esc(c.o)+'</b>'+(on?'<em class="nowb">Estudando agora</em>':'')+'</span><small>'+esc(c.c)+'</small><span class="pkt"><em class="st" style="--c:'+s2[1]+'">'+s2[0]+'</em><em class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital')+'</em></span><span class="pkw">'+CAL+esc(when)+'</span><span class="pcp"><span class="pb"><i style="width:'+pc+'%"></i></span><span>'+pc+'%</span></span></span></button>';
+    return '<button type="button" class="pcard'+(on?' on':'')+'" data-psw="'+id+'" aria-pressed="'+on+'"><span class="pcv">'+cover(c,'p')+'</span><span class="pci"><span class="pctop"><b>'+esc(c.o)+'</b>'+(on?'<em class="nowb">Estudando agora</em>':'')+'</span><small>'+esc(cargoTxt(id))+'</small><span class="pkt"><em class="st" style="--c:'+s2[1]+'">'+s2[0]+'</em><em class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital')+'</em></span><span class="pkw">'+CAL+esc(when)+'</span><span class="pcp"><span class="pb"><i style="width:'+pc+'%"></i></span><span>'+pc+'%</span></span></span></button>';
   };
   return '<section class="plans2" aria-label="Seus concursos"><div class="p2h"><b>Seus concursos</b><span>'+ids.length+(ids.length===1?' plano':' planos')+' · toque para trocar</span></div><div class="prow">'+[prof.conc].concat(ids.filter(x=>x!==prof.conc)).map(card).join('')+'<button type="button" class="pcard padd2" data-pnew="1"><span class="plus">+</span><span><b>Novo concurso</b><small>Monte outro plano, com cronograma e progresso separados</small></span></button></div></section>';
 }
@@ -1183,24 +1211,30 @@ const DEF=()=>({nome:'',conc:'ufba',prova:'2026-12-20',disp:[240,120,120,120,120
 let dr=null,step=0,mode='new',delArm=false;
 let PRE='',rmArm=false,pf={uf:'',n:'todos',st:'',nac:true,q:''};
 function pickCard(c){
-  const s2=ST[c.s],on=concOf(dr).id===c.id,has=PLANS[c.id]&&mode==='new';
-  return '<button type="button" class="pk'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-pick="'+c.id+'"><span class="pkc">'+cover(c,'p')+'</span><span class="pkb"><b>'+esc(c.o)+'</b><small>'+esc(c.c)+'</small><span class="pkt"><em class="st" style="--c:'+s2[1]+'">'+s2[0]+'</em><em class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital')+'</em><em class="uf">'+ufLbl(c)+'</em></span>'+ccTag(c,'ccb sm')+'<span class="pkw">'+CAL+esc(c.pd?'Prova em '+dLong(local(c.pd)):c.w)+'</span>'+(has?'<span class="pkh">Você já tem plano</span>':'')+'</span><span class="pkr" aria-hidden="true"></span></button>';
+  const s2=ST[c.s],on=concOf(dr).id===c.id,has=planFor(c.id)&&mode==='new';
+  return '<button type="button" class="pk'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-pick="'+c.id+'"><span class="pkc">'+cover(c,'p')+'</span><span class="pkb"><b>'+esc(c.o)+'</b><small>'+esc(c.c)+'</small><span class="pkt"><em class="st" style="--c:'+s2[1]+'">'+s2[0]+'</em><em class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital')+'</em><em class="uf">'+ufLbl(c)+'</em></span>'+ccTag(c,'ccb sm')+'<span class="pkw">'+CAL+esc(c.pd?'Prova em '+dLong(local(c.pd)):c.w)+'</span>'+(has?'<span class="pkh">Você já tem plano neste concurso</span>':'')+'</span><span class="pkr" aria-hidden="true"></span></button>';
 }
 function pickConc(id){
   const c=CONC.find(x=>x.id===id);if(!c)return;
   const f=$('fProva');if(c.pd&&local(c.pd)>today)f.value=c.pd;else if(!f.value||concOf(dr).pd===f.value)f.value=isoL(addD(today,90));
   $('fPd').textContent=c.pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.';
-  dr.conc=c.id;$('fConc').value=c.id;
+  dr.conc=keyOf(c);$('fConc').value=dr.conc;const cf2=$('cgFld');if(cf2)cf2.outerHTML=cargoHTML();
   $('mBody').querySelectorAll('.pk').forEach(b=>{const on=b.dataset.pick===id;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
   seeImgs($('mBody'));
 }
-function pList(){const l=CONC.filter(c=>matchConc(c,pf)).sort((a,b)=>ORDER.indexOf(a.s)-ORDER.indexOf(b.s));return l.length?l:CONC.filter(c=>c.id===dr.conc)}
+function cargoHTML(){
+  const c=concOf(dr),g=cargoOf(dr);
+  if(!c.cg)return '<div id="cgFld" hidden></div>';
+  if(mode!=='new')return '<div class="fld" id="cgFld"><span>Cargo</span><p class="cg1">'+esc(g[1])+'</p></div>';
+  return '<div class="fld" id="cgFld"><span>Cargo em '+esc(c.sg)+'</span><div class="cgs" role="radiogroup" aria-label="Cargo">'+c.cg.map(x=>{const on=x[0]===g[0],k=c.id+'~'+x[0];return '<button type="button" class="cgb'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-cg="'+x[0]+'"><b>'+esc(x[1])+'</b><small>'+x[2].length+' matérias · '+D.filter(d=>x[2].includes(d.id)).reduce((a,d)=>a+d.a.length,0)+' aulas'+(PLANS[k]?' · você já tem plano':'')+'</small></button>'}).join('')+'</div><small>Cada cargo tem matérias, cronograma e progresso próprios.</small></div>';
+}
+function pList(){const l=CONC.filter(c=>matchConc(c,pf)).sort((a,b)=>ORDER.indexOf(a.s)-ORDER.indexOf(b.s));return l.length?l:CONC.filter(c=>c.id===baseId(dr.conc))}
 function pFilt(keepFocus){
   pf.uf=$('pUf').value;pf.n=$('pN').value;pf.st=$('pSt').value;pf.cc=$('pCc').value;pf.q=$('pQ').value;
-  grab();const l=pList();if(l.length&&!l.some(c=>c.id===dr.conc)){const c=l[0];dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}
+  grab();const l=pList();if(l.length&&!l.some(c=>c.id===baseId(dr.conc))){const c=l[0];dr.conc=keyOf(c);dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}
   const sc=$('mBody').parentElement.scrollTop;renderModal();$('mBody').parentElement.scrollTop=sc;seeImgs($('mBody'));if(keepFocus){const q=$('pQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
-function openModal(m,s){if(m==='new'){pf={uf:cf.uf||'',n:'todos',st:'',nac:true,q:''}}mode=m;step=s||0;delArm=false;rmArm=false;uSeq++;dr=prof?copy(prof):DEF();if(m==='new'&&prof){delete dr.criado;const c=CONC.find(x=>x.id===PRE)||CONC.find(x=>!PLANS[x.id])||CONC[0];dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}else if(PRE&&m==='new'){const c=CONC.find(x=>x.id===PRE);if(c){dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}}PRE='';if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();seeImgs($('mBody'));setTimeout(()=>{const f=$('mBody').querySelector('input:not([type=hidden]),button');if(f)f.focus()},50)}
+function openModal(m,s){if(m==='new'){pf={uf:cf.uf||'',n:'todos',st:'',nac:true,q:''}}mode=m;step=s||0;delArm=false;rmArm=false;uSeq++;dr=prof?copy(prof):DEF();if(m==='new'&&prof){delete dr.criado;const c=CONC.find(x=>x.id===PRE)||CONC.find(x=>!planFor(x.id))||CONC[0];dr.conc=keyOf(c);dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}else if(PRE&&m==='new'){const c=CONC.find(x=>x.id===PRE);if(c){dr.conc=keyOf(c);dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}}PRE='';if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();seeImgs($('mBody'));setTimeout(()=>{const f=$('mBody').querySelector('input:not([type=hidden]),button');if(f)f.focus()},50)}
 function closeModal(){$('modal').hidden=true}
 const WHY=['Vídeo indisponível','Explica mal o assunto','Áudio ou imagem ruim','Conteúdo desatualizado','Muito longo'];
 let sugWhy=[];
@@ -1255,7 +1289,7 @@ function renderModal(){
   }else if(step===0){
     $('mTitle').textContent=mode==='new'?(prof?'Novo concurso':SB?'Monte seu plano':'Crie sua conta'):'Seus dados';
     $('mSub').textContent='Leva um minuto. Com isso, o Aconcursos monta seu cronograma.';
-    b='<label class="fld"><span>Como você quer ser chamado?</span><input id="fNome" maxlength="40" autocomplete="given-name" value="'+esc(dr.nome)+'"></label><p class="err" id="fErr" hidden>Escreva seu nome para continuar.</p>'+(mode==='new'?'<label class="search ps"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pQ" type="search" placeholder="Buscar concurso, cargo ou banca" value="'+esc(pf.q||'')+'" aria-label="Buscar concurso"></label><div class="pf"><label class="sel"><span>Estado</span><select id="pUf">'+ufOptions(pf.uf,true)+'</select></label><label class="sel"><span>Nível</span><select id="pN"><option value="todos">Todos</option><option value="m"'+(pf.n==='m'?' selected':'')+'>Médio</option><option value="s"'+(pf.n==='s'?' selected':'')+'>Superior</option></select></label><label class="sel"><span>Concorrência</span><select id="pCc"><option value="">Qualquer</option>'+['baixo','medio','alto'].map(k=>'<option value="'+k+'"'+(pf.cc===k?' selected':'')+'>'+CCL[k][0]+'</option>').join('')+'</select></label><label class="sel"><span>Situação</span><select id="pSt"><option value="">Qualquer</option>'+ORDER.map(k=>'<option value="'+k+'"'+(pf.st===k?' selected':'')+'>'+ST[k][0]+'</option>').join('')+'</select></label></div>':'')+'<div class="fld"><span>Concurso'+(mode==='new'?' <em class="pc2">'+pList().length+' de '+CONC.length+'</em>':'')+'</span><input type="hidden" id="fConc" value="'+esc(concOf(dr).id)+'"><div class="pick'+(mode==='new'?'':' one')+'" role="radiogroup" aria-label="Concurso">'+(mode==='new'?pList():[concOf(dr)]).map(pickCard).join('')+'</div>'+(mode==='new'?'':'<small>Para estudar outro concurso, use "+ Novo concurso". Cada um tem cronograma e progresso próprios.</small>')+'</div><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova||'')+'"><small id="fPd">'+(concOf(dr).pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.')+'</small></label><p class="err" id="fErr2" hidden>Escolha uma data de prova a partir de amanhã.</p><p class="hint">'+(ME?'Seu plano fica salvo na sua conta: entre de qualquer aparelho com seu usuário e senha.':DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' O plano usa as matérias com aulas no Aconcursos que caem nesse concurso.</p>';
+    b='<label class="fld"><span>Como você quer ser chamado?</span><input id="fNome" maxlength="40" autocomplete="given-name" value="'+esc(dr.nome)+'"></label><p class="err" id="fErr" hidden>Escreva seu nome para continuar.</p>'+(mode==='new'?'<label class="search ps"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pQ" type="search" placeholder="Buscar concurso, cargo ou banca" value="'+esc(pf.q||'')+'" aria-label="Buscar concurso"></label><div class="pf"><label class="sel"><span>Estado</span><select id="pUf">'+ufOptions(pf.uf,true)+'</select></label><label class="sel"><span>Nível</span><select id="pN"><option value="todos">Todos</option><option value="m"'+(pf.n==='m'?' selected':'')+'>Médio</option><option value="s"'+(pf.n==='s'?' selected':'')+'>Superior</option></select></label><label class="sel"><span>Concorrência</span><select id="pCc"><option value="">Qualquer</option>'+['baixo','medio','alto'].map(k=>'<option value="'+k+'"'+(pf.cc===k?' selected':'')+'>'+CCL[k][0]+'</option>').join('')+'</select></label><label class="sel"><span>Situação</span><select id="pSt"><option value="">Qualquer</option>'+ORDER.map(k=>'<option value="'+k+'"'+(pf.st===k?' selected':'')+'>'+ST[k][0]+'</option>').join('')+'</select></label></div>':'')+'<div class="fld"><span>Concurso'+(mode==='new'?' <em class="pc2">'+pList().length+' de '+CONC.length+'</em>':'')+'</span><input type="hidden" id="fConc" value="'+esc(normConc(dr.conc))+'"><div class="pick'+(mode==='new'?'':' one')+'" role="radiogroup" aria-label="Concurso">'+(mode==='new'?pList():[concOf(dr)]).map(pickCard).join('')+'</div>'+cargoHTML()+(mode==='new'?'':'<small>Para estudar outro concurso, use "+ Novo concurso". Cada um tem cronograma e progresso próprios.</small>')+'</div><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova||'')+'"><small id="fPd">'+(concOf(dr).pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.')+'</small></label><p class="err" id="fErr2" hidden>Escolha uma data de prova a partir de amanhã.</p><p class="hint">'+(ME?'Seu plano fica salvo na sua conta: entre de qualquer aparelho com seu usuário e senha.':DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' O plano usa as matérias com aulas no Aconcursos que caem nesse concurso.</p>';
   }else if(step===1){
     $('mTitle').textContent='Quando você vai estudar?';
     $('mSub').textContent='Marque os dias e escolha o tempo. Dá para ajustar cada dia depois.';
@@ -1275,6 +1309,7 @@ $('modal').addEventListener('click',async e=>{
   if(e.target===$('modal')||e.target.closest('#mClose')){closeModal();return}
   const lm=e.target.closest('[data-m]');if(lm){if(lm.dataset.m!=='login'&&lm.dataset.m!=='signup')AFTER='';openModal(lm.dataset.m);return}
   const pk=e.target.closest('[data-pick]');if(pk){if(mode==='new')pickConc(pk.dataset.pick);return}
+  const cgb=e.target.closest('[data-cg]');if(cgb){const c=concOf(dr);dr.conc=c.id+'~'+cgb.dataset.cg;$('fConc').value=dr.conc;$('cgFld').outerHTML=cargoHTML();return}
   const wy=e.target.closest('[data-why]');if(wy){const w=wy.dataset.why;sugWhy=sugWhy.includes(w)?sugWhy.filter(x=>x!==w):sugWhy.concat(w);wy.setAttribute('aria-pressed',sugWhy.includes(w));return}
   const eye=e.target.closest('[data-eye]');if(eye){const i=$(eye.dataset.eye);const sh=i.type==='password';i.type=sh?'text':'password';eye.textContent=sh?'Ocultar':'Mostrar';return}
   if(e.target.closest('#out')){logout();return}
@@ -1282,7 +1317,7 @@ $('modal').addEventListener('click',async e=>{
   if(e.target.closest('[data-pnew]')){closeModal();return}
   const svb=e.target.closest('[data-sv]');if(svb){toggleSave(svb.dataset.sv);svb.textContent=isSaved(svb.dataset.sv)?'Salvo':'Salvar';return}
   if(e.target.closest('#dStudy')){closeModal();return}
-  const pl=e.target.closest('[data-plan]');if(pl){const id=pl.dataset.plan;if(PLANS[id]){closeModal();switchPlan(id);location.hash='#cronograma';return}closeModal();PRE=id;startPlan();return}
+  const pl=e.target.closest('[data-plan]');if(pl){const id=pl.dataset.plan;if(planFor(id)){closeModal();const pk2=prof&&baseId(prof.conc)===id?prof.conc:planFor(id);if(pk2!==prof.conc)switchPlan(pk2);location.hash='#cronograma';return}closeModal();PRE=id;startPlan();return}
   const go=e.target.closest('[data-go]');if(go){mode='edit';step=+go.dataset.go;renderModal();return}
   if(e.target.closest('#del')){
     if(!delArm){delArm=true;renderModal();return}
@@ -1383,9 +1418,9 @@ function openConc(id){
   mode='conc';$('modal').hidden=false;$('mBars').innerHTML='';$('mStep').textContent=CAT[c.k];
   $('mTitle').textContent=c.o;$('mSub').textContent=c.c;
   const s=ST[c.s];
-  $('mBody').innerHTML='<div class="dcv">'+cover(c,'d')+'</div><div class="dtags"><span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital ainda')+'</span></div><div class="dkv"><div><span>Vagas'+(c.ult?' (último)':'')+'</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca'+(c.ult?' (último)':'')+'</span><b>'+esc(c.b)+'</b></div><div><span>Escolaridade</span><b>'+lvl(c)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div>'+ccBox(c)+(c.x?'<p class="note" style="color:var(--mute);font-size:14px">'+esc(c.x)+'</p>':'')+''+linksHTML(c)+((PROVAS[c.id]||PROVA_NOTA[c.id])?'<p class="lt">Provas anteriores</p>'+provasHTML(c.id,true):'')+'<div class="cmat">'+D.filter(d=>c.m.includes(d.id)).map(d=>'<span>'+esc(d.n)+'</span>').join('')+'</div><p class="hint" style="margin-top:16px">Acima, as matérias com aulas no Aconcursos que costumam cair nesse concurso. Situação em 13 de dezembro de 2026; confira sempre o edital oficial.</p>'+credit(c);
+  $('mBody').innerHTML='<div class="dcv">'+cover(c,'d')+'</div><div class="dtags"><span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital ainda')+'</span></div><div class="dkv"><div><span>Vagas'+(c.ult?' (último)':'')+'</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca'+(c.ult?' (último)':'')+'</span><b>'+esc(c.b)+'</b></div><div><span>Escolaridade</span><b>'+lvl(c)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div>'+ccBox(c)+(c.x?'<p class="note" style="color:var(--mute);font-size:14px">'+esc(c.x)+'</p>':'')+''+linksHTML(c)+((PROVAS[c.id]||PROVA_NOTA[c.id])?'<p class="lt">Provas anteriores</p>'+provasHTML(c.id,true):'')+(c.cg?'<p class="lt">Cargos</p><div class="cgl">'+c.cg.map(g=>'<div><b>'+esc(g[1])+'</b><span>'+D.filter(d=>g[2].includes(d.id)).map(d=>esc(d.n)).join(' · ')+'</span></div>').join('')+'</div>':'<div class="cmat">'+D.filter(d=>c.m.includes(d.id)).map(d=>'<span>'+esc(d.n)+'</span>').join('')+'</div>')+'<p class="hint" style="margin-top:16px">Acima, as matérias com aulas no Aconcursos que costumam cair nesse concurso. Situação em 13 de dezembro de 2026; confira sempre o edital oficial.</p>'+credit(c);
   seeImgs($('mBody'));
-  $('mFoot').innerHTML='<button class="btn" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'">'+(isSaved(c.id)?'Salvo':'Salvar')+'</button>'+(c.ed?'<a class="btn" href="'+c.ed+'" id="dStudy">Conteúdo do edital</a>':'')+'<button class="btn pri" type="button" data-plan="'+c.id+'">'+(PLANS[c.id]?(prof&&prof.conc===c.id?'Ver meu cronograma':'Estudar para este'):'Montar meu plano')+'</button>';
+  $('mFoot').innerHTML='<button class="btn" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'">'+(isSaved(c.id)?'Salvo':'Salvar')+'</button>'+(c.ed?'<a class="btn" href="'+c.ed+'" id="dStudy">Conteúdo do edital</a>':'')+'<button class="btn pri" type="button" data-plan="'+c.id+'">'+(planFor(c.id)?(prof&&baseId(prof.conc)===c.id?'Ver meu cronograma':'Estudar para este'):'Montar meu plano')+'</button>';
   $('mBody').parentElement.scrollTop=0;setTimeout(()=>$('mClose').focus({preventScroll:true}),60);
 }
 
@@ -1651,13 +1686,13 @@ function renderQ(){
   if(qTab==='de'){el.innerHTML=qTabs()+statsHTML();return}
   if(qTab==='pv'){
     const ids=[...new Set((prof?Object.keys(PLANS):[]).concat(CONC.map(c=>c.id)))].filter(id=>PROVAS[id]||PROVA_NOTA[id]);
-    el.innerHTML=qTabs()+'<div class="qhead"><div><h1 class="hd">Provas anteriores</h1><p class="lead">As provas originais das últimas edições e das bancas de cada concurso, com crédito a quem fez. Os arquivos abrem direto na fonte.</p></div></div><p class="hint" style="margin-bottom:18px">Os direitos das questões são das bancas. Quando a prova do próprio concurso não está disponível, indicamos provas do mesmo cargo ou da mesma banca.</p>'+ids.map(id=>{const c=CONC.find(x=>x.id===id);return '<section class="pvs"><h2>'+esc(c.o)+(PLANS[id]?' <em class="nowb">Seu plano</em>':'')+'</h2><p>'+esc(c.c)+' · banca atual: '+esc(c.b)+'</p>'+provasHTML(id)+'</section>'}).join('');
+    el.innerHTML=qTabs()+'<div class="qhead"><div><h1 class="hd">Provas anteriores</h1><p class="lead">As provas originais das últimas edições e das bancas de cada concurso, com crédito a quem fez. Os arquivos abrem direto na fonte.</p></div></div><p class="hint" style="margin-bottom:18px">Os direitos das questões são das bancas. Quando a prova do próprio concurso não está disponível, indicamos provas do mesmo cargo ou da mesma banca.</p>'+ids.map(id=>{const c=CONC.find(x=>x.id===id);return '<section class="pvs"><h2>'+esc(c.o)+(planFor(id)?' <em class="nowb">Seu plano</em>':'')+'</h2><p>'+esc(c.c)+' · banca atual: '+esc(c.b)+'</p>'+provasHTML(id)+'</section>'}).join('');
     return;
   }
   if(!qList){qList=qFilter();qi=0;qSel=null;qRev=false}
   const ms=prof?concOf(prof).m:null;
   let h=qTabs()+'<div class="qhead"><div><h1 class="hd">Questões</h1><p class="lead">Resolva, veja o gabarito comentado e vá direto para a aula do assunto.</p></div></div>';
-  h+='<div class="sels qsels"><label class="sel"><span>Matéria</span><select id="qD"><option value="">Todas</option>'+D.filter(d=>QB.some(q=>q.d===d.id)).map(d=>'<option value="'+d.id+'"'+(qf.d===d.id?' selected':'')+'>'+esc(d.n)+' ('+QB.filter(q=>q.d===d.id).length+')</option>').join('')+'</select></label><label class="sel"><span>Estilo da banca</span><select id="qB"><option value="">Todas</option>'+Object.keys(BANCAS).filter(b=>QB.some(q=>q.b===b)).map(b=>'<option value="'+b+'"'+(qf.b===b?' selected':'')+'>'+BANCAS[b]+'</option>').join('')+'</select></label><label class="sel"><span>Mostrar</span><select id="qM"><option value="all"'+(qf.m==='all'?' selected':'')+'>Todas</option><option value="new"'+(qf.m==='new'?' selected':'')+'>Não respondidas</option><option value="wrong"'+(qf.m==='wrong'?' selected':'')+'>Que eu errei</option></select></label><label class="sel"><span>Concurso</span><select id="qC"><option value="">Todos</option>'+CONC.slice().sort((x,y)=>(PLANS[y.id]?1:0)-(PLANS[x.id]?1:0)).map(c=>'<option value="'+c.id+'"'+(qf.c===c.id?' selected':'')+'>'+esc(c.sg)+(PLANS[c.id]?' (seu plano)':'')+'</option>').join('')+'</select></label></div>';
+  h+='<div class="sels qsels"><label class="sel"><span>Matéria</span><select id="qD"><option value="">Todas</option>'+D.filter(d=>QB.some(q=>q.d===d.id)).map(d=>'<option value="'+d.id+'"'+(qf.d===d.id?' selected':'')+'>'+esc(d.n)+' ('+QB.filter(q=>q.d===d.id).length+')</option>').join('')+'</select></label><label class="sel"><span>Estilo da banca</span><select id="qB"><option value="">Todas</option>'+Object.keys(BANCAS).filter(b=>QB.some(q=>q.b===b)).map(b=>'<option value="'+b+'"'+(qf.b===b?' selected':'')+'>'+BANCAS[b]+'</option>').join('')+'</select></label><label class="sel"><span>Mostrar</span><select id="qM"><option value="all"'+(qf.m==='all'?' selected':'')+'>Todas</option><option value="new"'+(qf.m==='new'?' selected':'')+'>Não respondidas</option><option value="wrong"'+(qf.m==='wrong'?' selected':'')+'>Que eu errei</option></select></label><label class="sel"><span>Concurso</span><select id="qC"><option value="">Todos</option>'+CONC.slice().sort((x,y)=>(planFor(y.id)?1:0)-(planFor(x.id)?1:0)).map(c=>'<option value="'+c.id+'"'+(qf.c===c.id?' selected':'')+'>'+esc(c.sg)+(planFor(c.id)?' (seu plano)':'')+'</option>').join('')+'</select></label></div>';
   if(!qList.length){h+='<div class="qempty"><b>'+(qf.m==='wrong'?'Nenhuma questão errada com esses filtros.':qf.m==='new'?'Você já respondeu todas as questões desses filtros.':'Nenhuma questão com esses filtros.')+'</b><p>Mude os filtros ou volte depois: o banco cresce com o tempo.</p></div>';el.innerHTML=h;bindQ();return}
   const q=QB.find(x=>x.id===qList[qi]),prev=QS.r[q.id];
   h+='<div class="qbar"><span>Questão '+(qi+1)+' de '+qList.length+'</span>'+(prev&&!qRev?'<em class="'+(prev.ok?'y':'n')+'">Você '+(prev.ok?'acertou':'errou')+' da última vez</em>':'')+'<span class="qpb"><i style="width:'+Math.round((qi+1)/qList.length*100)+'%"></i></span></div>';
@@ -1686,8 +1721,8 @@ document.addEventListener('click',e=>{
 });
 // ---------- simulado ----------
 function simPick(cid,n){
-  const c=CONC.find(x=>x.id===cid)||CONC[0],b=CBANCA[c.id];
-  const ms=c.m.filter(d=>QB.some(q=>q.d===d));
+  const c=concOf({conc:cid}),b=CBANCA[c.id];
+  const ms=matsOf({conc:cid}).map(d=>d.id).filter(d=>QB.some(q=>q.d===d));
   const w=ms.map(d=>Q[d]||4),tw=w.reduce((a,x)=>a+x,0);
   let al=ms.map((d,i)=>Math.floor(n*w[i]/tw));
   const rest=ms.map((d,i)=>[n*w[i]/tw-al[i],i]).sort((x,y)=>y[0]-x[0]);
@@ -1701,13 +1736,13 @@ function simPick(cid,n){
   return out;
 }
 function simHTML(){
-  const opts=[...new Set((prof?Object.keys(PLANS):[]).concat(CONC.map(c=>c.id)))];
+  const opts=[...new Set((prof?Object.keys(PLANS):[]).concat(CONC.filter(c=>!planFor(c.id)).map(c=>c.id)))];
   if(!sim||sim.setup){
-    const cid=(sim&&sim.conc)||(prof?prof.conc:'ufba'),c=CONC.find(x=>x.id===cid),b=CBANCA[cid],n=(sim&&sim.n)||10;
-    const ms=c.m.filter(d=>QB.some(q=>q.d===d)),avail=QB.filter(q=>ms.includes(q.d)).length;
+    const cid=(sim&&sim.conc)||(prof?prof.conc:'ufba'),c=concOf({conc:cid}),b=CBANCA[c.id],n=(sim&&sim.n)||10;
+    const ms=matsOf({conc:cid}).map(d=>d.id).filter(d=>QB.some(q=>q.d===d)),avail=QB.filter(q=>ms.includes(q.d)).length;
     const last=QS.sims.slice(-1)[0];
     return '<div class="qhead"><div><h1 class="hd">Simulado</h1><p class="lead">Uma prova cronometrada no formato do seu concurso. No fim, você vê a nota, o desempenho por matéria e o gabarito comentado.</p></div></div>'
-      +'<div class="simset"><label class="sel"><span>Concurso</span><select id="sC">'+opts.map(id=>{const x=CONC.find(y=>y.id===id);return '<option value="'+id+'"'+(id===cid?' selected':'')+'>'+esc(x.o+' · '+x.c)+(PLANS[id]?' (seu plano)':'')+'</option>'}).join('')+'</select></label><div class="sel"><span>Número de questões</span><div class="qk">'+[10,20,30].map(v=>'<button type="button" data-sn="'+v+'" aria-pressed="'+(v===n)+'"'+(v>avail?' disabled':'')+'>'+v+'</button>').join('')+'</div></div></div>'
+      +'<div class="simset"><label class="sel"><span>Concurso</span><select id="sC">'+opts.map(id=>{const x=concOf({conc:id});return '<option value="'+id+'"'+(id===cid?' selected':'')+'>'+esc(x.o+' · '+(PLANS[id]?cargoTxt(id):x.c))+(PLANS[id]?' (seu plano)':'')+'</option>'}).join('')+'</select></label><div class="sel"><span>Número de questões</span><div class="qk">'+[10,20,30].map(v=>'<button type="button" data-sn="'+v+'" aria-pressed="'+(v===n)+'"'+(v>avail?' disabled':'')+'>'+v+'</button>').join('')+'</div></div></div>'
       +'<div class="siminfo"><p><b>Como este simulado é montado</b></p><ul><li>Matérias na proporção do peso que elas têm no conteúdo do concurso: '+ms.map(d=>esc(disc(d).n)).join(', ')+'.</li><li>'+(b?'Prioriza questões no estilo da banca <b>'+esc(BANCAS[b])+'</b>'+(b==='cebraspe'?' (certo ou errado)':'')+'.':'A banca ainda não foi definida, então entram questões de várias bancas.')+'</li><li>Prioriza questões que você ainda não respondeu.</li><li>Todas as questões são inéditas, escritas pelo Aconcursos no estilo das bancas. Não são questões de provas anteriores nem uma previsão garantida da prova.</li></ul><p class="avail">'+avail+' questões disponíveis para este concurso.</p></div>'
       +'<button class="btn pri big" type="button" id="sGo"'+(avail?'':' disabled')+'>Começar simulado</button>'
       +(last?'<p class="lastsim">Último simulado: '+esc((CONC.find(x=>x.id===last.c)||{}).o||'')+' · '+last.ok+' de '+last.n+' ('+Math.round(last.ok/last.n*100)+'%) em '+dName(local(last.t))+'</p>':'');
