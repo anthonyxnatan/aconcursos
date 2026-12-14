@@ -217,14 +217,24 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 .when{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
 .ccb{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--c);white-space:nowrap}
 .ccb.sm{font-size:12px;margin:2px 0}
+.ccb.ccp{align-self:flex-start;margin-top:12px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--c) 10%,transparent);font-size:14px}
 .ccb.big{font-size:16px}
 .ccbar{display:inline-flex;align-items:flex-end;gap:2px;font-style:normal}
 .ccbar em{display:block;width:4px;border-radius:2px;background:currentColor;opacity:.22}
 .ccbar em:nth-child(1){height:6px}.ccbar em:nth-child(2){height:9px}.ccbar em:nth-child(3){height:12px}
 .ccbar em.on{opacity:1}
-.ccd{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--card)}
-.ccd p{margin:6px 0 4px;font-size:14px}
-.ccd small{display:block;font-size:12px;color:var(--mute);line-height:1.45}
+.ccd{margin:16px 0;padding:16px 18px;border-radius:16px;background:var(--card)}
+.cch{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);font-weight:600}
+.cch b{color:#fff;background:var(--c);padding:3px 12px;border-radius:999px;font-size:13px}
+.ccn{margin:8px 0 14px;font-size:15px;color:var(--mute)}
+.ccn strong{display:block;font-size:34px;line-height:1.1;color:var(--c);letter-spacing:-.02em}
+.ccm{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,#2b8a3e 0 31%,#f08c00 31% 60%,#c92a2a 60%)}
+.ccm i{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--c);translate:-50% -50%;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.ccs{display:grid;grid-template-columns:31fr 29fr 40fr;margin-top:8px;font-size:12px;font-weight:600;color:var(--mute);line-height:1.3}
+.ccs span:nth-child(2){text-align:center}.ccs span:nth-child(3){text-align:right}
+.ccs small{font-weight:400}
+.ccd p{margin:14px 0 6px;font-size:14px;line-height:1.5}
+.ccw{display:block;font-size:12px;color:var(--mute);line-height:1.45}
 .when svg{width:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:2}
 .cc .ft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 .cc .ft a{margin-left:auto}
@@ -779,27 +789,36 @@ const CONC=[
 ];
 /* concorrência estimada: previsão do Aconcursos, não é garantia */
 const CCL={baixo:['Baixa','#2b8a3e',1],medio:['Média','#d9480f',2],alto:['Alta','#c92a2a',3]};
+/* concorrência estimada: [candidatos por vaga, base da estimativa]. Previsão do Aconcursos, não é garantia */
 const CCX={
- ufba:['medio','Muitos cargos e vagas divididos entre eles; o de Assistente em Administração costuma atrair bastante gente em Salvador.'],
- ifg:['medio','Concurso regional de instituto federal, com vagas espalhadas por vários campi em Goiás.'],
- angra:['medio','Concurso municipal, mas guarda municipal no litoral do Rio costuma atrair candidatos de outras cidades.'],
- confef:['baixo','Conselhos profissionais são menos divulgados e costumam ter menos inscritos.'],
- cgu:['alto','Salário alto e prova nacional. No concurso de 2022, o cargo de técnico teve cerca de 424 candidatos por vaga.'],
- rfb:['medio','Prova difícil, que afasta parte dos candidatos. Em 2022, foram cerca de 156 mil inscritos para 699 vagas.'],
- bacen:['alto','Salário muito alto e poucas vagas. Em 2024, a área de economia teve cerca de 488 candidatos por vaga.'],
- petro:['medio','Exige curso técnico na área, o que filtra os candidatos. Em 2024, foram cerca de 161 mil inscritos para 916 vagas imediatas.'],
- sefaz:['medio','Prova fiscal difícil e de nível superior, com poucas vagas.'],
- pcmg:['medio','Muitas vagas, mas requisitos e etapas físicas reduzem a disputa.'],
- pmba:['baixo','Milhares de vagas, com limite de idade e teste físico, o que costuma baixar a relação de candidatos por vaga.'],
- inss:['alto','Nível médio, salário bom e vagas no país todo. Em 2022, foram mais de 1 milhão de inscritos para 1.000 vagas.'],
- pmsp:['baixo','São 2.000 vagas, com limite de idade e teste físico, o que costuma baixar a relação de candidatos por vaga.'],
- trf3:['alto','Salário alto e só 11 vagas imediatas.'],
- caixa:['alto','Nível médio e prova nacional. Em 2024, o técnico bancário teve cerca de 536 candidatos por vaga.'],
- bb:['alto','Um dos concursos mais procurados do país. Em 2021, foram cerca de 1,6 milhão de inscritos.'],
- prf:['alto','Nível médio federal, sem concurso para o cargo desde 2014.']
+ ufba:[150,'As vagas são divididas entre muitos cargos. O de Assistente em Administração em Salvador deve ficar acima da média do concurso.'],
+ ifg:[120,'Concurso regional de instituto federal, com vagas espalhadas por vários campi de Goiás.'],
+ angra:[80,'Concurso municipal, mas guarda municipal no litoral do Rio costuma atrair candidatos de outras cidades.'],
+ confef:[40,'Conselhos profissionais são menos divulgados e costumam ter menos inscritos.'],
+ cgu:[200,'Em 2022 (FGV), o auditor teve de 53 a 176 candidatos por vaga, conforme a área. A prova da Cebraspe e o salário alto devem atrair mais gente.'],
+ rfb:[220,'Em 2022, foram cerca de 156 mil inscritos para 699 vagas, perto de 224 por vaga.'],
+ bacen:[380,'Em 2024, foram 38.420 inscritos para 100 vagas imediatas: 488 por vaga em economia e 280 em TI.'],
+ petro:[180,'Em 2024, foram 161.460 inscritos para 916 vagas imediatas. Algumas ênfases passaram de 1.000 por vaga.'],
+ sefaz:[150,'Prova fiscal difícil e de nível superior, com poucas vagas.'],
+ pcmg:[90,'Muitas vagas, mas requisitos e etapas físicas reduzem a disputa.'],
+ pmba:[35,'Milhares de vagas, com limite de idade e teste físico, o que costuma baixar a relação por vaga.'],
+ inss:[1000,'Em 2022, foram 1.023.494 inscritos para 1.000 vagas. Em São Paulo, a ampla concorrência passou de 8.500 por vaga.'],
+ pmsp:[40,'São 2.000 vagas, com limite de idade e teste físico, o que costuma baixar a relação por vaga.'],
+ trf3:[2000,'Salário alto e só 11 vagas imediatas. Contando o cadastro de reserva, a relação real de chamados fica bem menor.'],
+ caixa:[500,'Em 2024, o técnico bancário teve 1.072.983 inscritos para 2.000 vagas, cerca de 536 por vaga.'],
+ bb:[700,'Em 2021, foram cerca de 1,6 milhão de inscritos, perto de 735 por vaga.'],
+ prf:[500,'Nível médio federal, sem concurso para o cargo desde 2014, e o pedido é de 264 vagas.']
 };
-CONC.forEach(c=>c.cc=CCX[c.id]||['medio','Estimativa sem dados suficientes.']);
-const ccTag=(c,cls)=>{const l=CCL[c.cc[0]];return '<span class="'+(cls||'ccb')+'" style="--c:'+l[1]+'" title="Estimativa, não é garantia">'+CCI(l[2])+'Concorrência '+l[0].toLowerCase()+'</span>'};
+const ccLvl=n=>n<60?'baixo':n<=300?'medio':'alto';
+const ccFmt=n=>'~'+n.toLocaleString('pt-BR');
+CONC.forEach(c=>{const x=CCX[c.id]||[150,'Estimativa sem dados suficientes.'];c.cn=x[0];c.cc=[ccLvl(x[0]),x[1]]});
+const ccTag=(c,cls)=>{const l=CCL[c.cc[0]];return '<span class="'+(cls||'ccb')+'" style="--c:'+l[1]+'" title="Estimativa, não é garantia">'+CCI(l[2])+'Concorrência '+l[0].toLowerCase()+' · '+ccFmt(c.cn)+'/vaga</span>'};
+/* posição no medidor (escala logarítmica de 10 a 3.000 por vaga) */
+const ccPos=n=>Math.max(2,Math.min(98,(Math.log10(Math.max(10,n))-1)/(Math.log10(3000)-1)*100));
+function ccBox(c){
+  const l=CCL[c.cc[0]];
+  return '<div class="ccd" style="--c:'+l[1]+'"><div class="cch"><span>Concorrência estimada</span><b>'+l[0]+'</b></div><div class="ccn"><strong>'+ccFmt(c.cn)+'</strong> candidatos por vaga</div><div class="ccm" aria-hidden="true"><i style="left:'+ccPos(c.cn)+'%"></i></div><div class="ccs" aria-hidden="true"><span>Baixa<br><small>até 60</small></span><span>Média<br><small>60 a 300</small></span><span>Alta<br><small>mais de 300</small></span></div><p>'+esc(c.cc[1])+'</p><small class="ccw">É uma previsão do Aconcursos, feita com base em concursos anteriores, salário, vagas e requisitos, contando inscritos por vaga imediata. Não é garantia: o número real só se sabe quando a banca divulga os inscritos, e muitos inscritos faltam à prova.</small></div>';
+}
 const CCI=n=>'<i class="ccbar" aria-hidden="true">'+[1,2,3].map(i=>'<em'+(i<=n?' class="on"':'')+'></em>').join('')+'</i>';const concOf=pr=>CONC.find(c=>c.id===(pr&&pr.conc==='ufba-201'?'ufba':pr&&pr.conc))||CONC[0];
 const matsOf=pr=>{const c=concOf(pr);return D.filter(d=>c.m.includes(d.id))};
 const UFN={BR:'Nacional',AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
@@ -867,7 +886,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261214154414';
+const APP_VERSION='20261214154636';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1307,7 +1326,7 @@ function toggleSave(id){st.salvos=st.salvos||[];const on=!isSaved(id);if(on)st.s
 const lvl=c=>c.n==='ms'?'Médio e superior':c.n==='m'?'Nível médio':'Nível superior';
 function card(c,ix){
   const s=ST[c.s];
-  return '<article class="cc" style="--i:'+ix+'"><button class="open" type="button" data-o="'+c.id+'" aria-label="Ver detalhes: '+esc(c.o)+'"></button><div class="cvw">'+cover(c,'c')+'<span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><button class="sv" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'" aria-label="Salvar '+esc(c.o)+'">'+BM+'</button></div><div class="cb"><div><h3>'+esc(c.o)+'</h3><div class="cg">'+esc(c.c)+'</div><span class="ufb">'+(c.uf==='BR'?'Nacional':esc(UFN[c.uf]||c.uf))+'</span></div><div class="kv"><div><span>Vagas'+(c.ult?' (último)':'')+'</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca'+(c.ult?' (último)':'')+'</span><b>'+esc(c.b)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div><div class="ft">'+ccTag(c)+'<span>'+lvl(c)+'</span>·<span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital ainda')+'</span></div></div></article>';
+  return '<article class="cc" style="--i:'+ix+'"><button class="open" type="button" data-o="'+c.id+'" aria-label="Ver detalhes: '+esc(c.o)+'"></button><div class="cvw">'+cover(c,'c')+'<span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><button class="sv" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'" aria-label="Salvar '+esc(c.o)+'">'+BM+'</button></div><div class="cb"><div><h3>'+esc(c.o)+'</h3><div class="cg">'+esc(c.c)+'</div><span class="ufb">'+(c.uf==='BR'?'Nacional':esc(UFN[c.uf]||c.uf))+'</span></div><div class="kv"><div><span>Vagas'+(c.ult?' (último)':'')+'</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca'+(c.ult?' (último)':'')+'</span><b>'+esc(c.b)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div>'+ccTag(c,'ccb ccp')+'<div class="ft"><span>'+lvl(c)+'</span>·<span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital ainda')+'</span></div></div></article>';
 }
 function renderFeat(){
   const top=CONC.slice().sort((a,b)=>ORDER.indexOf(a.s)-ORDER.indexOf(b.s)).slice(0,6);
@@ -1316,7 +1335,7 @@ function renderFeat(){
 }
 function renderConc(){
   const q=norm(cf.q.trim());
-  const list=CONC.filter(c=>matchConc(c,cf)).sort((a,b)=>cf.ord==='menos'?CCL[a.cc[0]][2]-CCL[b.cc[0]][2]||ORDER.indexOf(a.s)-ORDER.indexOf(b.s):cf.ord==='mais'?CCL[b.cc[0]][2]-CCL[a.cc[0]][2]||ORDER.indexOf(a.s)-ORDER.indexOf(b.s):ORDER.indexOf(a.s)-ORDER.indexOf(b.s));
+  const list=CONC.filter(c=>matchConc(c,cf)).sort((a,b)=>cf.ord==='menos'?a.cn-b.cn:cf.ord==='mais'?b.cn-a.cn:ORDER.indexOf(a.s)-ORDER.indexOf(b.s));
   if(!$('cUf').options.length){$('cUf').innerHTML=ufOptions('',true);$('cK').innerHTML='<option value="">Todas as áreas</option>'+Object.keys(CAT).map(k=>'<option value="'+k+'">'+CAT[k]+'</option>').join('');$('cSt').innerHTML='<option value="">Qualquer situação</option>'+ORDER.map(k=>'<option value="'+k+'">'+ST[k][0]+'</option>').join('')}
   $('cNac').parentElement.hidden=!cf.uf||cf.uf==='BR';
   const act=cf.uf||cf.k||cf.st||cf.cc||cf.ord||cf.e||cf.s||cf.n!=='todos'||cf.q;$('cClr').hidden=!act;
@@ -1347,7 +1366,7 @@ function openConc(id){
   mode='conc';$('modal').hidden=false;$('mBars').innerHTML='';$('mStep').textContent=CAT[c.k];
   $('mTitle').textContent=c.o;$('mSub').textContent=c.c;
   const s=ST[c.s];
-  $('mBody').innerHTML='<div class="dcv">'+cover(c,'d')+'</div><div class="dtags"><span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital ainda')+'</span></div><div class="dkv"><div><span>Vagas'+(c.ult?' (último)':'')+'</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca'+(c.ult?' (último)':'')+'</span><b>'+esc(c.b)+'</b></div><div><span>Escolaridade</span><b>'+lvl(c)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div><div class="ccd">'+ccTag(c,'ccb big')+'<p>'+esc(c.cc[1])+'</p><small>Estimativa do Aconcursos com base em concursos anteriores, salário, vagas e requisitos. Não é garantia: a concorrência real só se sabe quando a banca divulga os inscritos.</small></div>'+(c.x?'<p class="note" style="color:var(--mute);font-size:14px">'+esc(c.x)+'</p>':'')+''+linksHTML(c)+((PROVAS[c.id]||PROVA_NOTA[c.id])?'<p class="lt">Provas anteriores</p>'+provasHTML(c.id,true):'')+'<div class="cmat">'+D.filter(d=>c.m.includes(d.id)).map(d=>'<span>'+esc(d.n)+'</span>').join('')+'</div><p class="hint" style="margin-top:16px">Acima, as matérias com aulas no Aconcursos que costumam cair nesse concurso. Situação em 13 de dezembro de 2026; confira sempre o edital oficial.</p>'+credit(c);
+  $('mBody').innerHTML='<div class="dcv">'+cover(c,'d')+'</div><div class="dtags"><span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital ainda')+'</span></div><div class="dkv"><div><span>Vagas'+(c.ult?' (último)':'')+'</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca'+(c.ult?' (último)':'')+'</span><b>'+esc(c.b)+'</b></div><div><span>Escolaridade</span><b>'+lvl(c)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div>'+ccBox(c)+(c.x?'<p class="note" style="color:var(--mute);font-size:14px">'+esc(c.x)+'</p>':'')+''+linksHTML(c)+((PROVAS[c.id]||PROVA_NOTA[c.id])?'<p class="lt">Provas anteriores</p>'+provasHTML(c.id,true):'')+'<div class="cmat">'+D.filter(d=>c.m.includes(d.id)).map(d=>'<span>'+esc(d.n)+'</span>').join('')+'</div><p class="hint" style="margin-top:16px">Acima, as matérias com aulas no Aconcursos que costumam cair nesse concurso. Situação em 13 de dezembro de 2026; confira sempre o edital oficial.</p>'+credit(c);
   seeImgs($('mBody'));
   $('mFoot').innerHTML='<button class="btn" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'">'+(isSaved(c.id)?'Salvo':'Salvar')+'</button>'+(c.ed?'<a class="btn" href="'+c.ed+'" id="dStudy">Conteúdo do edital</a>':'')+'<button class="btn pri" type="button" data-plan="'+c.id+'">'+(PLANS[c.id]?(prof&&prof.conc===c.id?'Ver meu cronograma':'Estudar para este'):'Montar meu plano')+'</button>';
   $('mBody').parentElement.scrollTop=0;setTimeout(()=>$('mClose').focus({preventScroll:true}),60);
