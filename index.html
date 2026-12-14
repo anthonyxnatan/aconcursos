@@ -335,6 +335,29 @@ li.done .it{color:var(--mute)}
 .stats b{display:block;font:700 clamp(24px,3vw,32px) "Plus Jakarta Sans",sans-serif}
 .stats span{font-size:14px;color:var(--mute)}
 .stats .bad b{color:var(--warn)}
+.stats.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.stats.s4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.prog{background:var(--card);border-radius:var(--r);padding:20px;margin-bottom:12px}
+.pt{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px}
+.pt b{display:block;font:700 clamp(18px,2.4vw,22px) "Plus Jakarta Sans",sans-serif}
+.pt span{color:var(--mute);font-size:14px}
+.pt em{font:800 clamp(28px,4vw,40px) "Plus Jakarta Sans",sans-serif;font-style:normal;color:var(--ok);line-height:1}
+.pbig{height:12px;border-radius:12px;background:var(--line);overflow:hidden}
+.eta{margin:12px 0 0;font-size:15px}
+.eta.ok b{color:var(--ok)}.eta.late b{color:var(--warn)}
+.pbig i{display:block;height:100%;border-radius:12px;background:var(--ok);transition:width .6s ease}
+.pmat{border:1px solid var(--line);border-radius:var(--r);padding:0 16px;margin-bottom:24px}
+.pmat summary{min-height:56px;font-size:16px;padding:0}
+.pm{display:flex;flex-direction:column;padding-bottom:10px}
+.pmr{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(80px,1fr) 70px;align-items:center;gap:6px 14px;border:0;border-top:1px solid var(--line);background:none;padding:12px 0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.pmr:hover .pn{color:var(--acc)}
+.pn{display:flex;align-items:center;gap:8px;font-weight:600}
+.pn i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.pc{font-size:14px;color:var(--mute)}
+.pb{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.pb i{display:block;height:100%;border-radius:8px;background:var(--c)}
+.pq{font-size:14px;font-weight:600;text-align:right}
+@media(max-width:600px){.pmr{grid-template-columns:minmax(0,1fr) auto}.pb{grid-column:1/-1;order:3}.pc{display:none}}
 .days{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 .day{border:1px solid var(--line);border-radius:var(--r);padding:18px;animation:in .35s ease}
 .day.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--tint)}
@@ -1064,6 +1087,15 @@ $('next').addEventListener('click',()=>{const d=cur();if(st.i<d.a.length-1)st.i+
 
 /* ---------- cronograma (tela) ---------- */
 let showAll=false;
+const dLong=d=>d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})+(d.getFullYear()!==today.getFullYear()?' de '+d.getFullYear():'');
+function fimCurso(MS){
+  let rest=0,hoje=0;const TD=isoL(today);
+  MS.forEach(d=>{const af=(prof.af&&prof.af[d.id])||3,m=Math.round((25+(6-af)*7)/5)*5;d.a.forEach((_,i)=>{const v=st.done[k(d.id,i)];if(!v)rest+=m;else if(v===TD)hoje+=m})});
+  if(!rest)return today;
+  const wk=(prof.disp||[]).reduce((a,b)=>a+b,0);if(!wk)return null;
+  for(let d=new Date(today),n=0;n<2000;d=addD(d,1),n++){let cap=prof.disp[d.getDay()]||0;if(n===0)cap=Math.max(0,cap-hoje);rest-=cap;if(rest<=0)return d}
+  return null;
+}
 function renderCrono(){
   if(!prof){
     const ex=[{d:'port',t:'Concordância verbal e nominal',m:45},{d:'dir',t:'Poderes administrativos',m:50},{d:'info',t:'Windows 10',m:30}];
@@ -1072,8 +1104,14 @@ function renderCrono(){
   }
   const p=plan(),wk=prof.disp.reduce((a,b)=>a+b,0);
   let h='<div class="ch"><div><h1>Seu cronograma</h1><p>Até a prova em '+dName(p.end)+' · '+hm(wk)+' por semana</p></div><div class="acts2"><button class="btn" type="button" id="cHours">Ajustar horas</button><button class="btn" type="button" id="cAf">Ajustar matérias</button></div></div>';
-  h+='<div class="stats"><div><b>'+p.lessons+'</b><span>aulas no plano</span></div><div><b>'+hm(p.total)+'</b><span>de estudo até a prova</span></div><div class="'+(p.left.length?'bad':'')+'"><b>'+p.left.length+'</b><span>assuntos ficaram de fora</span></div></div>';
-  if(p.left.length)h+='<div class="warnbox"><b>O tempo não dá para tudo.</b><p>Ficaram de fora '+p.left.length+' assuntos, entre eles '+p.left.slice(0,3).map(t=>esc(t.t)).join(', ')+'. Aumente as horas de estudo ou marque como concluído o que você já domina.</p></div>';
+  const MS=matsOf(prof),tot=MS.reduce((a,d)=>a+d.a.length,0),feitas=MS.reduce((a,d)=>a+nDone(d),0),falta=tot-feitas,pc=tot?Math.round(feitas/tot*100):0;
+  const fim=fimCurso(MS);
+  const dias=Math.max(0,Math.round((p.end-today)/864e5)),d0=p.days[0],hj=d0?d0.b.filter(b=>!b.x):[],hjOk=hj.filter(b=>st.done[k(b.d,b.i)]).length;
+  h+='<div class="prog"><div class="pt"><div><b>'+feitas+' de '+tot+' aulas assistidas</b><span>'+(falta?'Faltam '+falta+' aulas para fechar o conteúdo de '+esc(concOf(prof).o):'Você assistiu a todo o conteúdo. Agora é revisar e fazer questões.')+'</span></div><em>'+pc+'%</em></div><div class="pbig"><i style="width:'+pc+'%"></i></div>'+(falta?'<p class="eta'+(fim&&fim<=p.end?' ok':' late')+'">'+(fim?'Nesse ritmo, você termina todas as aulas em <b>'+dLong(fim)+'</b>'+(fim<=p.end?(Math.round((p.end-fim)/864e5)>0?', '+Math.round((p.end-fim)/864e5)+' dias antes da prova. Sobra tempo para revisar.':', bem no dia da prova.'):', '+Math.round((fim-p.end)/864e5)+' dias depois da prova. Para terminar antes, aumente as horas de estudo.'):'Marque dias de estudo para ver quando você termina as aulas.')+'</p>':'')+'</div>';
+  const mOk=MS.filter(d=>nDone(d)===d.a.length).length;
+  h+='<div class="stats s4"><div><b>'+mOk+' de '+MS.length+'</b><span>matérias concluídas</span></div><div><b>'+hm(wk)+'</b><span>de estudo por semana</span></div><div><b>'+(hj.length?hjOk+'/'+hj.length:'—')+'</b><span>aulas de hoje feitas</span></div><div><b>'+dias+'</b><span>'+(dias===1?'dia':'dias')+' até a prova</span></div></div>';
+  h+='<details class="pmat"'+((pmOpen===null?true:pmOpen)?' open':'')+'><summary>Progresso por matéria</summary><div class="pm">'+MS.map(d=>{const n=nDone(d),t=d.a.length,q=Math.round(n/t*100);return '<button type="button" class="pmr" data-pm="'+d.id+'" style="--c:'+d.c+'"><span class="pn"><i></i>'+esc(d.n)+'</span><span class="pc">'+n+' de '+t+' assuntos</span><span class="pb"><i style="width:'+q+'%"></i></span><span class="pq">'+(n===t?'Concluída':q+'%')+'</span></button>'}).join('')+'</div></details>';
+  if(p.left.length)h+='<div class="warnbox"><b>Faltou tempo para '+p.left.length+' '+(p.left.length===1?'aula':'aulas')+'.</b><p>Com '+hm(wk)+' por semana, elas não cabem até a prova, por exemplo: '+p.left.slice(0,3).map(t=>esc(t.t)).join(', ')+'. Aumente as horas em "Ajustar horas" ou marque como concluído o que você já domina.</p></div>';
   if(!p.days.length){h+='<p class="hint">Não há dias de estudo antes da data da prova. Atualize a data na sua conta.</p>';$('crono').innerHTML=h;bindCrono();return}
   const shown=showAll?p.days:p.days.slice(0,14);
   h+='<div class="days">'+shown.map((day,ix)=>{
@@ -1092,11 +1130,14 @@ function renderCrono(){
   if(!showAll&&p.days.length>14)h+='<button class="btn more" type="button" id="cAll">Ver todos os '+p.days.length+' dias</button>';
   $('crono').innerHTML=h;bindCrono();
 }
+let pmOpen=null;
 function bindCrono(){
+  const pd=$('crono').querySelector('.pmat');if(pd)pd.addEventListener('toggle',()=>{pmOpen=pd.open});
   const a=$('cHours'),b=$('cAf'),c=$('cAll');
   if(a)a.onclick=()=>openModal('edit',1);
   if(b)b.onclick=()=>openModal('edit',2);
   if(c)c.onclick=()=>{showAll=true;renderCrono()};
+  $('crono').querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{const d=disc(b.dataset.pm),i=d.a.findIndex((_,x)=>!st.done[k(d.id,x)]);openLesson(d.id,i<0?0:i)});
 }
 $('crono').addEventListener('click',e=>{
   const c=e.target.closest('[data-cd]');if(c){const i=c.dataset.ci;const ii=/^\d+$/.test(i)?+i:i;toggle(c.dataset.cd,ii);const y=scrollY;renderCrono();window.scrollTo({top:y,behavior:'instant'});if(st.done[k(c.dataset.cd,ii)])toast('Aula concluída');return}
