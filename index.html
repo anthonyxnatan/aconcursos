@@ -468,6 +468,28 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
 .stp button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:20px;line-height:1}
 .stp output{width:64px;text-align:center;font-weight:600}
 .tot{display:flex;justify-content:space-between;padding:14px 0 0;font-weight:600}
+.lbl{font-weight:600;font-size:14px;margin:4px 0 8px;display:flex;justify-content:space-between;gap:8px}
+.lbl span{font-weight:400;color:var(--mute)}
+.dw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.dw button{height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font:600 14px Inter,sans-serif;cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.dw button:active{transform:scale(.94)}
+.dw button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.qk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.qk button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font:500 14px Inter,sans-serif;cursor:pointer}
+.qk button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qk button:disabled,.cust :disabled{opacity:.45;cursor:not-allowed}
+.cust{display:grid;grid-template-columns:auto minmax(0,1fr) 64px auto;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.cust span{font-size:14px;color:var(--mute)}
+.cust output,.dr2 output{font-weight:600;text-align:right}
+.cust .btn{height:38px;font-size:14px;padding:0 14px}
+@media(max-width:480px){.cust{grid-template-columns:minmax(0,1fr) 64px}.cust span{grid-column:1/-1}.cust .btn{grid-column:1/-1}}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.fine2{border:0;margin-bottom:4px}
+.fine2 summary{min-height:44px;font-size:15px;padding:0}
+.fine2 summary em{font-style:normal;font-weight:400;font-size:13px;color:var(--warn);margin-left:6px}
+.dr2{display:grid;grid-template-columns:80px minmax(0,1fr) 60px 36px;align-items:center;gap:10px;padding:4px 0}
+.dr2 b{font-weight:500}
+.rm{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px;line-height:1;color:var(--mute)}
 .af{padding:10px 0;border-bottom:1px solid var(--line)}
 .af>div:first-child{display:flex;align-items:center;gap:8px;font-weight:500;margin-bottom:8px}
 .af i{width:8px;height:8px;border-radius:50%;background:var(--c)}
@@ -837,6 +859,21 @@ async function openSug(){
   sugWhy=[];openModal('sug');
 }
 let AFTER='';
+const SH3=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DUR=[30,60,90,120,180,240];
+let allMin=60,lastMin=[60,60,60,60,60,60,60];
+function dispTot(){return dr.disp.reduce((a,b)=>a+b,0)}
+function dispHTML(){
+  const on=WEEK.filter(w=>dr.disp[w]>0),same=on.length&&on.every(w=>dr.disp[w]===dr.disp[on[0]])?dr.disp[on[0]]:0;
+  const isSet=a=>a.length===on.length&&a.every(w=>dr.disp[w]>0);
+  return '<p class="lbl">Dias de estudo</p><div class="dw" role="group" aria-label="Dias de estudo">'+WEEK.map(w=>'<button type="button" data-day="'+w+'" aria-pressed="'+(dr.disp[w]>0)+'" aria-label="'+DOWS[w]+'">'+SH3[w]+'</button>').join('')+'</div>'
+  +'<div class="qk"><button type="button" data-days="1,2,3,4,5" aria-pressed="'+isSet([1,2,3,4,5])+'">Dias úteis</button><button type="button" data-days="0,6" aria-pressed="'+isSet([0,6])+'">Fim de semana</button><button type="button" data-days="0,1,2,3,4,5,6" aria-pressed="'+isSet([0,1,2,3,4,5,6])+'">Todos os dias</button></div>'
+  +'<p class="lbl">Tempo por dia <span>'+(on.length?'vale para os '+on.length+' dias marcados':'marque pelo menos um dia')+'</span></p><div class="qk">'+DUR.map(m=>'<button type="button" data-all="'+m+'" aria-pressed="'+(same===m)+'"'+(on.length?'':' disabled')+'>'+hm(m)+'</button>').join('')+'</div>'
+  +'<div class="cust"><span>Outro tempo</span><input type="range" id="allR" min="15" max="480" step="15" value="'+(same||allMin)+'" aria-label="Tempo personalizado por dia"'+(on.length?'':' disabled')+'><output id="allO">'+hm(same||allMin)+'</output><button class="btn" type="button" id="allGo"'+(on.length?'':' disabled')+'>Aplicar a todos</button></div>'
+  +(on.length?'<details class="fine2"'+(same?'':' open')+'><summary>Ajustar cada dia'+(same?'':' <em>tempos diferentes</em>')+'</summary>'+on.map(w=>'<div class="dr2"><b>'+DOWS[w].charAt(0).toUpperCase()+DOWS[w].slice(1)+'</b><input type="range" min="15" max="480" step="15" value="'+dr.disp[w]+'" data-wr="'+w+'" aria-label="Tempo na '+DOWS[w]+'"><output data-wo="'+w+'">'+hm(dr.disp[w])+'</output><button type="button" class="rm" data-rm="'+w+'" aria-label="Tirar '+DOWS[w]+'">×</button></div>').join('')+'</details>':'')
+  +'<div class="tot"><span>Total na semana</span><span id="dTot">'+(dispTot()?hm(dispTot()):'—')+'</span></div><p class="err" id="dErr" hidden>Marque pelo menos um dia de estudo.</p>';
+}
+function reDisp(){const op=$('mBody').querySelector('.fine2');const wasOpen=op&&op.open;$('mBody').innerHTML=dispHTML();const np=$('mBody').querySelector('.fine2');if(np&&wasOpen)np.open=true}
 function renderModal(){
   if(mode==='sug'){renderSug();return}
   if(AUTH[mode]){renderAuth();return}
@@ -852,10 +889,9 @@ function renderModal(){
     $('mSub').textContent='Leva um minuto. Com isso, o Aconcursos monta seu cronograma.';
     b='<label class="fld"><span>Como você quer ser chamado?</span><input id="fNome" maxlength="40" autocomplete="given-name" value="'+esc(dr.nome)+'"></label><p class="err" id="fErr" hidden>Escreva seu nome para continuar.</p><label class="fld"><span>Concurso</span><select id="fConc">'+CONC.map(c=>'<option value="'+c.id+'"'+(concOf(dr).id===c.id?' selected':'')+'>'+esc(c.o+' · '+c.c)+'</option>').join('')+'</select></label><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova||'')+'"><small id="fPd">'+(concOf(dr).pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.')+'</small></label><p class="err" id="fErr2" hidden>Escolha uma data de prova a partir de amanhã.</p><p class="hint">'+(ME?'Seu plano fica salvo na sua conta: entre de qualquer aparelho com seu usuário e senha.':DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' O plano usa as matérias com aulas no Aconcursos que caem nesse concurso.</p>';
   }else if(step===1){
-    $('mTitle').textContent='Quanto tempo você tem?';
-    $('mSub').textContent='Diga quanto pode estudar em cada dia da semana.';
-    const tot=dr.disp.reduce((a,b)=>a+b,0);
-    b='<div class="pre"><button class="btn" type="button" data-pre="60,60,60,60,60,60,60">1h por dia</button><button class="btn" type="button" data-pre="240,120,120,120,120,120,240">2h na semana, 4h no fim de semana</button><button class="btn" type="button" data-pre="180,180,180,180,180,180,180">3h por dia</button></div><div class="av7">'+WEEK.map(w=>'<div class="dr"><b>'+DOWS[w].charAt(0).toUpperCase()+DOWS[w].slice(1)+'</b><div class="stp"><button type="button" data-w="'+w+'" data-dv="-30" aria-label="Menos 30 minutos na '+DOWS[w]+'">−</button><output>'+(dr.disp[w]?hm(dr.disp[w]):'Livre')+'</output><button type="button" data-w="'+w+'" data-dv="30" aria-label="Mais 30 minutos na '+DOWS[w]+'">+</button></div></div>').join('')+'</div><div class="tot"><span>Total na semana</span><span>'+hm(tot)+'</span></div>';
+    $('mTitle').textContent='Quando você vai estudar?';
+    $('mSub').textContent='Marque os dias e escolha o tempo. Dá para ajustar cada dia depois.';
+    b=dispHTML();
   }else{
     $('mTitle').textContent='Como você vai em cada matéria?';
     $('mSub').textContent='Matérias difíceis e com mais questões ganham mais tempo no cronograma.';
@@ -890,14 +926,18 @@ $('modal').addEventListener('click',async e=>{
     if(DB){wq=wq.then(()=>Promise.all([DB.doc(P('perfil')).delete(),DB.doc(P('progresso')).delete()])).catch(x=>console.warn(x))}
     closeModal();renderAll();location.hash='#inicio';return;
   }
-  const pre=e.target.closest('[data-pre]');if(pre){dr.disp=pre.dataset.pre.split(',').map(Number);renderModal();return}
-  const dv=e.target.closest('[data-dv]');if(dv){const w=+dv.dataset.w;dr.disp[w]=Math.max(0,Math.min(600,dr.disp[w]+ +dv.dataset.dv));renderModal();const nb=$('mBody').querySelector('[data-w="'+w+'"][data-dv="'+dv.dataset.dv+'"]');if(nb)nb.focus();return}
+  const dy=e.target.closest('[data-day]');if(dy){const w=+dy.dataset.day;if(dr.disp[w]>0){lastMin[w]=dr.disp[w];dr.disp[w]=0}else{const on=WEEK.filter(x=>dr.disp[x]>0);dr.disp[w]=on.length&&on.every(x=>dr.disp[x]===dr.disp[on[0]])?dr.disp[on[0]]:lastMin[w]||allMin}reDisp();const nb=$('mBody').querySelector('[data-day="'+w+'"]');if(nb)nb.focus();return}
+  const dd=e.target.closest('[data-days]');if(dd){const set=dd.dataset.days.split(',').map(Number),on=WEEK.filter(x=>dr.disp[x]>0),v=on.length&&on.every(x=>dr.disp[x]===dr.disp[on[0]])?dr.disp[on[0]]:allMin;dr.disp=dr.disp.map((m,w)=>set.includes(w)?(m||v):0);reDisp();return}
+  const al=e.target.closest('[data-all]');if(al){allMin=+al.dataset.all;dr.disp=dr.disp.map(m=>m>0?allMin:0);reDisp();return}
+  if(e.target.closest('#allGo')){allMin=+$('allR').value;dr.disp=dr.disp.map(m=>m>0?allMin:0);reDisp();toast('Aplicado: '+hm(allMin)+' por dia');return}
+  const rmv=e.target.closest('[data-rm]');if(rmv){const w=+rmv.dataset.rm;lastMin[w]=dr.disp[w];dr.disp[w]=0;reDisp();return}
   const af=e.target.closest('[data-af]');if(af){dr.af[af.dataset.af]=+af.dataset.v;af.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===af));return}
   if(e.target.closest('#mBack')){grab();step--;renderModal();return}
   if(e.target.closest('#mNext')){
     grab();
     if(step===0&&!dr.nome){$('fErr').hidden=false;$('fNome').focus();return}
     if(step===0&&!(dr.prova&&local(dr.prova)>today)){$('fErr2').hidden=false;$('fProva').focus();return}
+    if(step===1&&!dispTot()){$('dErr').hidden=false;return}
     if(step<2&&mode==='new'){step++;renderModal();return}
     const wasNew=!prof,oldNome=prof&&prof.nome;prof=copy(dr);if(wasNew)prof.criado=isoL(today);
     saveProf();
@@ -908,7 +948,11 @@ $('modal').addEventListener('click',async e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
 $('modal').addEventListener('submit',e=>{if(e.target.id==='aForm'){e.preventDefault();submitAuth()}if(e.target.id==='sForm'){e.preventDefault();submitSug()}});
 $('sug').addEventListener('click',openSug);
-$('modal').addEventListener('input',e=>{if(e.target.id==='aUser')checkUser()});
+$('modal').addEventListener('input',e=>{
+  if(e.target.id==='aUser')checkUser();
+  if(e.target.id==='allR'){$('allO').textContent=hm(+e.target.value)}
+  if(e.target.dataset&&e.target.dataset.wr!==undefined){const w=+e.target.dataset.wr;dr.disp[w]=+e.target.value;$('mBody').querySelector('[data-wo="'+w+'"]').textContent=hm(dr.disp[w]);$('dTot').textContent=hm(dispTot())}
+});
 $('modal').addEventListener('change',e=>{if(e.target.id!=='fConc')return;const c=CONC.find(x=>x.id===e.target.value);if(!c)return;const f=$('fProva');if(c.pd&&local(c.pd)>today)f.value=c.pd;else if(!f.value||concOf(dr).pd===f.value)f.value=isoL(addD(today,90));$('fPd').textContent=c.pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.';dr.conc=c.id});
 $('acct').addEventListener('click',openAcct);
 
