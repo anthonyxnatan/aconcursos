@@ -514,9 +514,17 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
 .cust .btn{height:38px;font-size:14px;padding:0 14px}
 @media(max-width:480px){.cust{grid-template-columns:minmax(0,1fr) 64px}.cust span{grid-column:1/-1}.cust .btn{grid-column:1/-1}}
 input[type=range]{width:100%;accent-color:var(--acc);height:28px}
-.fine2{border:0;margin-bottom:4px}
-.fine2 summary{min-height:44px;font-size:15px;padding:0}
-.fine2 summary em{font-style:normal;font-weight:400;font-size:13px;color:var(--warn);margin-left:6px}
+.fine2{border:1px solid var(--line);border-radius:14px;margin-bottom:4px;transition:border-color .2s}
+.fine2:hover,.fine2[open]{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.fine2 summary{min-height:60px;padding:10px 14px;gap:12px;border-radius:14px}
+.fine2 summary:hover{background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.fine2 .sm{flex:1;display:flex;flex-direction:column;gap:2px}
+.fine2 .sm b{font-size:15px;font-weight:600;color:var(--acc)}
+.fine2 .sm small{font-size:13px;font-weight:400;color:var(--mute)}
+.fine2 summary svg{width:22px;height:22px;flex:none;stroke:var(--acc);stroke-width:2.2;fill:none;margin:0;transition:transform .25s}
+.fine2[open] summary svg{transform:rotate(180deg)}
+.fine2 .dr2{padding:4px 14px}
+.fine2 .dr2:last-child{padding-bottom:12px}
 .dr2{display:grid;grid-template-columns:80px minmax(0,1fr) 60px 36px;align-items:center;gap:10px;padding:4px 0}
 .dr2 b{font-weight:500}
 .rm{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px;line-height:1;color:var(--mute)}
@@ -936,7 +944,7 @@ function dispHTML(){
   +'<div class="qk"><button type="button" data-days="1,2,3,4,5" aria-pressed="'+isSet([1,2,3,4,5])+'">Dias úteis</button><button type="button" data-days="0,6" aria-pressed="'+isSet([0,6])+'">Fim de semana</button><button type="button" data-days="0,1,2,3,4,5,6" aria-pressed="'+isSet([0,1,2,3,4,5,6])+'">Todos os dias</button></div>'
   +'<p class="lbl">Tempo por dia <span>'+(on.length?'vale para os '+on.length+' dias marcados':'marque pelo menos um dia')+'</span></p><div class="qk">'+DUR.map(m=>'<button type="button" data-all="'+m+'" aria-pressed="'+(same===m)+'"'+(on.length?'':' disabled')+'>'+hm(m)+'</button>').join('')+'</div>'
   +'<div class="cust"><span>Outro tempo</span><input type="range" id="allR" min="15" max="480" step="15" value="'+(same||allMin)+'" aria-label="Tempo personalizado por dia"'+(on.length?'':' disabled')+'><output id="allO">'+hm(same||allMin)+'</output><button class="btn" type="button" id="allGo"'+(on.length?'':' disabled')+'>Aplicar a todos</button></div>'
-  +(on.length?'<details class="fine2"'+(same?'':' open')+'><summary>Ajustar cada dia'+(same?'':' <em>tempos diferentes</em>')+'</summary>'+on.map(w=>'<div class="dr2"><b>'+DOWS[w].charAt(0).toUpperCase()+DOWS[w].slice(1)+'</b><input type="range" min="15" max="480" step="15" value="'+dr.disp[w]+'" data-wr="'+w+'" aria-label="Tempo na '+DOWS[w]+'"><output data-wo="'+w+'">'+hm(dr.disp[w])+'</output><button type="button" class="rm" data-rm="'+w+'" aria-label="Tirar '+DOWS[w]+'">×</button></div>').join('')+'</details>':'')
+  +(on.length?'<details class="fine2"'+(same?'':' open')+'><summary><span class="sm"><b>Ajustar cada dia</b><small>'+(same?'Escolha um tempo diferente para cada dia':'Os dias estão com tempos diferentes')+'</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'+on.map(w=>'<div class="dr2"><b>'+DOWS[w].charAt(0).toUpperCase()+DOWS[w].slice(1)+'</b><input type="range" min="15" max="480" step="15" value="'+dr.disp[w]+'" data-wr="'+w+'" aria-label="Tempo na '+DOWS[w]+'"><output data-wo="'+w+'">'+hm(dr.disp[w])+'</output><button type="button" class="rm" data-rm="'+w+'" aria-label="Tirar '+DOWS[w]+'">×</button></div>').join('')+'</details>':'')
   +'<div class="tot"><span>Total na semana</span><span id="dTot">'+(dispTot()?hm(dispTot()):'—')+'</span></div><p class="err" id="dErr" hidden>Marque pelo menos um dia de estudo.</p>';
 }
 function reDisp(){const op=$('mBody').querySelector('.fine2');const wasOpen=op&&op.open;$('mBody').innerHTML=dispHTML();const np=$('mBody').querySelector('.fine2');if(np&&wasOpen)np.open=true}
