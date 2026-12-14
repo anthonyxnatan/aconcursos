@@ -114,6 +114,18 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 .sh h2{font-size:clamp(26px,3.4vw,36px)}
 .sh p{margin:6px 0 0;color:var(--mute)}
 .filt{display:flex;gap:8px;flex-wrap:wrap}
+.sels{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin-top:4px}
+.sel{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.sel select{height:42px;min-width:170px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 36px 0 12px;font:500 15px Inter,sans-serif;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:18px}
+.sel select:focus{outline:3px solid var(--tint);border-color:var(--acc)}
+.ck{display:flex;align-items:center;gap:8px;height:42px;font-size:14px;cursor:pointer}
+.ck input{width:18px;height:18px;accent-color:var(--acc)}
+.cnt{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.ufb{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--card);color:var(--mute)}
+.pf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pf .sel select{min-width:0;width:100%}
+@media(max-width:480px){.pf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pf .sel:first-child{grid-column:1/-1}.sel select{min-width:0}.sels .sel{flex:1 1 140px}}
+.pc2{font-style:normal;font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
 .chip{flex:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:15px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .chip:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -283,6 +295,14 @@ li.done .it{color:var(--mute)}
         <button class="chip" type="button" data-e="1" aria-pressed="false">Edital publicado</button>
         <button class="chip" type="button" data-s="1" aria-pressed="false" id="cSaved">Salvos</button>
       </div>
+      <div class="sels" id="csels">
+        <label class="sel"><span>Estado</span><select id="cUf"></select></label>
+        <label class="ck"><input type="checkbox" id="cNac" checked> Incluir nacionais</label>
+        <label class="sel"><span>Área</span><select id="cK"></select></label>
+        <label class="sel"><span>Situação</span><select id="cSt"></select></label>
+        <button class="lk" type="button" id="cClr" hidden>Limpar filtros</button>
+      </div>
+      <p class="cnt" id="cCnt"></p>
     </div>
   </div>
     <div class="grid" id="cgrid"></div>
@@ -603,21 +623,29 @@ const Q={port:12,info:6,adm:12,dir:6.9,nadm:4.3,pes:3.4,mat:4.3,arq:7.7,atd:3.4,
 const ST={aberto:['Inscrições abertas','#12a150'],edital:['Edital publicado','#3355ff'],banca:['Banca definida','#c27c00'],autorizado:['Autorizado','#7048e8'],previsto:['Previsto','#6b7080']};
 const ORDER=['aberto','edital','banca','autorizado','previsto'];
 const CONC=[
-{id:'ufba',m:['port','info','adm','dir','nadm','pes','mat','arq','atd','red'],pd:'2026-12-20',ed:'#edital',ph:['2/2e/Reitoria_UFBA%2C_Salvador%2C_March_2014_%2813488351343%29.jpg','Bryn Pinzgauer','CC BY 2.0','center 60%'],k:'univ',sg:'UFBA',cl:['#3355ff','#1a2499'],o:'UFBA',c:'Técnico-administrativo em educação',n:'ms',s:'edital',e:1,v:'147',p:'R$ 3.181 a R$ 5.215',b:'Instituto Avalia',w:'Prova em 20 dez 2026',f:'https://folha.qconcursos.com/n/universidade-federal-da-bahia-publica-retificacao-do-concurso-para-tecnico-administrativos-em-educacao'},
-{id:'ifg',m:['port','info','adm','dir','nadm','pes','mat','arq','atd'],pd:'2027-02-14',ph:['3/35/P%C3%A1tio_do_Instituto_Federal_de_Goi%C3%A1s%2C_Campus_Goi%C3%A2nia%2C_agosto_de_2024_%281%29.jpg','Fronteira','CC BY-SA 4.0','center'],k:'univ',sg:'IFG',cl:['#1098ad','#0a4652'],o:'IFG (Goiás)',c:'Técnico-administrativo em educação',n:'ms',s:'aberto',e:1,v:'36',p:'R$ 2.608 a R$ 5.215',b:'Instituto AOCP',w:'Inscrições até 23 dez · prova 14 fev 2027',f:'https://folha.qconcursos.com/n/instituto-federal-de-educacao-de-goias-abre-concurso-com-36-vagas-para-tecnicos-administrativos-em-educacao'},
-{id:'angra',m:['port','info','dir','atd'],ph:['9/90/1_angra_dos_reis_panorama_2010.jpg','chensiyuan','CC BY-SA 4.0','center'],k:'guarda',sg:'GCM',cl:['#364fc7','#18215c'],o:'Guarda de Angra dos Reis (RJ)',c:'Guarda civil municipal',n:'m',s:'aberto',e:1,v:'200 + 250 reserva',p:'R$ 3.872 + 30% de adicional',b:'IDIB',w:'Inscrições até 21 dez · prova em jan 2027',f:'https://folha.qconcursos.com/n/concurso-guarda-de-angra-dos-reis-rj-2026-edital'},
-{id:'confef',m:['port','info','adm','dir','nadm','pes','arq','atd'],ph:['3/38/Two_people_in_a_gym_using_BOSU_balls.jpg','localfitness.com.au','CC BY-SA 3.0','center 40%'],k:'conselho',sg:'CONFEF',cl:['#e64980','#701038'],o:'CONFEF',c:'Assistente administrativo, técnicos e analistas',n:'ms',s:'aberto',e:1,v:'12 no nível médio',p:'R$ 4.240 a R$ 5.615 (médio)',b:'Instituto Quadrix',w:'Inscrições até 11 jan 2027',f:'https://www.agrobase.com.br/concursos/2026/confef-nacional-concurso-1-2026/'},
-{id:'cgu',m:['port','info','adm','dir','nadm','pes','red'],ph:['3/38/Sede_da_CGU.jpg','Ascom/CGU','CC BY-SA 4.0','center 45%'],k:'controle',sg:'CGU',cl:['#7048e8','#2e1975'],o:'CGU',c:'Auditor federal de finanças e controle',n:'s',s:'edital',e:1,v:'60',p:'R$ 20.000',b:'Cebraspe',w:'Prova aplicada em 13 dez 2026',f:'https://folha.qconcursos.com/n/concurso-cgu-2026-convocacao-provas'},
-{id:'rfb',m:['port','info','adm','dir','nadm','red'],ph:['3/32/Minist%C3%A9rio_da_Fazenda_2017_03_15_1.jpg','Marcelo Camargo/Agência Brasil','CC BY 2.0','center'],k:'fiscal',sg:'Receita',cl:['#f76707','#7d2b00'],o:'Receita Federal',c:'Auditor-fiscal e analista-tributário',n:'s',s:'banca',e:0,v:'146',p:'Até R$ 24 mil',b:'FGV',w:'Edital esperado ainda em dezembro',f:'https://folha.qconcursos.com/n/concurso-receita-federal-2026-banca-contratada'},
-{id:'bacen',m:['port','info','adm','dir','nadm','red'],ph:['d/d8/Edif%C3%ADcio_sede_do_Banco_Central_do_Brasil_%2816011634694%29.jpg','Agência Senado','CC BY 2.0','center'],k:'banco',sg:'Bacen',cl:['#0c8599','#063a43'],o:'Banco Central',c:'Auditor e técnico',n:'ms',s:'banca',e:0,v:'150',p:'R$ 8.300 a R$ 20.000',b:'FGV',w:'Edital até 30 dez 2026',x:'O Senado aprovou exigir nível superior para técnico; confira o requisito no edital.',f:'https://blog.grancursosonline.com.br/concurso-bacen/'},
-{id:'petro',m:['port','info','nadm'],ph:['a/ab/Oil_platform_P-51_%28Brazil%29.jpg','Divulgação Petrobras/Agência Brasil','CC BY 3.0 BR','center'],k:'energia',sg:'Petrobras',cl:['#1c7ed6','#0a3563'],o:'Petrobras',c:'Vários cargos',n:'ms',s:'banca',e:0,v:'1.100 a 1.400 (previsão)',p:'A partir de R$ 5.878 (médio)',b:'Cesgranrio',w:'Sem data de edital',x:'No nível médio, os cargos costumam pedir curso técnico.',f:'https://blog.grancursosonline.com.br/concurso-petrobras-cesgranrio-confirma-certame-em-2026/'},
-{id:'sefaz',m:['port','info','adm','dir','red'],ph:['8/8b/Pr%C3%A9dio_da_SEFAZ-BA.jpg','Agecom Bahia','CC BY 2.0','center'],k:'fiscal',sg:'Sefaz BA',cl:['#f59f00','#7a4700'],o:'Sefaz Bahia',c:'Auditor fiscal e agente de tributos',n:'s',s:'banca',e:0,v:'187',p:'A confirmar',b:'Definida',w:'Previsto para 2027',f:'https://atarde.com.br/concursos/bahia-define-banca-organizadora-de-concurso-com-187-vagas-na-sefaz-1411115'},
-{id:'pcmg',m:['port','info','dir','red'],ph:['d/dc/Belo_Horizonte_%28December_2024%29_275.jpg','Sturm','CC BY-SA 4.0','center 60%'],k:'guarda',sg:'PC MG',cl:['#495057','#141619'],o:'Polícia Civil de MG',c:'Investigador, delegado, perito e médico-legista',n:'s',s:'autorizado',e:0,v:'Até 3.000',p:'A confirmar',b:'A definir',w:'Edital esperado para 2027',f:'https://www.acheconcursos.com.br/noticias/concurso-pc-mg-2027-e-autorizado-e-tem-3-mil-vagas-94953'},
-{id:'pmba',m:['port','info','dir','red'],ph:['e/ee/Pm_ba_salvadorIMG_1568.jpg','Igortorres2020','CC BY-SA 4.0','center 78%'],k:'guarda',sg:'PM BA',cl:['#c92a2a','#561010'],o:'PM Bahia',c:'Soldado e oficial',n:'m',s:'previsto',e:0,v:'2.700',p:'A confirmar',b:'A definir',w:'Edital previsto até fev 2027',f:'https://www.direcaoconcursos.com.br/noticias/concurso-pm-ba-edital-ate-fevereiro-2027'},
-{id:'inss',m:['port','info','adm','dir','nadm','atd'],ph:['1/19/Fachada_do_Instituto_Nacional_do_Seguro_Social_%28INSS%29_%2847095608621%29.jpg','Agência Senado','CC BY 2.0','center 55%'],k:'prev',sg:'INSS',cl:['#5f3dc4','#271459'],o:'INSS',c:'Técnico e analista do seguro social',n:'ms',s:'previsto',e:0,v:'10 mil pedidas',p:'R$ 6.355 a R$ 16.770 (carreira)',b:'A definir',w:'Aguarda autorização · previsto para 2027',f:'https://blog.grancursosonline.com.br/concurso-INSS/'}
+{id:'ufba',uf:'BA',m:['port','info','adm','dir','nadm','pes','mat','arq','atd','red'],pd:'2026-12-20',ed:'#edital',ph:['2/2e/Reitoria_UFBA%2C_Salvador%2C_March_2014_%2813488351343%29.jpg','Bryn Pinzgauer','CC BY 2.0','center 60%'],k:'univ',sg:'UFBA',cl:['#3355ff','#1a2499'],o:'UFBA',c:'Técnico-administrativo em educação',n:'ms',s:'edital',e:1,v:'147',p:'R$ 3.181 a R$ 5.215',b:'Instituto Avalia',w:'Prova em 20 dez 2026',f:'https://folha.qconcursos.com/n/universidade-federal-da-bahia-publica-retificacao-do-concurso-para-tecnico-administrativos-em-educacao'},
+{id:'ifg',uf:'GO',m:['port','info','adm','dir','nadm','pes','mat','arq','atd'],pd:'2027-02-14',ph:['3/35/P%C3%A1tio_do_Instituto_Federal_de_Goi%C3%A1s%2C_Campus_Goi%C3%A2nia%2C_agosto_de_2024_%281%29.jpg','Fronteira','CC BY-SA 4.0','center'],k:'univ',sg:'IFG',cl:['#1098ad','#0a4652'],o:'IFG (Goiás)',c:'Técnico-administrativo em educação',n:'ms',s:'aberto',e:1,v:'36',p:'R$ 2.608 a R$ 5.215',b:'Instituto AOCP',w:'Inscrições até 23 dez · prova 14 fev 2027',f:'https://folha.qconcursos.com/n/instituto-federal-de-educacao-de-goias-abre-concurso-com-36-vagas-para-tecnicos-administrativos-em-educacao'},
+{id:'angra',uf:'RJ',m:['port','info','dir','atd'],ph:['9/90/1_angra_dos_reis_panorama_2010.jpg','chensiyuan','CC BY-SA 4.0','center'],k:'guarda',sg:'GCM',cl:['#364fc7','#18215c'],o:'Guarda de Angra dos Reis (RJ)',c:'Guarda civil municipal',n:'m',s:'aberto',e:1,v:'200 + 250 reserva',p:'R$ 3.872 + 30% de adicional',b:'IDIB',w:'Inscrições até 21 dez · prova em jan 2027',f:'https://folha.qconcursos.com/n/concurso-guarda-de-angra-dos-reis-rj-2026-edital'},
+{id:'confef',uf:'BR',m:['port','info','adm','dir','nadm','pes','arq','atd'],ph:['3/38/Two_people_in_a_gym_using_BOSU_balls.jpg','localfitness.com.au','CC BY-SA 3.0','center 40%'],k:'conselho',sg:'CONFEF',cl:['#e64980','#701038'],o:'CONFEF',c:'Assistente administrativo, técnicos e analistas',n:'ms',s:'aberto',e:1,v:'12 no nível médio',p:'R$ 4.240 a R$ 5.615 (médio)',b:'Instituto Quadrix',w:'Inscrições até 11 jan 2027',f:'https://www.agrobase.com.br/concursos/2026/confef-nacional-concurso-1-2026/'},
+{id:'cgu',uf:'BR',m:['port','info','adm','dir','nadm','pes','red'],ph:['3/38/Sede_da_CGU.jpg','Ascom/CGU','CC BY-SA 4.0','center 45%'],k:'controle',sg:'CGU',cl:['#7048e8','#2e1975'],o:'CGU',c:'Auditor federal de finanças e controle',n:'s',s:'edital',e:1,v:'60',p:'R$ 20.000',b:'Cebraspe',w:'Prova aplicada em 13 dez 2026',f:'https://folha.qconcursos.com/n/concurso-cgu-2026-convocacao-provas'},
+{id:'rfb',uf:'BR',m:['port','info','adm','dir','nadm','red'],ph:['3/32/Minist%C3%A9rio_da_Fazenda_2017_03_15_1.jpg','Marcelo Camargo/Agência Brasil','CC BY 2.0','center'],k:'fiscal',sg:'Receita',cl:['#f76707','#7d2b00'],o:'Receita Federal',c:'Auditor-fiscal e analista-tributário',n:'s',s:'banca',e:0,v:'146',p:'Até R$ 24 mil',b:'FGV',w:'Edital esperado ainda em dezembro',f:'https://folha.qconcursos.com/n/concurso-receita-federal-2026-banca-contratada'},
+{id:'bacen',uf:'BR',m:['port','info','adm','dir','nadm','red'],ph:['d/d8/Edif%C3%ADcio_sede_do_Banco_Central_do_Brasil_%2816011634694%29.jpg','Agência Senado','CC BY 2.0','center'],k:'banco',sg:'Bacen',cl:['#0c8599','#063a43'],o:'Banco Central',c:'Auditor e técnico',n:'ms',s:'banca',e:0,v:'150',p:'R$ 8.300 a R$ 20.000',b:'FGV',w:'Edital até 30 dez 2026',x:'O Senado aprovou exigir nível superior para técnico; confira o requisito no edital.',f:'https://blog.grancursosonline.com.br/concurso-bacen/'},
+{id:'petro',uf:'BR',m:['port','info','nadm'],ph:['a/ab/Oil_platform_P-51_%28Brazil%29.jpg','Divulgação Petrobras/Agência Brasil','CC BY 3.0 BR','center'],k:'energia',sg:'Petrobras',cl:['#1c7ed6','#0a3563'],o:'Petrobras',c:'Vários cargos',n:'ms',s:'banca',e:0,v:'1.100 a 1.400 (previsão)',p:'A partir de R$ 5.878 (médio)',b:'Cesgranrio',w:'Sem data de edital',x:'No nível médio, os cargos costumam pedir curso técnico.',f:'https://blog.grancursosonline.com.br/concurso-petrobras-cesgranrio-confirma-certame-em-2026/'},
+{id:'sefaz',uf:'BA',m:['port','info','adm','dir','red'],ph:['8/8b/Pr%C3%A9dio_da_SEFAZ-BA.jpg','Agecom Bahia','CC BY 2.0','center'],k:'fiscal',sg:'Sefaz BA',cl:['#f59f00','#7a4700'],o:'Sefaz Bahia',c:'Auditor fiscal e agente de tributos',n:'s',s:'banca',e:0,v:'187',p:'A confirmar',b:'Definida',w:'Previsto para 2027',f:'https://atarde.com.br/concursos/bahia-define-banca-organizadora-de-concurso-com-187-vagas-na-sefaz-1411115'},
+{id:'pcmg',uf:'MG',m:['port','info','dir','red'],ph:['d/dc/Belo_Horizonte_%28December_2024%29_275.jpg','Sturm','CC BY-SA 4.0','center 60%'],k:'guarda',sg:'PC MG',cl:['#495057','#141619'],o:'Polícia Civil de MG',c:'Investigador, delegado, perito e médico-legista',n:'s',s:'autorizado',e:0,v:'Até 3.000',p:'A confirmar',b:'A definir',w:'Edital esperado para 2027',f:'https://www.acheconcursos.com.br/noticias/concurso-pc-mg-2027-e-autorizado-e-tem-3-mil-vagas-94953'},
+{id:'pmba',uf:'BA',m:['port','info','dir','red'],ph:['e/ee/Pm_ba_salvadorIMG_1568.jpg','Igortorres2020','CC BY-SA 4.0','center 78%'],k:'guarda',sg:'PM BA',cl:['#c92a2a','#561010'],o:'PM Bahia',c:'Soldado e oficial',n:'m',s:'previsto',e:0,v:'2.700',p:'A confirmar',b:'A definir',w:'Edital previsto até fev 2027',f:'https://www.direcaoconcursos.com.br/noticias/concurso-pm-ba-edital-ate-fevereiro-2027'},
+{id:'inss',uf:'BR',m:['port','info','adm','dir','nadm','atd'],ph:['1/19/Fachada_do_Instituto_Nacional_do_Seguro_Social_%28INSS%29_%2847095608621%29.jpg','Agência Senado','CC BY 2.0','center 55%'],k:'prev',sg:'INSS',cl:['#5f3dc4','#271459'],o:'INSS',c:'Técnico e analista do seguro social',n:'ms',s:'previsto',e:0,v:'10 mil pedidas',p:'R$ 6.355 a R$ 16.770 (carreira)',b:'A definir',w:'Aguarda autorização · previsto para 2027',f:'https://blog.grancursosonline.com.br/concurso-INSS/'}
 ];
 const concOf=pr=>CONC.find(c=>c.id===(pr&&pr.conc==='ufba-201'?'ufba':pr&&pr.conc))||CONC[0];
 const matsOf=pr=>{const c=concOf(pr);return D.filter(d=>c.m.includes(d.id))};
+const UFN={BR:'Nacional',AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+const ufLbl=c=>c.uf==='BR'?'Nacional':c.uf;
+// filtro comum: f={uf,n,k,st,e,s,q}
+function matchConc(c,f){
+  const q=norm((f.q||'').trim());
+  return (!f.uf||(f.uf==='BR'?c.uf==='BR':f.uf==='+BR'?true:c.uf===f.uf||(f.nac&&c.uf==='BR')))&&(!f.n||f.n==='todos'||c.n.includes(f.n))&&(!f.k||c.k===f.k)&&(!f.st||c.s===f.st)&&(!f.e||c.e)&&(!f.s||isSaved(c.id))&&(!q||norm(c.o+' '+c.c+' '+c.sg+' '+CAT[c.k]+' '+(UFN[c.uf]||'')+' '+c.b).includes(q));
+}
+function ufOptions(sel,withAll){const used=[...new Set(CONC.map(c=>c.uf))];return (withAll?'<option value="">Todos os estados</option>':'')+'<option value="BR"'+(sel==='BR'?' selected':'')+'>Nacional (todo o Brasil)</option>'+Object.keys(UFN).filter(u=>u!=='BR').map(u=>{const n=CONC.filter(c=>c.uf===u).length;return '<option value="'+u+'"'+(sel===u?' selected':'')+'>'+UFN[u]+(n?' ('+n+')':'')+'</option>'}).join('')}
 const CAT={univ:'Educação',guarda:'Segurança',conselho:'Conselho profissional',controle:'Controle',fiscal:'Fiscal',banco:'Bancária',energia:'Estatal',prev:'Previdência'};
 const WM='https://upload.wikimedia.org/wikipedia/commons/thumb/';
 const LIC={'CC BY 2.0':'by/2.0','CC BY-SA 3.0':'by-sa/3.0','CC BY-SA 4.0':'by-sa/4.0','CC BY 3.0 BR':'by/3.0/br'};
@@ -658,7 +686,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261214140809';
+const APP_VERSION='20261214142953';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -927,8 +955,14 @@ function plan(){
 /* ---------- conta (janela) ---------- */
 const DEF=()=>({nome:'',conc:'ufba',prova:'2026-12-20',disp:[240,120,120,120,120,120,240],af:Object.fromEntries(D.map(d=>[d.id,3]))});
 let dr=null,step=0,mode='new',delArm=false;
-let PRE='',rmArm=false;
-function openModal(m,s){mode=m;step=s||0;delArm=false;rmArm=false;uSeq++;dr=prof?copy(prof):DEF();if(m==='new'&&prof){delete dr.criado;const c=CONC.find(x=>x.id===PRE)||CONC.find(x=>!PLANS[x.id])||CONC[0];dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}else if(PRE&&m==='new'){const c=CONC.find(x=>x.id===PRE);if(c){dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}}PRE='';if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();setTimeout(()=>{const f=$('mBody').querySelector('input,button');if(f)f.focus()},50)}
+let PRE='',rmArm=false,pf={uf:'',n:'todos',st:'',nac:true};
+function pList(){const l=CONC.filter(c=>matchConc(c,pf)).sort((a,b)=>ORDER.indexOf(a.s)-ORDER.indexOf(b.s));return l.length?l:CONC.filter(c=>c.id===dr.conc)}
+function pFilt(){
+  pf.uf=$('pUf').value;pf.n=$('pN').value;pf.st=$('pSt').value;
+  grab();const l=pList();if(l.length&&!l.some(c=>c.id===dr.conc)){const c=l[0];dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}
+  renderModal();const f=$('fConc');if(f)f.focus();
+}
+function openModal(m,s){if(m==='new'){pf={uf:cf.uf||'',n:'todos',st:'',nac:true}}mode=m;step=s||0;delArm=false;rmArm=false;uSeq++;dr=prof?copy(prof):DEF();if(m==='new'&&prof){delete dr.criado;const c=CONC.find(x=>x.id===PRE)||CONC.find(x=>!PLANS[x.id])||CONC[0];dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}else if(PRE&&m==='new'){const c=CONC.find(x=>x.id===PRE);if(c){dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}}PRE='';if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();setTimeout(()=>{const f=$('mBody').querySelector('input,button');if(f)f.focus()},50)}
 function closeModal(){$('modal').hidden=true}
 const WHY=['Vídeo indisponível','Explica mal o assunto','Áudio ou imagem ruim','Conteúdo desatualizado','Muito longo'];
 let sugWhy=[];
@@ -983,7 +1017,7 @@ function renderModal(){
   }else if(step===0){
     $('mTitle').textContent=mode==='new'?(prof?'Novo concurso':SB?'Monte seu plano':'Crie sua conta'):'Seus dados';
     $('mSub').textContent='Leva um minuto. Com isso, o Aconcursos monta seu cronograma.';
-    b='<label class="fld"><span>Como você quer ser chamado?</span><input id="fNome" maxlength="40" autocomplete="given-name" value="'+esc(dr.nome)+'"></label><p class="err" id="fErr" hidden>Escreva seu nome para continuar.</p><label class="fld"><span>Concurso</span><select id="fConc"'+(mode==='new'?'':' disabled')+'>'+CONC.map(c=>'<option value="'+c.id+'"'+(concOf(dr).id===c.id?' selected':'')+'>'+esc(c.o+' · '+c.c)+(mode==='new'&&PLANS[c.id]?' (já tem plano)':'')+'</option>').join('')+'</select>'+(mode==='new'?'':'<small>Para estudar outro concurso, use "+ Novo concurso". Cada um tem cronograma e progresso próprios.</small>')+'</label><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova||'')+'"><small id="fPd">'+(concOf(dr).pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.')+'</small></label><p class="err" id="fErr2" hidden>Escolha uma data de prova a partir de amanhã.</p><p class="hint">'+(ME?'Seu plano fica salvo na sua conta: entre de qualquer aparelho com seu usuário e senha.':DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' O plano usa as matérias com aulas no Aconcursos que caem nesse concurso.</p>';
+    b='<label class="fld"><span>Como você quer ser chamado?</span><input id="fNome" maxlength="40" autocomplete="given-name" value="'+esc(dr.nome)+'"></label><p class="err" id="fErr" hidden>Escreva seu nome para continuar.</p>'+(mode==='new'?'<div class="pf"><label class="sel"><span>Estado</span><select id="pUf">'+ufOptions(pf.uf,true)+'</select></label><label class="sel"><span>Nível</span><select id="pN"><option value="todos">Todos</option><option value="m"'+(pf.n==='m'?' selected':'')+'>Médio</option><option value="s"'+(pf.n==='s'?' selected':'')+'>Superior</option></select></label><label class="sel"><span>Situação</span><select id="pSt"><option value="">Qualquer</option>'+ORDER.map(k=>'<option value="'+k+'"'+(pf.st===k?' selected':'')+'>'+ST[k][0]+'</option>').join('')+'</select></label></div>':'')+'<label class="fld"><span>Concurso'+(mode==='new'?' <em class="pc2">'+pList().length+' de '+CONC.length+'</em>':'')+'</span><select id="fConc"'+(mode==='new'?'':' disabled')+'>'+(mode==='new'?pList():CONC).map(c=>'<option value="'+c.id+'"'+(concOf(dr).id===c.id?' selected':'')+'>'+esc(c.o+' · '+c.c)+' — '+ufLbl(c)+(mode==='new'&&PLANS[c.id]?' (já tem plano)':'')+'</option>').join('')+'</select>'+(mode==='new'?'':'<small>Para estudar outro concurso, use "+ Novo concurso". Cada um tem cronograma e progresso próprios.</small>')+'</label><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova||'')+'"><small id="fPd">'+(concOf(dr).pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.')+'</small></label><p class="err" id="fErr2" hidden>Escolha uma data de prova a partir de amanhã.</p><p class="hint">'+(ME?'Seu plano fica salvo na sua conta: entre de qualquer aparelho com seu usuário e senha.':DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' O plano usa as matérias com aulas no Aconcursos que caem nesse concurso.</p>';
   }else if(step===1){
     $('mTitle').textContent='Quando você vai estudar?';
     $('mSub').textContent='Marque os dias e escolha o tempo. Dá para ajustar cada dia depois.';
@@ -1058,18 +1092,18 @@ $('modal').addEventListener('input',e=>{
   if(e.target.id==='allR'){$('allO').textContent=hm(+e.target.value)}
   if(e.target.dataset&&e.target.dataset.wr!==undefined){const w=+e.target.dataset.wr;dr.disp[w]=+e.target.value;$('mBody').querySelector('[data-wo="'+w+'"]').textContent=hm(dr.disp[w]);$('dTot').textContent=hm(dispTot())}
 });
-$('modal').addEventListener('change',e=>{if(e.target.id!=='fConc')return;const c=CONC.find(x=>x.id===e.target.value);if(!c)return;const f=$('fProva');if(c.pd&&local(c.pd)>today)f.value=c.pd;else if(!f.value||concOf(dr).pd===f.value)f.value=isoL(addD(today,90));$('fPd').textContent=c.pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.';dr.conc=c.id});
+$('modal').addEventListener('change',e=>{if(['pUf','pN','pSt'].includes(e.target.id)){pFilt();return}if(e.target.id!=='fConc')return;const c=CONC.find(x=>x.id===e.target.value);if(!c)return;const f=$('fProva');if(c.pd&&local(c.pd)>today)f.value=c.pd;else if(!f.value||concOf(dr).pd===f.value)f.value=isoL(addD(today,90));$('fPd').textContent=c.pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.';dr.conc=c.id});
 $('acct').addEventListener('click',openAcct);
 
 /* ---------- início ---------- */
-let cf={n:'todos',e:false,s:false,q:''};
+let cf={n:'todos',e:false,s:false,q:'',uf:'',nac:true,k:'',st:''};
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const isSaved=id=>(st.salvos||[]).includes(id);
 function toggleSave(id){st.salvos=st.salvos||[];const on=!isSaved(id);if(on)st.salvos.push(id);else st.salvos=st.salvos.filter(x=>x!==id);saveProg();toast(on?'Concurso salvo':'Removido dos salvos');document.querySelectorAll('[data-sv="'+id+'"]').forEach(b=>b.setAttribute('aria-pressed',on));const n=st.salvos.length;$('cSaved').textContent=n?'Salvos · '+n:'Salvos';if(cf.s)renderConc()}
 const lvl=c=>c.n==='ms'?'Médio e superior':c.n==='m'?'Nível médio':'Nível superior';
 function card(c,ix){
   const s=ST[c.s];
-  return '<article class="cc" style="--i:'+ix+'"><button class="open" type="button" data-o="'+c.id+'" aria-label="Ver detalhes: '+esc(c.o)+'"></button><div class="cvw">'+cover(c,'c')+'<span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><button class="sv" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'" aria-label="Salvar '+esc(c.o)+'">'+BM+'</button></div><div class="cb"><div><h3>'+esc(c.o)+'</h3><div class="cg">'+esc(c.c)+'</div></div><div class="kv"><div><span>Vagas</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca</span><b>'+esc(c.b)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div><div class="ft"><span>'+lvl(c)+'</span>·<span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital ainda')+'</span></div></div></article>';
+  return '<article class="cc" style="--i:'+ix+'"><button class="open" type="button" data-o="'+c.id+'" aria-label="Ver detalhes: '+esc(c.o)+'"></button><div class="cvw">'+cover(c,'c')+'<span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><button class="sv" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'" aria-label="Salvar '+esc(c.o)+'">'+BM+'</button></div><div class="cb"><div><h3>'+esc(c.o)+'</h3><div class="cg">'+esc(c.c)+'</div><span class="ufb">'+(c.uf==='BR'?'Nacional':esc(UFN[c.uf]||c.uf))+'</span></div><div class="kv"><div><span>Vagas</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca</span><b>'+esc(c.b)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div><div class="ft"><span>'+lvl(c)+'</span>·<span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital ainda')+'</span></div></div></article>';
 }
 function renderFeat(){
   const top=CONC.slice().sort((a,b)=>ORDER.indexOf(a.s)-ORDER.indexOf(b.s)).slice(0,6);
@@ -1078,14 +1112,24 @@ function renderFeat(){
 }
 function renderConc(){
   const q=norm(cf.q.trim());
-  const list=CONC.filter(c=>(cf.n==='todos'||c.n.includes(cf.n))&&(!cf.e||c.e)&&(!cf.s||isSaved(c.id))&&(!q||norm(c.o+' '+c.c+' '+c.sg+' '+CAT[c.k]).includes(q))).sort((a,b)=>ORDER.indexOf(a.s)-ORDER.indexOf(b.s));
-  $('cgrid').innerHTML=list.map(card).join('')||'<p style="color:var(--mute)">'+(cf.s?'Você ainda não salvou nenhum concurso. Toque no marcador de um card para salvar.':'Nenhum concurso encontrado.')+'</p>';
+  const list=CONC.filter(c=>matchConc(c,cf)).sort((a,b)=>ORDER.indexOf(a.s)-ORDER.indexOf(b.s));
+  if(!$('cUf').options.length){$('cUf').innerHTML=ufOptions('',true);$('cK').innerHTML='<option value="">Todas as áreas</option>'+Object.keys(CAT).map(k=>'<option value="'+k+'">'+CAT[k]+'</option>').join('');$('cSt').innerHTML='<option value="">Qualquer situação</option>'+ORDER.map(k=>'<option value="'+k+'">'+ST[k][0]+'</option>').join('')}
+  $('cNac').parentElement.hidden=!cf.uf||cf.uf==='BR';
+  const act=cf.uf||cf.k||cf.st||cf.e||cf.s||cf.n!=='todos'||cf.q;$('cClr').hidden=!act;
+  $('cCnt').textContent=list.length+(list.length===1?' concurso':' concursos')+(cf.uf&&cf.uf!=='BR'?' em '+UFN[cf.uf]+(cf.nac?' + nacionais':''):'');
+  $('cgrid').innerHTML=list.map(card).join('')||'<p style="color:var(--mute)">'+(cf.s?'Você ainda não salvou nenhum concurso. Toque no marcador de um card para salvar.':'Nenhum concurso com esses filtros. Tente outro estado ou toque em "Limpar filtros".')+'</p>';
   seeImgs($('cgrid'));
   $('cfilt').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e?String(cf.e):b.dataset.s?String(cf.s):String(b.dataset.n===cf.n)));
   const n=(st.salvos||[]).length;$('cSaved').textContent=n?'Salvos · '+n:'Salvos';
 }
 $('cfilt').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.e)cf.e=!cf.e;else if(b.dataset.s)cf.s=!cf.s;else cf.n=b.dataset.n;renderConc()});
 $('cq').addEventListener('input',e=>{cf.q=e.target.value;renderConc()});
+$('cUf').addEventListener('change',e=>{cf.uf=e.target.value;try{localStorage.setItem('aconcursos-uf',cf.uf)}catch(x){}renderConc()});
+$('cNac').addEventListener('change',e=>{cf.nac=e.target.checked;renderConc()});
+$('cK').addEventListener('change',e=>{cf.k=e.target.value;renderConc()});
+$('cSt').addEventListener('change',e=>{cf.st=e.target.value;renderConc()});
+$('cClr').addEventListener('click',()=>{cf={n:'todos',e:false,s:false,q:'',uf:'',nac:true,k:'',st:''};$('cq').value='';['cUf','cK','cSt'].forEach(i=>$(i).value='');$('cNac').checked=true;try{localStorage.removeItem('aconcursos-uf')}catch(x){}renderConc()});
+try{const u=localStorage.getItem('aconcursos-uf');if(u&&UFN[u]){cf.uf=u}}catch(x){}
 document.addEventListener('load',e=>{const t=e.target;if(t.tagName==='IMG'&&t.closest('.cv'))t.classList.add('ok')},true);
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.closest('.cv'))t.classList.add('ko')},true);
 function seeImgs(root){root.querySelectorAll('.cv img').forEach(i=>{if(i.complete)i.classList.add(i.naturalWidth?'ok':'ko')})}
@@ -1263,7 +1307,7 @@ window.addEventListener('hashchange',()=>{if(!$('modal').hidden)closeModal();if(
 window.addEventListener('resize',ind,{passive:true});
 window.addEventListener('scroll',()=>document.querySelector('.top').classList.toggle('scrolled',scrollY>8),{passive:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ind);
-renderAll();route();
+renderAll();$('cUf').value=cf.uf;route();
 if(IN_CLAUDE)connect();else connectSB();
 }
 </script>
