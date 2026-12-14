@@ -420,7 +420,7 @@ li.done .it{color:var(--mute)}
 .pci{display:flex;flex-direction:column;gap:4px;min-width:0}
 .pctop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pctop b{font-weight:700;font-size:15px}
-.now{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--acc);padding:2px 8px;border-radius:999px}
+.nowb{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--acc);padding:2px 8px;border-radius:999px}
 .pci small{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-top:2px}
 .pcp .pb{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
@@ -757,7 +757,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261214150900';
+const APP_VERSION='20261214151051';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -976,7 +976,7 @@ function planBar(){
     const pv=pl&&pl.prova?local(pl.prova):null,dd=pv?Math.round((pv-today)/864e5):null;
     const when=pv?(dd>1?'Prova em '+dName(pv)+' · faltam '+dd+' dias':dd===1?'Prova amanhã':dd===0?'Prova hoje':'Prova em '+dName(pv)+' · já passou'):'Sem data de prova';
     const s2=ST[c.s];
-    return '<button type="button" class="pcard'+(on?' on':'')+'" data-psw="'+id+'" aria-pressed="'+on+'"><span class="pcv">'+cover(c,'p')+'</span><span class="pci"><span class="pctop"><b>'+esc(c.o)+'</b>'+(on?'<em class="now">Estudando agora</em>':'')+'</span><small>'+esc(c.c)+'</small><span class="pkt"><em class="st" style="--c:'+s2[1]+'">'+s2[0]+'</em><em class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital')+'</em></span><span class="pkw">'+CAL+esc(when)+'</span><span class="pcp"><span class="pb"><i style="width:'+pc+'%"></i></span><span>'+pc+'%</span></span></span></button>';
+    return '<button type="button" class="pcard'+(on?' on':'')+'" data-psw="'+id+'" aria-pressed="'+on+'"><span class="pcv">'+cover(c,'p')+'</span><span class="pci"><span class="pctop"><b>'+esc(c.o)+'</b>'+(on?'<em class="nowb">Estudando agora</em>':'')+'</span><small>'+esc(c.c)+'</small><span class="pkt"><em class="st" style="--c:'+s2[1]+'">'+s2[0]+'</em><em class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital')+'</em></span><span class="pkw">'+CAL+esc(when)+'</span><span class="pcp"><span class="pb"><i style="width:'+pc+'%"></i></span><span>'+pc+'%</span></span></span></button>';
   };
   return '<section class="plans2" aria-label="Seus concursos"><div class="p2h"><b>Seus concursos</b><span>'+ids.length+(ids.length===1?' plano':' planos')+' · toque para trocar</span></div><div class="prow">'+[prof.conc].concat(ids.filter(x=>x!==prof.conc)).map(card).join('')+'<button type="button" class="pcard padd2" data-pnew="1"><span class="plus">+</span><span><b>Novo concurso</b><small>Monte outro plano, com cronograma e progresso separados</small></span></button></div></section>';
 }
