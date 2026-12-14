@@ -295,6 +295,7 @@ li.done .it{color:var(--mute)}
     <div>
       <h1>Aulas por matéria</h1>
       <p id="count"></p>
+      <div id="pbarA"></div>
     </div>
     <div class="ring" title="Progresso geral"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" id="ringFg" cx="32" cy="32" r="27"/></svg><span id="ringTxt">0%</span></div>
   </div>
@@ -344,6 +345,12 @@ li.done .it{color:var(--mute)}
 .pt em{font:800 clamp(28px,4vw,40px) "Plus Jakarta Sans",sans-serif;font-style:normal;color:var(--ok);line-height:1}
 .pbig{height:12px;border-radius:12px;background:var(--line);overflow:hidden}
 .eta{margin:12px 0 0;font-size:15px}
+.plans{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.plans span{font-size:14px;color:var(--mute);margin-right:4px}
+.plans button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font:600 14px Inter,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.plans button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.plans .padd{border-style:dashed;color:var(--acc);font-weight:500}
+#pbarA .plans{margin:12px 0 0}
 .eta.ok b{color:var(--ok)}.eta.late b{color:var(--warn)}
 .pbig i{display:block;height:100%;border-radius:12px;background:var(--ok);transition:width .6s ease}
 .pmat{border:1px solid var(--line);border-radius:var(--r);padding:0 16px;margin-bottom:24px}
@@ -638,20 +645,34 @@ const disc=id=>D.find(x=>x.id===id);
 
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
+const copy=o=>JSON.parse(JSON.stringify(o));
 const KEY='aconcursos-ufba26',KP='aconcursos-perfil';
 let st={done:{},d:'port',i:0,salvos:[]};
-let prof=null;
-try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-try{prof=JSON.parse(localStorage.getItem(KP)||'null')}catch(e){}
-if(!disc(st.d)){st.d='port';st.i=0}
+let prof=null,PLANS={},PROG={};
+const normConc=id=>id==='ufba-201'?'ufba':(id||'ufba');
+function packProf(){if(prof)PLANS[prof.conc]=copy(prof);return prof?{v:2,nome:prof.nome,ativo:prof.conc,planos:PLANS}:null}
+function unpackProf(x){
+  PLANS={};prof=null;if(!x)return;
+  if(x.v===2){PLANS=x.planos||{};const a=PLANS[x.ativo]?x.ativo:Object.keys(PLANS)[0];if(a){prof=copy(PLANS[a]);prof.conc=a;if(x.nome)prof.nome=x.nome}}
+  else{const q=copy(x);q.conc=normConc(q.conc);PLANS[q.conc]=q;prof=q}
+}
+const curKey=()=>prof?prof.conc:'_';
+function packProg(){PROG[curKey()]={done:st.done,d:st.d,i:st.i};return {v:2,por:PROG,salvos:st.salvos||[]}}
+function unpackProg(x){
+  const salvos=x&&Array.isArray(x.salvos)?x.salvos.filter(v=>typeof v==='string'):[];
+  if(!x)PROG={};else if(x.v===2)PROG=x.por||{};else PROG={[prof?prof.conc:'_']:{done:x.done||{},d:x.d,i:x.i}};
+  const g=PROG[curKey()]||{};
+  st={done:g.done||{},d:disc(g.d)?g.d:'port',i:+g.i||0,salvos};
+}
+try{unpackProf(JSON.parse(localStorage.getItem(KP)||'null'))}catch(e){}
+try{unpackProg(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
 let DB=null,UID=null,wq=Promise.resolve(),pt=0;
 const P=n=>'data/users/'+UID+'/'+n;
 const put=(n,data)=>{
   if(SB){if(!ME)return;const row={user_id:ME.id,updated_at:new Date().toISOString()};row[n]=data;wq=wq.then(()=>SB.from('user_data').upsert(row,{onConflict:'user_id'})).then(r=>{if(r&&r.error)throw r.error}).catch(e=>{console.warn('db',e);toast('Não deu para salvar agora. Confira sua internet.')});return}
   if(!DB)return;wq=wq.then(()=>DB.doc(P(n)).set(data)).catch(e=>console.warn('db',e))};
-const saveProg=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}clearTimeout(pt);pt=setTimeout(()=>put('progresso',{done:st.done,d:st.d,i:st.i,salvos:st.salvos||[]}),800)};
-const saveProf=()=>{try{localStorage.setItem(KP,JSON.stringify(prof))}catch(e){}if(prof)put('perfil',prof)};
-const copy=o=>JSON.parse(JSON.stringify(o));
+const saveProg=()=>{const pk=packProg();try{localStorage.setItem(KEY,JSON.stringify(pk))}catch(e){}clearTimeout(pt);pt=setTimeout(()=>put('progresso',packProg()),800)};
+const saveProf=()=>{const pk=packProf();try{if(pk)localStorage.setItem(KP,JSON.stringify(pk));else localStorage.removeItem(KP)}catch(e){}put('perfil',pk||{v:2,planos:{}})};
 
 async function connect(){
   if(!IN_CLAUDE)return;
@@ -662,10 +683,10 @@ async function connect(){
     DB=db;UID=id;
     const tm=new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000));
     const [p,g]=await Promise.race([Promise.all([db.doc(P('perfil')).get(),db.doc(P('progresso')).get()]),tm]);
-    if(p.exists)prof=copy(p.data());
-    else if(prof&&!(p.metadata&&p.metadata.fromCache))put('perfil',prof);
-    if(g.exists){const x=copy(g.data());st={done:x.done||{},d:disc(x.d)?x.d:'port',i:+x.i||0,salvos:Array.isArray(x.salvos)?x.salvos.filter(v=>typeof v==='string'):[]}}
-    try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KP,JSON.stringify(prof))}catch(e){}
+    if(p.exists)unpackProf(copy(p.data()));
+    else if(prof&&!(p.metadata&&p.metadata.fromCache))put('perfil',packProf());
+    if(g.exists)unpackProg(copy(g.data()));
+    cacheLocal();
     renderAll();
   }catch(e){console.warn('conta',e)}
 }
@@ -679,8 +700,8 @@ let SB=null,ME=null,WANT_SB=!IN_CLAUDE,sbReady=null;
 const USER_RE=/^[a-z0-9_.]{3,20}$/;
 function loadScript(src){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=()=>no(new Error('script'));document.head.append(x)})}
 function fresh(){return {done:{},d:'port',i:0,salvos:[]}}
-function cacheLocal(){try{localStorage.setItem(KEY,JSON.stringify(st));if(prof)localStorage.setItem(KP,JSON.stringify(prof));else localStorage.removeItem(KP)}catch(e){}}
-function wipeLocal(){prof=null;st=fresh();try{[KP,KEY,OWN].forEach(x=>localStorage.removeItem(x))}catch(e){}}
+function cacheLocal(){try{localStorage.setItem(KEY,JSON.stringify(packProg()));const pk=packProf();if(pk)localStorage.setItem(KP,JSON.stringify(pk));else localStorage.removeItem(KP)}catch(e){}}
+function wipeLocal(){prof=null;PLANS={};PROG={};st=fresh();try{[KP,KEY,OWN].forEach(x=>localStorage.removeItem(x))}catch(e){}}
 async function loadMe(u){
   const [p,d]=await Promise.all([SB.from('profiles').select('username,nome').eq('id',u.id).maybeSingle(),SB.from('user_data').select('perfil,progresso').eq('user_id',u.id).maybeSingle()]);
   if(p.error||d.error)throw p.error||d.error;
@@ -688,13 +709,13 @@ async function loadMe(u){
   UID=u.id;
   let owner='';try{owner=localStorage.getItem(OWN)||''}catch(e){}
   const mine=!owner||owner===u.id,x=d.data||{};
-  if(x.perfil)prof=copy(x.perfil);else if(!mine)prof=null;
-  if(x.progresso){const g=x.progresso;st={done:g.done||{},d:disc(g.d)?g.d:'port',i:+g.i||0,salvos:Array.isArray(g.salvos)?g.salvos.filter(v=>typeof v==='string'):[]}}
-  else if(!mine)st=fresh();
+  if(x.perfil)unpackProf(copy(x.perfil));else if(!mine){prof=null;PLANS={}}
+  if(x.progresso)unpackProg(copy(x.progresso));
+  else if(!mine){PROG={};st=fresh()}
   try{localStorage.setItem(OWN,u.id)}catch(e){}
   cacheLocal();
-  if(!x.perfil&&prof)put('perfil',prof);
-  if(!x.progresso&&(Object.keys(st.done).length||(st.salvos||[]).length))put('progresso',{done:st.done,d:st.d,i:st.i,salvos:st.salvos||[]});
+  if(!x.perfil&&prof)put('perfil',packProf());
+  if(!x.progresso&&(Object.keys(st.done).length||(st.salvos||[]).length))put('progresso',packProg());
 }
 function connectSB(){
   sbReady=(async()=>{
@@ -804,9 +825,31 @@ async function openAcct(){
   if(SB){if(!ME)openModal('login');else if(!prof)openModal('new',0);else openModal('acct');return}
   prof?openModal('acct'):openModal('new',0);
 }
+function switchPlan(id){
+  if(!PLANS[id]||(prof&&prof.conc===id))return;
+  packProg();const nome=prof&&prof.nome;
+  prof=copy(PLANS[id]);prof.conc=id;if(nome)prof.nome=nome;
+  const g=PROG[id]||{},ms=matsOf(prof);
+  st={done:g.done||{},d:disc(g.d)?g.d:ms[0].id,i:+g.i||0,salvos:st.salvos||[]};
+  saveProf();saveProg();renderAll();toast('Estudando para '+concOf(prof).o);
+}
+function removePlan(id){
+  delete PLANS[id];delete PROG[id];
+  const rest=Object.keys(PLANS);
+  if(prof&&prof.conc===id){const nome=prof.nome;prof=null;if(rest.length){prof=copy(PLANS[rest[0]]);prof.conc=rest[0];prof.nome=nome}const g=(prof&&PROG[prof.conc])||{};st={done:g.done||{},d:disc(g.d)?g.d:'port',i:+g.i||0,salvos:st.salvos||[]}}
+  saveProf();saveProg();renderAll();toast('Plano removido');
+}
+function planBar(){
+  const ids=Object.keys(PLANS);if(!prof)return '';
+  return '<div class="plans" role="group" aria-label="Seus concursos"><span>Estudando para</span>'+ids.map(id=>{const c=CONC.find(x=>x.id===id)||CONC[0];return '<button type="button" data-psw="'+id+'" aria-pressed="'+(id===prof.conc)+'" title="'+esc(c.o+' · '+c.c)+'">'+esc(c.sg)+'</button>'}).join('')+'<button type="button" class="padd" data-pnew="1">+ Novo concurso</button></div>';
+}
+document.addEventListener('click',e=>{
+  const sw=e.target.closest('[data-psw]');if(sw){switchPlan(sw.dataset.psw);return}
+  if(e.target.closest('[data-pnew]')){startPlan();return}
+});
 async function startPlan(){
   if(WANT_SB&&!(await needSB())){startPlan();return}
-  if(SB&&!ME)openModal('signup');else openModal(prof?'edit':'new',0);
+  if(SB&&!ME)openModal('signup');else openModal('new',0);
 }
 
 /* ---------- cronograma ---------- */
@@ -854,8 +897,8 @@ function plan(){
 /* ---------- conta (janela) ---------- */
 const DEF=()=>({nome:'',conc:'ufba',prova:'2026-12-20',disp:[240,120,120,120,120,120,240],af:Object.fromEntries(D.map(d=>[d.id,3]))});
 let dr=null,step=0,mode='new',delArm=false;
-let PRE='';
-function openModal(m,s){mode=m;step=s||0;delArm=false;uSeq++;dr=prof?copy(prof):DEF();if(PRE&&(m==='new'||m==='edit')){const c=CONC.find(x=>x.id===PRE);if(c){dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}if(prof&&m!=='new'){mode='edit';step=0}PRE=''}if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();setTimeout(()=>{const f=$('mBody').querySelector('input,button');if(f)f.focus()},50)}
+let PRE='',rmArm=false;
+function openModal(m,s){mode=m;step=s||0;delArm=false;rmArm=false;uSeq++;dr=prof?copy(prof):DEF();if(m==='new'&&prof){delete dr.criado;const c=CONC.find(x=>x.id===PRE)||CONC.find(x=>!PLANS[x.id])||CONC[0];dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}else if(PRE&&m==='new'){const c=CONC.find(x=>x.id===PRE);if(c){dr.conc=c.id;dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}}PRE='';if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();setTimeout(()=>{const f=$('mBody').querySelector('input,button');if(f)f.focus()},50)}
 function closeModal(){$('modal').hidden=true}
 const WHY=['Vídeo indisponível','Explica mal o assunto','Áudio ou imagem ruim','Conteúdo desatualizado','Muito longo'];
 let sugWhy=[];
@@ -906,11 +949,11 @@ function renderModal(){
   let b='',f='';
   if(acc){
     $('mTitle').textContent='Olá, '+(prof.nome||'');$('mSub').textContent='';
-    b='<div class="me"><span class="av">'+esc((prof.nome||'?').trim().charAt(0).toUpperCase())+'</span><div><b>'+esc(prof.nome)+'</b><span>'+(ME?'@'+esc(ME.username)+' · '+esc(ME.email):DB?'Conta ligada ao seu login do Claude':'Salvo neste navegador')+'</span></div></div><div class="menu"><button class="btn" type="button" data-go="0">Editar nome e concurso</button><button class="btn" type="button" data-go="1">Ajustar horas de estudo</button><button class="btn" type="button" data-go="2">Ajustar afinidade com as matérias</button>'+(ME?'<button class="btn" type="button" id="out">Sair da conta</button>':'')+'<button class="btn del" type="button" id="del">'+(delArm?'Toque de novo para apagar tudo':'Apagar minha conta e progresso')+'</button></div>';
+    b='<div class="me"><span class="av">'+esc((prof.nome||'?').trim().charAt(0).toUpperCase())+'</span><div><b>'+esc(prof.nome)+'</b><span>'+(ME?'@'+esc(ME.username)+' · '+esc(ME.email):DB?'Conta ligada ao seu login do Claude':'Salvo neste navegador')+'</span></div></div><div class="menu"><button class="btn" type="button" data-go="0">Editar nome e data da prova</button><button class="btn" type="button" data-go="1">Ajustar horas de estudo</button><button class="btn" type="button" data-go="2">Ajustar afinidade com as matérias</button><button class="btn" type="button" data-pnew="1">Estudar para outro concurso</button>'+(Object.keys(PLANS).length>1?'<button class="btn del" type="button" id="rmPlan">'+(rmArm?'Toque de novo para remover':'Remover o plano de '+esc(concOf(prof).o))+'</button>':'')+(ME?'<button class="btn" type="button" id="out">Sair da conta</button>':'')+'<button class="btn del" type="button" id="del">'+(delArm?'Toque de novo para apagar tudo':'Apagar minha conta e progresso')+'</button></div>';
   }else if(step===0){
-    $('mTitle').textContent=mode==='new'?(SB?'Monte seu plano':'Crie sua conta'):'Seus dados';
+    $('mTitle').textContent=mode==='new'?(prof?'Novo concurso':SB?'Monte seu plano':'Crie sua conta'):'Seus dados';
     $('mSub').textContent='Leva um minuto. Com isso, o Aconcursos monta seu cronograma.';
-    b='<label class="fld"><span>Como você quer ser chamado?</span><input id="fNome" maxlength="40" autocomplete="given-name" value="'+esc(dr.nome)+'"></label><p class="err" id="fErr" hidden>Escreva seu nome para continuar.</p><label class="fld"><span>Concurso</span><select id="fConc">'+CONC.map(c=>'<option value="'+c.id+'"'+(concOf(dr).id===c.id?' selected':'')+'>'+esc(c.o+' · '+c.c)+'</option>').join('')+'</select></label><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova||'')+'"><small id="fPd">'+(concOf(dr).pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.')+'</small></label><p class="err" id="fErr2" hidden>Escolha uma data de prova a partir de amanhã.</p><p class="hint">'+(ME?'Seu plano fica salvo na sua conta: entre de qualquer aparelho com seu usuário e senha.':DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' O plano usa as matérias com aulas no Aconcursos que caem nesse concurso.</p>';
+    b='<label class="fld"><span>Como você quer ser chamado?</span><input id="fNome" maxlength="40" autocomplete="given-name" value="'+esc(dr.nome)+'"></label><p class="err" id="fErr" hidden>Escreva seu nome para continuar.</p><label class="fld"><span>Concurso</span><select id="fConc"'+(mode==='new'?'':' disabled')+'>'+CONC.map(c=>'<option value="'+c.id+'"'+(concOf(dr).id===c.id?' selected':'')+'>'+esc(c.o+' · '+c.c)+(mode==='new'&&PLANS[c.id]?' (já tem plano)':'')+'</option>').join('')+'</select>'+(mode==='new'?'':'<small>Para estudar outro concurso, use "+ Novo concurso". Cada um tem cronograma e progresso próprios.</small>')+'</label><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova||'')+'"><small id="fPd">'+(concOf(dr).pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.')+'</small></label><p class="err" id="fErr2" hidden>Escolha uma data de prova a partir de amanhã.</p><p class="hint">'+(ME?'Seu plano fica salvo na sua conta: entre de qualquer aparelho com seu usuário e senha.':DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' O plano usa as matérias com aulas no Aconcursos que caem nesse concurso.</p>';
   }else if(step===1){
     $('mTitle').textContent='Quando você vai estudar?';
     $('mSub').textContent='Marque os dias e escolha o tempo. Dá para ajustar cada dia depois.';
@@ -920,7 +963,7 @@ function renderModal(){
     $('mSub').textContent='Matérias difíceis e com mais questões ganham mais tempo no cronograma.';
     b=matsOf(dr).map(d=>'<div class="af" style="--c:'+d.c+'"><div><i></i>'+esc(d.n)+'</div><div class="sc" role="group" aria-label="'+esc(d.n)+'">'+[1,2,3,4,5].map(v=>'<button type="button" data-af="'+d.id+'" data-v="'+v+'" aria-pressed="'+(dr.af[d.id]===v)+'">'+v+'</button>').join('')+'</div><div class="scl"><span>Tenho dificuldade</span><span>Domino</span></div></div>').join('');
   }
-  if(!acc)f=(step>0?'<button class="btn" type="button" id="mBack">Voltar</button>':'')+'<button class="btn pri" type="button" id="mNext">'+(step<2?'Continuar':mode==='new'?(SB?'Salvar meu plano':'Criar conta'):'Salvar')+'</button>';
+  if(!acc)f=(step>0?'<button class="btn" type="button" id="mBack">Voltar</button>':'')+'<button class="btn pri" type="button" id="mNext">'+(step<2?'Continuar':mode==='new'?(prof?'Criar plano':SB?'Salvar meu plano':'Criar conta'):'Salvar')+'</button>';
   $('mBody').innerHTML=b;$('mFoot').innerHTML=f;
 }
 function grab(){
@@ -932,9 +975,11 @@ $('modal').addEventListener('click',async e=>{
   const wy=e.target.closest('[data-why]');if(wy){const w=wy.dataset.why;sugWhy=sugWhy.includes(w)?sugWhy.filter(x=>x!==w):sugWhy.concat(w);wy.setAttribute('aria-pressed',sugWhy.includes(w));return}
   const eye=e.target.closest('[data-eye]');if(eye){const i=$(eye.dataset.eye);const sh=i.type==='password';i.type=sh?'text':'password';eye.textContent=sh?'Ocultar':'Mostrar';return}
   if(e.target.closest('#out')){logout();return}
+  if(e.target.closest('#rmPlan')){if(!rmArm){rmArm=true;renderModal();return}closeModal();removePlan(prof.conc);return}
+  if(e.target.closest('[data-pnew]')){closeModal();return}
   const svb=e.target.closest('[data-sv]');if(svb){toggleSave(svb.dataset.sv);svb.textContent=isSaved(svb.dataset.sv)?'Salvo':'Salvar';return}
   if(e.target.closest('#dStudy')){closeModal();return}
-  const pl=e.target.closest('[data-plan]');if(pl){const id=pl.dataset.plan;if(prof&&concOf(prof).id===id){closeModal();location.hash='#cronograma';return}closeModal();PRE=id;startPlan();return}
+  const pl=e.target.closest('[data-plan]');if(pl){const id=pl.dataset.plan;if(PLANS[id]){closeModal();switchPlan(id);location.hash='#cronograma';return}closeModal();PRE=id;startPlan();return}
   const go=e.target.closest('[data-go]');if(go){mode='edit';step=+go.dataset.go;renderModal();return}
   if(e.target.closest('#del')){
     if(!delArm){delArm=true;renderModal();return}
@@ -944,7 +989,7 @@ $('modal').addEventListener('click',async e=>{
       try{await SB.auth.signOut({scope:'local'})}catch(x){}
       ME=null;UID=null;wipeLocal();closeModal();renderAll();location.hash='#inicio';toast('Conta apagada');return;
     }
-    prof=null;st={done:{},d:'port',i:0,salvos:[]};
+    prof=null;PLANS={};PROG={};st=fresh();
     try{localStorage.removeItem(KP);localStorage.removeItem(KEY)}catch(x){}
     if(DB){wq=wq.then(()=>Promise.all([DB.doc(P('perfil')).delete(),DB.doc(P('progresso')).delete()])).catch(x=>console.warn(x))}
     closeModal();renderAll();location.hash='#inicio';return;
@@ -962,10 +1007,17 @@ $('modal').addEventListener('click',async e=>{
     if(step===0&&!(dr.prova&&local(dr.prova)>today)){$('fErr2').hidden=false;$('fProva').focus();return}
     if(step===1&&!dispTot()){$('dErr').hidden=false;return}
     if(step<2&&mode==='new'){step++;renderModal();return}
-    const wasNew=!prof,oldNome=prof&&prof.nome;prof=copy(dr);if(wasNew)prof.criado=isoL(today);
+    const wasNew=!prof,isNew=mode==='new',oldNome=prof&&prof.nome;
+    if(isNew){
+      packProg();const id=normConc(dr.conc),had=!!PLANS[id];
+      prof=copy(dr);prof.conc=id;if(!had||!prof.criado)prof.criado=isoL(today);
+      const g=PROG[id]||(wasNew?PROG._:null)||{};if(wasNew)delete PROG._;
+      st={done:g.done||{},d:disc(g.d)&&matsOf(prof).some(x=>x.id===g.d)?g.d:matsOf(prof)[0].id,i:+g.i||0,salvos:st.salvos||[]};
+      saveProg();
+    }else{prof=copy(dr)}
     saveProf();
-    if(SB&&ME&&prof.nome!==oldNome){SB.from('profiles').update({nome:prof.nome}).eq('id',ME.id).then(r=>{if(r.error)console.warn(r.error)});ME.nome=prof.nome}closeModal();renderAll();toast(wasNew?'Conta criada':'Alterações salvas');
-    if(wasNew)location.hash='#cronograma';
+    if(SB&&ME&&prof.nome!==oldNome){SB.from('profiles').update({nome:prof.nome}).eq('id',ME.id).then(r=>{if(r.error)console.warn(r.error)});ME.nome=prof.nome}closeModal();renderAll();toast(wasNew?'Plano criado':isNew?'Novo plano criado: '+concOf(prof).o:'Alterações salvas');
+    if(isNew)location.hash='#cronograma';
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
@@ -1017,7 +1069,7 @@ function openConc(id){
   const s=ST[c.s];
   $('mBody').innerHTML='<div class="dcv">'+cover(c,'d')+'</div><div class="dtags"><span class="st" style="--c:'+s[1]+'">'+s[0]+'</span><span class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':'Sem edital ainda')+'</span></div><div class="dkv"><div><span>Vagas</span><b>'+esc(c.v)+'</b></div><div><span>Salário</span><b>'+esc(c.p)+'</b></div><div><span>Banca</span><b>'+esc(c.b)+'</b></div><div><span>Escolaridade</span><b>'+lvl(c)+'</b></div></div><div class="when">'+CAL+esc(c.w)+'</div>'+(c.x?'<p class="note" style="color:var(--mute);font-size:14px">'+esc(c.x)+'</p>':'')+'<div class="cmat">'+D.filter(d=>c.m.includes(d.id)).map(d=>'<span>'+esc(d.n)+'</span>').join('')+'</div><p class="hint" style="margin-top:16px">Acima, as matérias com aulas no Aconcursos que costumam cair nesse concurso. Situação em 13 de dezembro de 2026; confira sempre o edital oficial.</p>'+credit(c);
   seeImgs($('mBody'));
-  $('mFoot').innerHTML='<button class="btn" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'">'+(isSaved(c.id)?'Salvo':'Salvar')+'</button><a class="btn" href="'+esc(c.f)+'" target="_blank" rel="noopener">Ver fonte</a>'+(c.ed?'<a class="btn" href="'+c.ed+'" id="dStudy">Conteúdo do edital</a>':'')+'<button class="btn pri" type="button" data-plan="'+c.id+'">'+(prof&&concOf(prof).id===c.id?'Ver meu cronograma':'Montar meu plano')+'</button>';
+  $('mFoot').innerHTML='<button class="btn" type="button" data-sv="'+c.id+'" aria-pressed="'+isSaved(c.id)+'">'+(isSaved(c.id)?'Salvo':'Salvar')+'</button><a class="btn" href="'+esc(c.f)+'" target="_blank" rel="noopener">Ver fonte</a>'+(c.ed?'<a class="btn" href="'+c.ed+'" id="dStudy">Conteúdo do edital</a>':'')+'<button class="btn pri" type="button" data-plan="'+c.id+'">'+(PLANS[c.id]?(prof&&prof.conc===c.id?'Ver meu cronograma':'Estudar para este'):'Montar meu plano')+'</button>';
   $('mBody').parentElement.scrollTop=0;setTimeout(()=>$('mClose').focus({preventScroll:true}),60);
 }
 
@@ -1049,7 +1101,8 @@ const nDone=d=>d.a.filter((_,i)=>st.done[k(d.id,i)]).length;
 function aulasHead(){
   const tot=D.reduce((a,d)=>a+d.a.filter(x=>x[1]).length,0);
   const c=prof&&concOf(prof);
-  $('count').textContent=c?'Seu plano: '+c.o+' · '+c.c:tot+' aulas gratuitas em '+D.length+' matérias';
+  $('count').textContent=c?c.o+' · '+c.c:tot+' aulas gratuitas em '+D.length+' matérias';
+  $('pbarA').innerHTML=planBar();
 }
 function chips(){
   let g='';
@@ -1103,7 +1156,7 @@ function renderCrono(){
     $('cNew').onclick=startPlan;return;
   }
   const p=plan(),wk=prof.disp.reduce((a,b)=>a+b,0);
-  let h='<div class="ch"><div><h1>Seu cronograma</h1><p>Até a prova em '+dName(p.end)+' · '+hm(wk)+' por semana</p></div><div class="acts2"><button class="btn" type="button" id="cHours">Ajustar horas</button><button class="btn" type="button" id="cAf">Ajustar matérias</button></div></div>';
+  let h=planBar()+'<div class="ch"><div><h1>Seu cronograma</h1><p>Até a prova em '+dName(p.end)+' · '+hm(wk)+' por semana</p></div><div class="acts2"><button class="btn" type="button" id="cHours">Ajustar horas</button><button class="btn" type="button" id="cAf">Ajustar matérias</button></div></div>';
   const MS=matsOf(prof),tot=MS.reduce((a,d)=>a+d.a.length,0),feitas=MS.reduce((a,d)=>a+nDone(d),0),falta=tot-feitas,pc=tot?Math.round(feitas/tot*100):0;
   const fim=fimCurso(MS);
   const dias=Math.max(0,Math.round((p.end-today)/864e5)),d0=p.days[0],hj=d0?d0.b.filter(b=>!b.x):[],hjOk=hj.filter(b=>st.done[k(b.d,b.i)]).length;
