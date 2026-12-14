@@ -56,7 +56,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 @media(max-width:820px){.top .seg{display:none}.acct .nm{display:none}.acct{padding:0 6px}.acct.out{padding:0 16px}}
 .tabbar{display:none}
 @media(max-width:820px){
-  .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;z-index:20;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px max(6px,env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:20;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px max(6px,env(safe-area-inset-bottom))}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:12px;font-weight:500;color:var(--mute);padding:6px 0;border-radius:12px}
   .tabbar a{transition:color .2s}
   .tabbar a[aria-current]{color:var(--acc)}
@@ -73,6 +73,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
       <a href="#inicio">Início</a>
       <a href="#concursos">Concursos</a>
       <a href="#aulas">Aulas</a>
+      <a href="#questoes">Questões</a>
       <a href="#cronograma">Cronograma</a>
     </nav>
     <button class="acct out" id="acct" type="button">Criar conta</button>
@@ -82,6 +83,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
   <a href="#inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Início</a>
   <a href="#concursos"><svg viewBox="0 0 24 24"><path d="M4 20V10l8-5 8 5v10"/><path d="M8 20v-6M12 20v-6M16 20v-6M3 20h18"/></svg>Concursos</a>
   <a href="#aulas"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Aulas</a>
+  <a href="#questoes"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/></svg>Questões</a>
   <a href="#cronograma"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Cronograma</a>
 </nav>
 
@@ -475,6 +477,65 @@ li.done .it{color:var(--mute)}
 .warnbox p{margin:4px 0 0;color:var(--mute);font-size:15px}
 .more{margin-top:16px}
 </style>
+<style>
+.qtabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--card);margin-bottom:22px}
+.qtabs a{height:40px;display:flex;align-items:center;padding:0 18px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px}
+.qtabs a[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgb(0 0 0/.12)}
+.qhead{margin-bottom:16px}
+.qsels{margin-bottom:18px}
+.qbar{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:12px;margin-bottom:12px;font-size:14px;color:var(--mute);font-weight:600}
+.qbar em{font-style:normal;font-size:12.5px;padding:3px 10px;border-radius:999px}
+.qbar em.y{background:color-mix(in srgb,#12a150 14%,transparent);color:#0b8a43}.qbar em.n{background:color-mix(in srgb,#d6336c 12%,transparent);color:#c2255c}
+.qpb{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.qpb i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+.qc{border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,3vw,26px);margin-bottom:14px;background:var(--bg);animation:in .3s ease}
+.qn{margin:0 0 8px;font-weight:700;color:var(--acc);font-size:14px}
+.qtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.qtags span{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card);color:var(--mute)}
+.qtags .qd{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}.qtags .qd i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.qtags .qo2{background:var(--tint);color:var(--acc)}
+.qe{font-size:17px;line-height:1.55;margin:0 0 16px;white-space:pre-line}
+.qops{display:flex;flex-direction:column;gap:8px}
+.qops.ce{flex-direction:row}.qops.ce .qop{flex:1;justify-content:center}
+.qop{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px;font:inherit;font-size:15.5px;line-height:1.45;color:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.qop:hover:not(:disabled){border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.qop .ql{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px}
+.qop.sel{border-color:var(--acc);background:var(--tint)}.qop.sel .ql{background:var(--acc);border-color:var(--acc);color:#fff}
+.qop.right{border-color:#12a150;background:color-mix(in srgb,#12a150 10%,transparent)}.qop.right .ql{background:#12a150;border-color:#12a150;color:#fff}
+.qop.wrong{border-color:#d6336c;background:color-mix(in srgb,#d6336c 9%,transparent)}.qop.wrong .ql{background:#d6336c;border-color:#d6336c;color:#fff}
+.qop:disabled{cursor:default}
+.qfb{margin-top:16px;border-radius:14px;padding:16px;animation:in .3s ease}
+.qfb.ok{background:color-mix(in srgb,#12a150 9%,transparent);border:1px solid color-mix(in srgb,#12a150 35%,transparent)}
+.qfb.bad{background:color-mix(in srgb,#d6336c 7%,transparent);border:1px solid color-mix(in srgb,#d6336c 30%,transparent)}
+.qfb>b{display:block;font-size:16px}.qfb.ok>b{color:#0b8a43}.qfb.bad>b{color:#c2255c}
+.qfb p{margin:8px 0 12px;line-height:1.55}
+.qsug{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.qsug>span{font-size:13px;font-weight:600;color:var(--mute);width:100%}
+.qsug .chip{height:38px;font-size:14px}
+.qact{display:flex;justify-content:space-between;gap:10px;margin:6px 0 24px}
+.qact .btn{min-width:130px}.qact .btn:disabled{opacity:.45;cursor:not-allowed}
+.qempty{background:var(--card);border-radius:var(--r);padding:28px;text-align:center}.qempty p{color:var(--mute)}
+.simset{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin-bottom:16px}.simset .sel select{min-width:min(420px,100%)}
+.simset .qk{margin:0}.simset .qk button{height:42px;min-width:56px}
+.siminfo{background:var(--card);border-radius:var(--r);padding:18px 20px;margin-bottom:18px}.siminfo p{margin:0}.siminfo ul{margin:8px 0 10px;padding-left:20px;color:var(--mute);line-height:1.6}.siminfo .avail{font-size:14px;font-weight:600}
+.btn.big{height:52px;padding:0 28px;font-size:16px}
+.lastsim{color:var(--mute);font-size:14px;margin-top:14px}
+.simtop{position:sticky;top:72px;z-index:5;display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 16px;margin-bottom:14px}
+.simtop>div{flex:1;min-width:0}.simtop b{display:block}.simtop span{font-size:13px;color:var(--mute)}
+.tmr{font:700 20px "Plus Jakarta Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)!important}
+@media(max-width:860px){.simtop{top:64px}}
+.simres{background:var(--card);border-radius:var(--r);padding:20px;margin-bottom:20px}
+.srt{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px}.srt p{margin:0;color:var(--mute);font-size:14px}.srt b{display:block;font:700 22px "Plus Jakarta Sans",sans-serif}.srt span{color:var(--mute);font-size:14px}
+.srt em{font:800 44px "Plus Jakarta Sans",sans-serif;font-style:normal}.srt em.g{color:#12a150}.srt em.m{color:var(--warn)}.srt em.b{color:#d6336c}
+.simres .pmr{cursor:default}
+.rvh{font-size:22px;margin:8px 0 14px}
+.weak{border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 6%,var(--bg));border-radius:16px;padding:14px 16px;margin-bottom:20px}
+.weak>b{color:var(--warn)}
+.wk{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}.wk:first-of-type{border-top:0}
+.wk i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.wa{display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:600px){.qtabs{display:flex}.qtabs a{flex:1;justify-content:center;padding:0 8px}.qe{font-size:16px}.qbar{grid-template-columns:auto minmax(0,1fr)}.qbar em{grid-column:1/-1;order:3;justify-self:start}}
+</style>
+<section class="view wrap inner" id="v-questoes" hidden><div id="qv"></div></section>
+
 <section class="view wrap inner" id="v-cronograma" hidden>
   <div id="crono"></div>
 </section>
@@ -757,7 +818,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261214151051';
+const APP_VERSION='20261214152511';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -777,7 +838,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const copy=o=>JSON.parse(JSON.stringify(o));
 const KEY='aconcursos-ufba26',KP='aconcursos-perfil';
 let st={done:{},d:'port',i:0,salvos:[]};
-let prof=null,PLANS={},PROG={};
+let prof=null,PLANS={},PROG={},QS={r:{},sims:[]};
 const normConc=id=>id==='ufba-201'?'ufba':(id||'ufba');
 function packProf(){if(prof)PLANS[prof.conc]=copy(prof);return prof?{v:2,nome:prof.nome,ativo:prof.conc,planos:PLANS}:null}
 function unpackProf(x){
@@ -786,9 +847,10 @@ function unpackProf(x){
   else{const q=copy(x);q.conc=normConc(q.conc);PLANS[q.conc]=q;prof=q}
 }
 const curKey=()=>prof?prof.conc:'_';
-function packProg(){PROG[curKey()]={done:st.done,d:st.d,i:st.i};return {v:2,por:PROG,salvos:st.salvos||[]}}
+function packProg(){PROG[curKey()]={done:st.done,d:st.d,i:st.i};return {v:2,por:PROG,salvos:st.salvos||[],qs:QS}}
 function unpackProg(x){
   const salvos=x&&Array.isArray(x.salvos)?x.salvos.filter(v=>typeof v==='string'):[];
+  QS=x&&x.qs&&x.qs.r?x.qs:{r:{},sims:[]};if(!QS.sims)QS.sims=[];
   if(!x)PROG={};else if(x.v===2)PROG=x.por||{};else PROG={[prof?prof.conc:'_']:{done:x.done||{},d:x.d,i:x.i}};
   const g=PROG[curKey()]||{};
   st={done:g.done||{},d:disc(g.d)?g.d:'port',i:+g.i||0,salvos};
@@ -830,7 +892,7 @@ const USER_RE=/^[a-z0-9_.]{3,20}$/;
 function loadScript(src){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=()=>no(new Error('script'));document.head.append(x)})}
 function fresh(){return {done:{},d:'port',i:0,salvos:[]}}
 function cacheLocal(){try{localStorage.setItem(KEY,JSON.stringify(packProg()));const pk=packProf();if(pk)localStorage.setItem(KP,JSON.stringify(pk));else localStorage.removeItem(KP)}catch(e){}}
-function wipeLocal(){prof=null;PLANS={};PROG={};st=fresh();try{[KP,KEY,OWN].forEach(x=>localStorage.removeItem(x))}catch(e){}}
+function wipeLocal(){prof=null;PLANS={};PROG={};QS={r:{},sims:[]};st=fresh();try{[KP,KEY,OWN].forEach(x=>localStorage.removeItem(x))}catch(e){}}
 async function loadMe(u){
   const [p,d]=await Promise.all([SB.from('profiles').select('username,nome').eq('id',u.id).maybeSingle(),SB.from('user_data').select('perfil,progresso').eq('user_id',u.id).maybeSingle()]);
   if(p.error||d.error)throw p.error||d.error;
@@ -840,7 +902,7 @@ async function loadMe(u){
   const mine=!owner||owner===u.id,x=d.data||{};
   if(x.perfil)unpackProf(copy(x.perfil));else if(!mine){prof=null;PLANS={}}
   if(x.progresso)unpackProg(copy(x.progresso));
-  else if(!mine){PROG={};st=fresh()}
+  else if(!mine){PROG={};QS={r:{},sims:[]};st=fresh()}
   try{localStorage.setItem(OWN,u.id)}catch(e){}
   cacheLocal();
   if(!x.perfil&&prof)put('perfil',packProf());
@@ -960,7 +1022,7 @@ function switchPlan(id){
   prof=copy(PLANS[id]);prof.conc=id;if(nome)prof.nome=nome;
   const g=PROG[id]||{},ms=matsOf(prof);
   st={done:g.done||{},d:disc(g.d)?g.d:ms[0].id,i:+g.i||0,salvos:st.salvos||[]};
-  saveProf();saveProg();renderAll();toast('Estudando para '+concOf(prof).o);
+  qList=null;saveProf();saveProg();renderAll();toast('Estudando para '+concOf(prof).o);
 }
 function removePlan(id){
   delete PLANS[id];delete PROG[id];
@@ -1262,6 +1324,214 @@ function renderHome(){
   }
 }
 
+/* Banco de questões do Aconcursos: todas inéditas, escritas no estilo de cada banca.
+   d = disciplina, s = aulas sugeridas (índices da disciplina ou ['disciplina',índice]), b = banca (estilo),
+   o = alternativas (CE = Certo/Errado), c = índice da resposta certa, e = comentário. */
+const CE=['Certo','Errado'];
+const QB=[
+// ---------- Língua Portuguesa ----------
+{id:'p1',d:'port',s:[8],b:'avalia',q:'Assinale a alternativa em que o acento grave indicativo de crase está empregado de acordo com a norma-padrão.',o:['Entregou o relatório à ela antes do prazo.','Os servidores chegaram à uma conclusão.','O atendimento será feito das 8h às 17h.','O candidato começou à estudar cedo.','Ficou frente à frente com o diretor.'],c:2,e:'Em "das 8h às 17h" há preposição + artigo antes de horas determinadas, então a crase é obrigatória. Não há crase antes de pronome pessoal (ela), artigo indefinido (uma), verbo (estudar) nem entre palavras repetidas (frente a frente).'},
+{id:'p2',d:'port',s:[8],b:'cebraspe',q:'Em "Refiro-me a esta proposta", o emprego do acento indicativo de crase no vocábulo "a" seria obrigatório.',o:CE,c:1,e:'Errado. Antes do pronome demonstrativo "esta" não se usa artigo feminino "a", logo não há fusão de preposição com artigo e não ocorre crase.'},
+{id:'p3',d:'port',s:[6],b:'fgv',q:'Assinale a frase em que a concordância verbal está de acordo com a norma-padrão.',o:['Fazem dois anos que o concurso foi realizado.','Houveram muitas reclamações no setor.','Devem haver vagas para o cargo.','Existem vários processos pendentes de análise.','Aluga-se salas comerciais no centro.'],c:3,e:'"Existir" é pessoal e concorda com o sujeito "vários processos". "Fazer" indicando tempo e "haver" no sentido de existir são impessoais (Faz dois anos; Houve reclamações; Deve haver vagas). Em "Alugam-se salas", o verbo concorda com o sujeito paciente "salas".'},
+{id:'p4',d:'port',s:[7],b:'aocp',q:'Assinale a alternativa que respeita a norma-padrão quanto à regência verbal.',o:['Prefiro estudar do que trabalhar.','O candidato assistiu ao filme indicado pelo professor.','Esqueci do prazo de inscrição.','Ele namora com a colega de setor.','Os servidores obedecem o regulamento.'],c:1,e:'"Assistir", no sentido de ver, exige a preposição "a": assistiu ao filme. O correto nas demais seria: prefiro estudar a trabalhar; esqueci o prazo (ou esqueci-me do prazo); namora a colega; obedecem ao regulamento.'},
+{id:'p5',d:'port',s:[9],b:'cebraspe',q:'Em "Não se esqueça do prazo", a próclise é obrigatória em razão da presença da palavra de sentido negativo.',o:CE,c:0,e:'Certo. Palavras negativas como "não", "nunca" e "jamais" atraem o pronome oblíquo para antes do verbo.'},
+{id:'p6',d:'port',s:[5],b:'avalia',q:'Assinale a alternativa pontuada corretamente.',o:['Os candidatos, devem chegar com uma hora de antecedência.','Maria, a coordenadora do setor, aprovou o pedido.','O diretor disse, que a reunião foi adiada.','Quando o prazo terminar o sistema, será fechado.','Precisamos de: papel, canetas e grampos.'],c:1,e:'O aposto explicativo "a coordenadora do setor" deve vir entre vírgulas. Não se separa sujeito do verbo nem verbo do seu complemento por vírgula, e os dois-pontos não devem separar a preposição do seu complemento.'},
+{id:'p7',d:'port',s:[2],b:'fgv',q:'Assinale a alternativa em que todas as palavras estão grafadas de acordo com o Acordo Ortográfico vigente.',o:['ideia, heroico, voo','idéia, herói, vôo','ideia, heróico, voo','assembléia, jóia, enjoo','feiúra, apóio, assembleia'],c:0,e:'Pelo Acordo, perdem o acento os ditongos abertos "ei" e "oi" de paroxítonas (ideia, heroico, assembleia, joia), o hiato "oo" (voo, enjoo) e o "u" tônico após ditongo em paroxítonas (feiura). "Herói" mantém o acento por ser oxítona.'},
+{id:'p8',d:'port',s:[3],b:'cebraspe',q:'No trecho "O servidor agiu com zelo, porém foi advertido", a conjunção "porém" poderia ser substituída por "contudo" sem prejuízo do sentido original e da correção gramatical.',o:CE,c:0,e:'Certo. "Porém" e "contudo" são conjunções adversativas, ambas expressam oposição entre as ideias.'},
+{id:'p9',d:'port',s:[0],b:'quadrix',q:'Leia o texto: "O atendimento público de qualidade não depende apenas de boa vontade. Depende de processos claros, servidores capacitados e canais acessíveis. Sem isso, até o servidor mais dedicado esbarra em filas, retrabalho e informações desencontradas." De acordo com o texto,',o:['a boa vontade dos servidores é irrelevante para a qualidade do atendimento.','servidores dedicados sempre garantem um bom atendimento.','a qualidade do atendimento resulta de um conjunto de fatores organizacionais e humanos.','filas e retrabalho são causados pela falta de dedicação dos servidores.','canais acessíveis dispensam a capacitação dos servidores.'],c:2,e:'O texto diz que o bom atendimento "não depende apenas" de boa vontade: depende também de processos, capacitação e canais. A ideia central é a soma de fatores.'},
+{id:'p10',d:'port',s:[1],b:'idib',q:'O texto cujo objetivo principal é convencer o leitor a aceitar um ponto de vista, por meio de argumentos e evidências, pertence ao tipo textual:',o:['narrativo.','descritivo.','dissertativo-argumentativo.','injuntivo.','expositivo.'],c:2,e:'O texto dissertativo-argumentativo defende uma tese com argumentos. O expositivo apenas explica, o injuntivo orienta ações, o narrativo conta fatos e o descritivo caracteriza.'},
+{id:'p11',d:'port',s:[13,['adm',16]],b:'cebraspe',q:'De acordo com a 3ª edição do Manual de Redação da Presidência da República, aviso, ofício e memorando passaram a ser tratados sob o padrão ofício, adotando-se a denominação "ofício" para todos esses expedientes.',o:CE,c:0,e:'Certo. A 3ª edição (2018) unificou os três expedientes no chamado padrão ofício, com a nomenclatura "ofício" para todos.'},
+{id:'p12',d:'port',s:[6],b:'aocp',q:'Assinale a alternativa correta quanto à concordância nominal.',o:['Seguem anexo os documentos solicitados.','É proibido a entrada de pessoas estranhas ao serviço.','Ela mesmo resolveu o problema.','Os relatórios seguem anexos ao processo.','Já é meio-dia e meio.'],c:3,e:'"Anexo" é adjetivo e concorda com o substantivo: relatórios anexos. Correções: documentos anexos; é proibida a entrada (há artigo); ela mesma; meio-dia e meia (hora).'},
+// ---------- Informática ----------
+{id:'i1',d:'info',s:[9],b:'cebraspe',q:'Phishing é uma técnica em que o atacante se passa por pessoa ou instituição confiável, geralmente por e-mail ou mensagem, para induzir o usuário a fornecer dados pessoais ou senhas.',o:CE,c:0,e:'Certo. O phishing usa engenharia social: mensagens falsas que imitam bancos, órgãos públicos ou empresas para roubar dados.'},
+{id:'i2',d:'info',s:[10],b:'fgv',q:'Um servidor teve os arquivos do computador criptografados e recebeu uma mensagem exigindo pagamento em criptomoeda para liberá-los. Esse tipo de código malicioso é denominado',o:['spyware.','ransomware.','worm.','adware.','keylogger.'],c:1,e:'Ransomware sequestra os dados (normalmente por criptografia) e exige resgate. Spyware espiona, worm se replica pela rede, adware exibe propaganda e keylogger registra o que é digitado.'},
+{id:'i3',d:'info',s:[3],b:'avalia',q:'No Microsoft Excel, a fórmula =MÉDIA(A1:A4), aplicada às células A1 a A4 com os valores 2, 4, 6 e 8, retorna',o:['4.','5.','6.','20.','8.'],c:1,e:'A média é a soma dividida pela quantidade: (2+4+6+8)/4 = 20/4 = 5. O valor 20 seria o resultado de =SOMA(A1:A4).'},
+{id:'i4',d:'info',s:[1,2],b:'aocp',q:'No Windows 10, o atalho de teclado que abre o Explorador de Arquivos é',o:['Ctrl + E.','tecla Windows + E.','Alt + F4.','tecla Windows + D.','Ctrl + Shift + Esc.'],c:1,e:'Windows + E abre o Explorador de Arquivos. Windows + D mostra a área de trabalho, Alt + F4 fecha a janela ativa e Ctrl + Shift + Esc abre o Gerenciador de Tarefas.'},
+{id:'i5',d:'info',s:[7],b:'cebraspe',q:'Em computação em nuvem, o modelo SaaS (software como serviço) disponibiliza ao usuário aplicações prontas acessadas pela internet, sem necessidade de instalar ou manter o software localmente.',o:CE,c:0,e:'Certo. No SaaS o usuário só usa a aplicação (exemplos: webmail, editores on-line). Em IaaS e PaaS ele gerencia mais partes da estrutura.'},
+{id:'i6',d:'info',s:[8],b:'quadrix',q:'A intranet é uma rede privada de uma organização que utiliza os mesmos protocolos da internet, como o TCP/IP.',o:CE,c:0,e:'Certo. A intranet usa a mesma tecnologia da internet, mas com acesso restrito aos membros da organização.'},
+{id:'i7',d:'info',s:[11],b:'idib',q:'O tipo de backup que copia os arquivos criados ou alterados desde o último backup completo, sem marcá-los como copiados, de modo que cada nova cópia reúne tudo o que mudou desde o último completo, é o backup',o:['completo.','incremental.','diferencial.','espelho.','normal.'],c:2,e:'No diferencial, cada cópia acumula tudo o que mudou desde o último completo. No incremental, copia-se apenas o que mudou desde o último backup de qualquer tipo, e os arquivos são marcados.'},
+{id:'i8',d:'info',s:[4],b:'fgv',q:'Ao enviar um e-mail, o remetente deseja que um destinatário receba a mensagem sem que os demais destinatários saibam disso. Para isso, deve informar o endereço desse destinatário no campo',o:['Para.','Cc.','Cco.','Assunto.','Responder a.'],c:2,e:'Cco (com cópia oculta) esconde aquele endereço dos demais destinatários. No Cc, todos veem quem recebeu cópia.'},
+{id:'i9',d:'info',s:[6],b:'cebraspe',q:'No Google, a pesquisa site:gov.br concurso restringe os resultados a páginas do domínio gov.br que contenham o termo concurso.',o:CE,c:0,e:'Certo. O operador site: limita a busca a um domínio ou site específico.'},
+{id:'i10',d:'info',s:[11],b:'avalia',q:'O firewall é um recurso de segurança que',o:['remove vírus de arquivos já infectados.','controla o tráfego de rede segundo regras, permitindo ou bloqueando conexões.','faz cópias de segurança automáticas dos arquivos.','criptografa todo o disco rígido.','aumenta a velocidade da conexão com a internet.'],c:1,e:'O firewall filtra o tráfego de entrada e saída conforme regras. Remover vírus é papel do antivírus, e copiar arquivos é papel do backup.'},
+// ---------- Administração Pública ----------
+{id:'a1',d:'adm',s:[0,['dir',0]],b:'cebraspe',q:'Os princípios expressos no caput do art. 37 da Constituição Federal para a administração pública são legalidade, impessoalidade, moralidade, publicidade e eficiência.',o:CE,c:0,e:'Certo. É o famoso LIMPE. A eficiência foi incluída pela Emenda Constitucional 19/1998.'},
+{id:'a2',d:'adm',s:[3],b:'avalia',q:'De acordo com a Lei nº 8.112/1990, NÃO é forma de provimento de cargo público:',o:['nomeação.','readaptação.','reversão.','transferência.','recondução.'],c:3,e:'O art. 8º lista nomeação, promoção, readaptação, reversão, aproveitamento, reintegração e recondução. Transferência e ascensão foram revogadas pela Lei 9.527/1997.'},
+{id:'a3',d:'adm',s:[3],b:'cebraspe',q:'Conforme a Lei nº 8.112/1990, a posse ocorrerá no prazo de trinta dias contados da publicação do ato de provimento.',o:CE,c:0,e:'Certo. É o prazo do art. 13, § 1º.'},
+{id:'a4',d:'adm',s:[3],b:'fgv',q:'Segundo a Lei nº 8.112/1990, o prazo para o servidor empossado em cargo público entrar em exercício, contado da data da posse, é de',o:['5 dias.','10 dias.','15 dias.','30 dias.','45 dias.'],c:2,e:'São 15 dias (art. 15, § 1º). Não confunda: posse em até 30 dias da publicação; exercício em até 15 dias da posse.'},
+{id:'a5',d:'adm',s:[4],b:'aocp',q:'De acordo com o Código de Ética Profissional do Servidor Público Civil do Poder Executivo Federal (Decreto nº 1.171/1994), a pena aplicável ao servidor pela Comissão de Ética é a de',o:['advertência.','suspensão.','censura.','demissão.','multa.'],c:2,e:'A Comissão de Ética aplica apenas a censura. Advertência, suspensão e demissão são penalidades disciplinares da Lei 8.112/1990.'},
+{id:'a6',d:'adm',s:[7],b:'cebraspe',q:'Pela Lei de Acesso à Informação (Lei nº 12.527/2011), o requerente deve informar os motivos determinantes da solicitação de informações de interesse público.',o:CE,c:1,e:'Errado. A lei proíbe exigir os motivos do pedido de informação de interesse público (art. 10, § 3º).'},
+{id:'a7',d:'adm',s:[7],b:'fgv',q:'Não sendo possível conceder o acesso imediato à informação, o órgão deverá responder ao pedido, segundo a Lei nº 12.527/2011, em prazo não superior a',o:['10 dias.','15 dias.','20 dias, prorrogáveis por mais 10 dias, mediante justificativa.','30 dias, prorrogáveis por mais 30 dias.','60 dias.'],c:2,e:'São 20 dias, prorrogáveis por mais 10 com justificativa expressa (art. 11, §§ 1º e 2º).'},
+{id:'a8',d:'adm',s:[8],b:'cebraspe',q:'Segundo a LGPD (Lei nº 13.709/2018), são dados pessoais sensíveis, entre outros, os referentes à origem racial ou étnica, à convicção religiosa, à opinião política e à saúde.',o:CE,c:0,e:'Certo. A lista do art. 5º, II, inclui também filiação a sindicato, vida sexual, dados genéticos e biométricos.'},
+{id:'a9',d:'adm',s:[9,['dir',7]],b:'avalia',q:'Na Lei nº 14.133/2021, são modalidades de licitação:',o:['concorrência, tomada de preços e convite.','pregão, concorrência, concurso, leilão e diálogo competitivo.','pregão, convite, leilão e concurso.','concorrência, RDC e pregão.','tomada de preços, leilão e diálogo competitivo.'],c:1,e:'A nova lei (art. 28) prevê pregão, concorrência, concurso, leilão e diálogo competitivo. Tomada de preços, convite e RDC deixaram de existir.'},
+{id:'a10',d:'adm',s:[5],b:'cebraspe',q:'Após as alterações promovidas pela Lei nº 14.230/2021, a configuração de ato de improbidade administrativa exige a comprovação de dolo do agente.',o:CE,c:0,e:'Certo. A modalidade culposa foi extinta: só há improbidade com conduta dolosa.'},
+{id:'a11',d:'adm',s:[6],b:'quadrix',q:'Segundo a Lei nº 9.784/1999, concluída a instrução de processo administrativo, a Administração tem o prazo de até ____ para decidir, salvo prorrogação por igual período expressamente motivada.',o:['10 dias','15 dias','30 dias','45 dias','60 dias'],c:2,e:'São 30 dias, prorrogáveis por igual período com motivação expressa (art. 49).'},
+// ---------- Direito Administrativo ----------
+{id:'d1',d:'dir',s:[1],b:'cebraspe',q:'As autarquias são pessoas jurídicas de direito público, criadas por lei específica.',o:CE,c:0,e:'Certo. A autarquia é criada diretamente por lei específica (CF, art. 37, XIX). Empresas públicas e sociedades de economia mista têm a criação autorizada por lei.'},
+{id:'d2',d:'dir',s:[3],b:'fgv',q:'O poder que permite à Administração apurar infrações e aplicar penalidades aos servidores e às demais pessoas sujeitas à disciplina administrativa, como contratados, é o poder',o:['regulamentar.','hierárquico.','disciplinar.','de polícia.','normativo.'],c:2,e:'O poder disciplinar alcança quem tem vínculo especial com a Administração (servidores, contratados). O poder de polícia atinge os particulares em geral.'},
+{id:'d3',d:'dir',s:[3],b:'avalia',q:'A interdição de um restaurante pela vigilância sanitária, por descumprimento das normas de higiene, é exemplo de exercício do',o:['poder disciplinar.','poder hierárquico.','poder de polícia.','poder regulamentar.','abuso de poder.'],c:2,e:'O poder de polícia limita direitos individuais em favor do interesse coletivo, como na fiscalização sanitária.'},
+{id:'d4',d:'dir',s:[6],b:'cebraspe',q:'A responsabilidade civil do Estado pelos danos que seus agentes, nessa qualidade, causarem a terceiros é, em regra, objetiva, assegurado o direito de regresso contra o responsável nos casos de dolo ou culpa.',o:CE,c:0,e:'Certo. É a regra do art. 37, § 6º, da Constituição: o Estado responde sem precisar provar culpa, e depois pode cobrar do agente se houver dolo ou culpa.'},
+{id:'d5',d:'dir',s:[3],b:'aocp',q:'Quando o agente público pratica um ato dentro de sua competência, mas visando a finalidade diversa do interesse público, ocorre',o:['excesso de poder.','desvio de finalidade.','usurpação de função.','omissão administrativa.','convalidação.'],c:1,e:'No desvio de finalidade (ou de poder) o agente é competente, mas busca outro fim. No excesso de poder, ele vai além da sua competência.'},
+{id:'d6',d:'dir',s:[7,['adm',9]],b:'cebraspe',q:'Na Lei nº 14.133/2021, a inexigibilidade de licitação ocorre quando há inviabilidade de competição.',o:CE,c:0,e:'Certo (art. 74). Já na dispensa a competição é possível, mas a lei autoriza não licitar.'},
+{id:'d7',d:'dir',s:[5],b:'fgv',q:'O controle exercido pelo Tribunal de Contas da União sobre os atos do Poder Executivo federal é classificado como controle',o:['interno.','externo.','judicial.','hierárquico.','social.'],c:1,e:'É controle externo: exercido pelo Congresso Nacional com o auxílio do TCU, sobre outro Poder (CF, arts. 70 e 71).'},
+// ---------- Noções de Administração ----------
+{id:'n1',d:'nadm',s:[1],b:'fgv',q:'As funções administrativas que compõem o processo organizacional clássico são:',o:['planejar, organizar, dirigir e controlar.','produzir, vender, comprar e controlar.','planejar, executar, auditar e premiar.','organizar, contratar, demitir e treinar.','liderar, motivar, comunicar e punir.'],c:0,e:'É o PODC: planejamento, organização, direção e controle.'},
+{id:'n2',d:'nadm',s:[3],b:'cebraspe',q:'No ciclo PDCA, a etapa C (check) consiste em verificar os resultados alcançados em comparação com as metas planejadas.',o:CE,c:0,e:'Certo. Plan (planejar), Do (executar), Check (verificar) e Act (agir corretivamente).'},
+{id:'n3',d:'nadm',s:[0],b:'avalia',q:'A departamentalização que agrupa as atividades conforme a região em que a organização atua é a departamentalização',o:['funcional.','por produtos.','geográfica (territorial).','por clientes.','matricial.'],c:2,e:'A departamentalização geográfica organiza as unidades por território (exemplo: superintendências regionais).'},
+{id:'n4',d:'nadm',s:[4],b:'aocp',q:'Segundo o PMBOK, projeto é um esforço',o:['contínuo e repetitivo.','temporário, empreendido para criar um produto, serviço ou resultado único.','permanente, ligado à rotina da organização.','sem prazo definido de término.','exclusivamente financeiro.'],c:1,e:'O projeto tem início e fim definidos e gera algo único. Atividades contínuas e repetitivas são operações (rotina).'},
+// ---------- Gestão de Pessoas ----------
+{id:'g1',d:'pes',s:[2],b:'cebraspe',q:'Na hierarquia das necessidades de Maslow, as necessidades fisiológicas estão na base da pirâmide e as de autorrealização, no topo.',o:CE,c:0,e:'Certo. Da base ao topo: fisiológicas, segurança, sociais, estima e autorrealização.'},
+{id:'g2',d:'pes',s:[2],b:'fgv',q:'Na teoria dos dois fatores de Herzberg, o salário e as condições físicas de trabalho são classificados como fatores',o:['motivacionais.','higiênicos.','intrínsecos.','de autorrealização.','de reconhecimento.'],c:1,e:'Fatores higiênicos (extrínsecos) evitam a insatisfação, mas não motivam por si. Os motivacionais (intrínsecos) envolvem o próprio trabalho, reconhecimento e crescimento.'},
+{id:'g3',d:'pes',s:[3],b:'avalia',q:'O estilo de liderança em que o líder centraliza as decisões e determina as tarefas sem participação do grupo é o',o:['democrático.','liberal (laissez-faire).','autocrático.','situacional.','transformacional.'],c:2,e:'No estilo autocrático o líder decide sozinho. No democrático o grupo participa, e no liberal o grupo tem liberdade quase total.'},
+// ---------- Recursos Materiais ----------
+{id:'m1',d:'mat',s:[1],b:'cebraspe',q:'Na classificação ABC de estoques, os itens da classe A correspondem a uma pequena quantidade de itens que representam a maior parcela do valor total investido em estoque.',o:CE,c:0,e:'Certo. Classe A: poucos itens, alto valor, controle mais rigoroso. Classe C: muitos itens, pouco valor.'},
+{id:'m2',d:'mat',s:[1],b:'fgv',q:'O método de avaliação de estoques em que os primeiros itens a entrar são os primeiros a sair é o',o:['UEPS.','PEPS.','custo médio ponderado.','custo de reposição.','custo-padrão.'],c:1,e:'PEPS: primeiro a entrar, primeiro a sair (FIFO). UEPS é o contrário (LIFO).'},
+{id:'m3',d:'mat',s:[3],b:'avalia',q:'Na etapa de recebimento de materiais, a conferência quantitativa e qualitativa tem por objetivo',o:['definir o fornecedor vencedor da licitação.','verificar se o material entregue corresponde ao pedido em quantidade e especificação.','calcular o ponto de pedido do item.','classificar o material na curva ABC.','descartar materiais inservíveis.'],c:1,e:'A conferência confirma se o que chegou bate com o que foi comprado, antes do aceite definitivo e da armazenagem.'},
+// ---------- Arquivologia ----------
+{id:'r1',d:'arq',s:[2],b:'cebraspe',q:'Segundo a teoria das três idades, os documentos de valor permanente, de guarda definitiva, compõem o arquivo de terceira idade.',o:CE,c:0,e:'Certo. 1ª idade: corrente; 2ª: intermediário; 3ª: permanente.'},
+{id:'r2',d:'arq',s:[2,['adm',12]],b:'avalia',q:'Os documentos em curso ou que, mesmo sem movimentação, constituem objeto de consultas frequentes integram o arquivo',o:['permanente.','intermediário.','corrente.','histórico.','morto.'],c:2,e:'É a definição de arquivo corrente da Lei 8.159/1991 (art. 8º, § 1º).'},
+{id:'r3',d:'arq',s:[4],b:'fgv',q:'O instrumento arquivístico que define os prazos de guarda e a destinação final (eliminação ou guarda permanente) dos documentos é',o:['o plano de classificação.','a tabela de temporalidade e destinação.','o inventário.','o guia.','o livro de protocolo.'],c:1,e:'A tabela de temporalidade define quanto tempo o documento fica em cada fase e se será eliminado ou guardado para sempre.'},
+{id:'r4',d:'arq',s:[3],b:'cebraspe',q:'As atividades de protocolo incluem o recebimento, o registro, a distribuição e o controle da tramitação dos documentos.',o:CE,c:0,e:'Certo. O protocolo também cuida da expedição de documentos.'},
+{id:'r5',d:'arq',s:[8],b:'aocp',q:'Para a conservação de documentos em papel, é recomendável',o:['armazená-los em locais úmidos e escuros.','controlar a temperatura e a umidade relativa do ar e evitar luz solar direta.','usar clipes metálicos e fita adesiva para pequenos reparos.','plastificar os documentos de valor permanente.','guardá-los junto a alimentos para facilitar o acesso.'],c:1,e:'Temperatura e umidade estáveis e pouca luz retardam a degradação. Clipes metálicos enferrujam, fitas adesivas mancham e a plastificação é irreversível.'},
+{id:'r6',d:'arq',s:[['adm',12],1],b:'cebraspe',q:'De acordo com a Lei nº 8.159/1991, a eliminação de documentos produzidos por instituições públicas será realizada mediante autorização da instituição arquivística pública, na sua específica esfera de competência.',o:CE,c:0,e:'Certo. É o que prevê o art. 9º da Lei de Arquivos.'},
+// ---------- Atendimento ao Público ----------
+{id:'t1',d:'atd',s:[0,2],b:'fgv',q:'Um cidadão chega irritado ao balcão de atendimento por causa da demora de um serviço. A conduta mais adequada do servidor é',o:['pedir que ele volte outro dia, quando estiver mais calmo.','ouvi-lo com atenção, demonstrar empatia e informar com clareza as providências possíveis.','responder no mesmo tom, para impor respeito.','encaminhá-lo imediatamente à ouvidoria, sem ouvi-lo.','ignorar a reclamação e seguir o atendimento.'],c:1,e:'Escuta ativa, empatia e informação clara são a base do atendimento de qualidade, sobretudo diante de um usuário insatisfeito.'},
+{id:'t2',d:'atd',s:[3],b:'cebraspe',q:'No atendimento ao público, o uso de linguagem técnica e de siglas internas facilita a compreensão do cidadão e deve ser priorizado.',o:CE,c:1,e:'Errado. A comunicação com o cidadão deve ser simples e clara, evitando jargões e siglas que ele não conhece.'},
+{id:'t3',d:'atd',s:[1],b:'avalia',q:'É característica de uma equipe de trabalho eficaz:',o:['a competição interna entre os membros.','a existência de objetivos comuns, comunicação aberta e responsabilidades definidas.','a concentração de todas as informações em um único membro.','a ausência de feedback entre os integrantes.','a divisão rígida de tarefas, sem cooperação.'],c:1,e:'Equipes eficazes compartilham metas, se comunicam abertamente e sabem quem faz o quê.'}
+];
+
+/* ---------- questões: praticar, simulado e desempenho ---------- */
+const BANCAS={cebraspe:'Cebraspe',fgv:'FGV',avalia:'Instituto Avalia',aocp:'Instituto AOCP',quadrix:'Quadrix',idib:'IDIB',cesgranrio:'Cesgranrio'};
+const CBANCA={ufba:'avalia',ifg:'aocp',angra:'idib',confef:'quadrix',cgu:'cebraspe',rfb:'fgv',bacen:'fgv',petro:'cesgranrio'};
+const LET='ABCDE';
+// embaralha as alternativas de forma fixa por questão (o gabarito não fica sempre na mesma letra)
+QB.forEach(q=>{if(q.o===CE)return;let h=0;for(const ch of q.id+'aconcursos')h=(h*31+ch.charCodeAt(0))>>>0;const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}const right=q.o[q.c];q.o=idx.map(i=>q.o[i]);q.c=q.o.indexOf(right)});
+let qTab='pr',qf={d:'',b:'',m:'all',meu:true},qList=null,qi=0,qSel=null,qRev=false,sim=null,simT=0,zArm=false;
+const isCE=q=>q.o===CE;
+function qSug(q){return q.s.map(x=>Array.isArray(x)?{d:x[0],i:x[1]}:{d:q.d,i:x}).filter(x=>disc(x.d)&&disc(x.d).a[x.i])}
+function qAss(q){const s=qSug(q)[0];return s?disc(s.d).a[s.i][0]:''}
+function qRecord(q,a){const ok=a===q.c,r=QS.r[q.id]||{n:0,k:0};r.a=a;r.ok=ok?1:0;r.t=isoL(today);r.n=(r.n||0)+1;r.k=(r.k||0)+(ok?1:0);QS.r[q.id]=r;saveProg();return ok}
+function qCard(q,o){
+  // o: {name, chosen, rev, idx}
+  const d=disc(q.d),ch=o.chosen,rev=o.rev,nm=o.name||'q';
+  const opts=q.o.map((t,i)=>{const cls=rev?(i===q.c?' right':i===ch?' wrong':''):(i===ch?' sel':'');return '<button type="button" class="qop'+cls+'" data-qo="'+i+'" data-qn="'+nm+'"'+(rev?' disabled':'')+' aria-pressed="'+(i===ch)+'"><span class="ql">'+(isCE(q)?(i?'E':'C'):LET[i])+'</span><span>'+esc(t)+'</span></button>'}).join('');
+  let fb='';
+  if(rev){const ok=ch===q.c;fb='<div class="qfb '+(ok?'ok':'bad')+'"><b>'+(ch==null?'Sem resposta. ':ok?'Você acertou! ':'Você errou. ')+'Gabarito: '+(isCE(q)?q.o[q.c]:LET[q.c])+'</b><p>'+esc(q.e)+'</p><div class="qsug"><span>Aulas sugeridas</span>'+qSug(q).map(x=>'<button type="button" class="chip" data-ql="'+x.d+':'+x.i+'" style="--c:'+disc(x.d).c+'"><i></i>'+esc(disc(x.d).a[x.i][0])+'</button>').join('')+'</div></div>'}
+  return '<article class="qc" style="--c:'+d.c+'">'+(o.idx?'<p class="qn">'+o.idx+'</p>':'')+'<div class="qtags"><span class="qd"><i></i>'+esc(d.n)+'</span><span>'+esc(qAss(q))+'</span><span class="qo2" title="Questão escrita pelo Aconcursos no estilo dessa banca">Inédita · estilo '+esc(BANCAS[q.b])+'</span><span>'+(isCE(q)?'Certo ou errado':'Múltipla escolha')+'</span></div><p class="qe">'+esc(q.q)+'</p><div class="qops'+(isCE(q)?' ce':'')+'">'+opts+'</div>'+fb+'</article>';
+}
+function qFilter(){const ms=prof?concOf(prof).m:null;return QB.filter(q=>(!qf.d||q.d===qf.d)&&(!qf.b||q.b===qf.b)&&(!qf.meu||!ms||ms.includes(q.d))&&(qf.m==='all'||(qf.m==='new'&&!QS.r[q.id])||(qf.m==='wrong'&&QS.r[q.id]&&!QS.r[q.id].ok))).map(q=>q.id)}
+function qTabs(){return '<div class="qtabs" role="tablist"><a href="#questoes" role="tab" aria-selected="'+(qTab==='pr')+'">Praticar</a><a href="#simulado" role="tab" aria-selected="'+(qTab==='si')+'">Simulado</a><a href="#desempenho" role="tab" aria-selected="'+(qTab==='de')+'">Desempenho</a></div>'}
+function renderQ(){
+  const el=$('qv');if(!el)return;
+  if(qTab==='si'){el.innerHTML=qTabs()+simHTML();bindSim();return}
+  if(qTab==='de'){el.innerHTML=qTabs()+statsHTML();return}
+  if(!qList){qList=qFilter();qi=0;qSel=null;qRev=false}
+  const ms=prof?concOf(prof).m:null;
+  let h=qTabs()+'<div class="qhead"><div><h1 class="hd">Questões</h1><p class="lead">Resolva, veja o gabarito comentado e vá direto para a aula do assunto.</p></div></div>';
+  h+='<div class="sels qsels"><label class="sel"><span>Matéria</span><select id="qD"><option value="">Todas</option>'+D.filter(d=>QB.some(q=>q.d===d.id)).map(d=>'<option value="'+d.id+'"'+(qf.d===d.id?' selected':'')+'>'+esc(d.n)+' ('+QB.filter(q=>q.d===d.id).length+')</option>').join('')+'</select></label><label class="sel"><span>Estilo da banca</span><select id="qB"><option value="">Todas</option>'+Object.keys(BANCAS).filter(b=>QB.some(q=>q.b===b)).map(b=>'<option value="'+b+'"'+(qf.b===b?' selected':'')+'>'+BANCAS[b]+'</option>').join('')+'</select></label><label class="sel"><span>Mostrar</span><select id="qM"><option value="all"'+(qf.m==='all'?' selected':'')+'>Todas</option><option value="new"'+(qf.m==='new'?' selected':'')+'>Não respondidas</option><option value="wrong"'+(qf.m==='wrong'?' selected':'')+'>Que eu errei</option></select></label>'+(ms?'<label class="ck"><input type="checkbox" id="qMeu"'+(qf.meu?' checked':'')+'> Só matérias de '+esc(concOf(prof).sg)+'</label>':'')+'</div>';
+  if(!qList.length){h+='<div class="qempty"><b>'+(qf.m==='wrong'?'Nenhuma questão errada com esses filtros.':qf.m==='new'?'Você já respondeu todas as questões desses filtros.':'Nenhuma questão com esses filtros.')+'</b><p>Mude os filtros ou volte depois: o banco cresce com o tempo.</p></div>';el.innerHTML=h;bindQ();return}
+  const q=QB.find(x=>x.id===qList[qi]),prev=QS.r[q.id];
+  h+='<div class="qbar"><span>Questão '+(qi+1)+' de '+qList.length+'</span>'+(prev&&!qRev?'<em class="'+(prev.ok?'y':'n')+'">Você '+(prev.ok?'acertou':'errou')+' da última vez</em>':'')+'<span class="qpb"><i style="width:'+Math.round((qi+1)/qList.length*100)+'%"></i></span></div>';
+  h+=qCard(q,{chosen:qSel,rev:qRev});
+  h+='<div class="qact"><button class="btn" type="button" id="qPrev"'+(qi?'':' disabled')+'>Anterior</button>'+(qRev?'<button class="btn pri" type="button" id="qNext">'+(qi<qList.length-1?'Próxima questão':'Recomeçar')+'</button>':'<button class="btn pri" type="button" id="qGo"'+(qSel==null?' disabled':'')+'>Responder</button>')+'</div>';
+  el.innerHTML=h;bindQ();
+}
+function bindQ(){
+  const re=()=>{qList=null;renderQ()};
+  const a=$('qD'),b=$('qB'),c=$('qM'),m=$('qMeu');
+  if(a)a.onchange=()=>{qf.d=a.value;re()};if(b)b.onchange=()=>{qf.b=b.value;re()};if(c)c.onchange=()=>{qf.m=c.value;re()};if(m)m.onchange=()=>{qf.meu=m.checked;re()};
+  const go=$('qGo');if(go)go.onclick=()=>{const q=QB.find(x=>x.id===qList[qi]);const ok=qRecord(q,qSel);qRev=true;renderQ();toast(ok?'Resposta certa':'Resposta errada');const f=document.querySelector('#qv .qfb');if(f)f.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'})};
+  const nx=$('qNext');if(nx)nx.onclick=()=>{qi=qi<qList.length-1?qi+1:0;qSel=null;qRev=false;renderQ();$('qv').scrollIntoView({block:'start'})};
+  const pv=$('qPrev');if(pv)pv.onclick=()=>{if(qi){qi--;qSel=null;qRev=false;renderQ()}};
+}
+document.addEventListener('click',e=>{
+  const op=e.target.closest('[data-qo]');
+  if(op&&!op.disabled){const i=+op.dataset.qo,n=op.dataset.qn;
+    if(n==='q'){qSel=i;op.parentElement.querySelectorAll('.qop').forEach(x=>{const on=x===op;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});const g=$('qGo');if(g)g.disabled=false;return}
+    if(sim&&!sim.done){sim.ans[n]=i;op.parentElement.querySelectorAll('.qop').forEach(x=>{const on=x===op;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});const c=$('sCnt');if(c)c.textContent=Object.keys(sim.ans).length+' de '+sim.qs.length+' respondidas';return}
+  }
+  const ql=e.target.closest('[data-ql]');if(ql){const [d,i]=ql.dataset.ql.split(':');openLesson(d,+i);return}
+  const tr=e.target.closest('[data-qtrain]');if(tr){qf.d=tr.dataset.qtrain;qf.m='all';qList=null;location.hash='#questoes';return}
+  if(e.target.closest('#dWrong')){qf={d:'',b:'',m:'wrong',meu:false};qList=null;location.hash='#questoes';return}
+  if(e.target.closest('#dZero')){if(!zArm){zArm=true;e.target.closest('#dZero').textContent='Toque de novo para zerar';return}QS={r:{},sims:[]};zArm=false;saveProg();renderQ();toast('Estatísticas zeradas');return}
+});
+// ---------- simulado ----------
+function simPick(cid,n){
+  const c=CONC.find(x=>x.id===cid)||CONC[0],b=CBANCA[c.id];
+  const ms=c.m.filter(d=>QB.some(q=>q.d===d));
+  const w=ms.map(d=>Q[d]||4),tw=w.reduce((a,x)=>a+x,0);
+  let al=ms.map((d,i)=>Math.floor(n*w[i]/tw));
+  const rest=ms.map((d,i)=>[n*w[i]/tw-al[i],i]).sort((x,y)=>y[0]-x[0]);
+  for(let k2=0;al.reduce((a,x)=>a+x,0)<n&&k2<rest.length;k2++)al[rest[k2][1]]++;
+  const out=[];
+  ms.forEach((d,i)=>{
+    const pool=QB.filter(q=>q.d===d).map(q=>({q,sc:(q.b===b?2:0)+(QS.r[q.id]?0:1)+Math.random()})).sort((x,y)=>y.sc-x.sc);
+    pool.slice(0,al[i]).forEach(x=>out.push(x.q.id));
+  });
+  if(out.length<n){QB.filter(q=>ms.includes(q.d)&&!out.includes(q.id)).slice(0,n-out.length).forEach(q=>out.push(q.id))}
+  return out;
+}
+function simHTML(){
+  const opts=[...new Set((prof?Object.keys(PLANS):[]).concat(CONC.map(c=>c.id)))];
+  if(!sim||sim.setup){
+    const cid=(sim&&sim.conc)||(prof?prof.conc:'ufba'),c=CONC.find(x=>x.id===cid),b=CBANCA[cid],n=(sim&&sim.n)||10;
+    const ms=c.m.filter(d=>QB.some(q=>q.d===d)),avail=QB.filter(q=>ms.includes(q.d)).length;
+    const last=QS.sims.slice(-1)[0];
+    return '<div class="qhead"><div><h1 class="hd">Simulado</h1><p class="lead">Uma prova cronometrada no formato do seu concurso. No fim, você vê a nota, o desempenho por matéria e o gabarito comentado.</p></div></div>'
+      +'<div class="simset"><label class="sel"><span>Concurso</span><select id="sC">'+opts.map(id=>{const x=CONC.find(y=>y.id===id);return '<option value="'+id+'"'+(id===cid?' selected':'')+'>'+esc(x.o+' · '+x.c)+(PLANS[id]?' (seu plano)':'')+'</option>'}).join('')+'</select></label><div class="sel"><span>Número de questões</span><div class="qk">'+[10,20,30].map(v=>'<button type="button" data-sn="'+v+'" aria-pressed="'+(v===n)+'"'+(v>avail?' disabled':'')+'>'+v+'</button>').join('')+'</div></div></div>'
+      +'<div class="siminfo"><p><b>Como este simulado é montado</b></p><ul><li>Matérias na proporção do peso que elas têm no conteúdo do concurso: '+ms.map(d=>esc(disc(d).n)).join(', ')+'.</li><li>'+(b?'Prioriza questões no estilo da banca <b>'+esc(BANCAS[b])+'</b>'+(b==='cebraspe'?' (certo ou errado)':'')+'.':'A banca ainda não foi definida, então entram questões de várias bancas.')+'</li><li>Prioriza questões que você ainda não respondeu.</li><li>Todas as questões são inéditas, escritas pelo Aconcursos no estilo das bancas. Não são questões de provas anteriores nem uma previsão garantida da prova.</li></ul><p class="avail">'+avail+' questões disponíveis para este concurso.</p></div>'
+      +'<button class="btn pri big" type="button" id="sGo"'+(avail?'':' disabled')+'>Começar simulado</button>'
+      +(last?'<p class="lastsim">Último simulado: '+esc((CONC.find(x=>x.id===last.c)||{}).o||'')+' · '+last.ok+' de '+last.n+' ('+Math.round(last.ok/last.n*100)+'%) em '+dName(local(last.t))+'</p>':'');
+  }
+  if(!sim.done){
+    const c=CONC.find(x=>x.id===sim.conc);
+    return '<div class="simtop"><div><b>Simulado · '+esc(c.o)+'</b><span id="sCnt">'+Object.keys(sim.ans).length+' de '+sim.qs.length+' respondidas</span></div><span class="tmr" id="sTm">'+fmtT(Date.now()-sim.start)+'</span><button class="btn pri" type="button" id="sEnd">Finalizar</button></div>'
+      +sim.qs.map((id,i)=>qCard(QB.find(q=>q.id===id),{name:id,chosen:sim.ans[id],rev:false,idx:'Questão '+(i+1)})).join('')
+      +'<div class="qact"><button class="btn" type="button" id="sQuit">Sair sem salvar</button><button class="btn pri" type="button" id="sEnd2">Finalizar simulado</button></div>';
+  }
+  const r=sim.res,c=CONC.find(x=>x.id===sim.conc),pc=Math.round(r.ok/r.n*100);
+  return '<div class="simres"><div class="srt"><div><p>Resultado · '+esc(c.o)+'</p><b>'+r.ok+' de '+r.n+' questões certas</b><span>Tempo: '+fmtT(r.dur)+(r.blank?' · '+r.blank+' em branco':'')+'</span></div><em class="'+(pc>=70?'g':pc>=50?'m':'b')+'">'+pc+'%</em></div><div class="pm">'+Object.keys(r.por).map(d=>{const x=r.por[d],q2=Math.round(x[0]/x[1]*100);return '<div class="pmr" style="--c:'+disc(d).c+'"><span class="pn"><i></i>'+esc(disc(d).n)+'</span><span class="pc">'+x[0]+' de '+x[1]+'</span><span class="pb"><i style="width:'+q2+'%"></i></span><span class="pq">'+q2+'%</span></div>'}).join('')+'</div><div class="qact"><button class="btn" type="button" id="sNew">Fazer outro simulado</button><a class="btn pri" href="#desempenho">Ver meu desempenho</a></div></div><h2 class="rvh">Gabarito comentado</h2>'
+    +sim.qs.map((id,i)=>qCard(QB.find(q=>q.id===id),{name:id,chosen:sim.ans[id],rev:true,idx:'Questão '+(i+1)})).join('');
+}
+const fmtT=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+function bindSim(){
+  clearInterval(simT);
+  const sc=$('sC');if(sc)sc.onchange=()=>{sim={setup:1,conc:sc.value,n:(sim&&sim.n)||10};renderQ()};
+  document.querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>{sim=Object.assign(sim||{setup:1,conc:$('sC').value},{n:+b.dataset.sn});renderQ()});
+  const go=$('sGo');if(go)go.onclick=()=>{const cid=$('sC').value,n=(sim&&sim.n)||10;sim={conc:cid,n,qs:simPick(cid,n),ans:{},start:Date.now(),done:false};renderQ();window.scrollTo({top:0})};
+  const end=()=>{const left=sim.qs.length-Object.keys(sim.ans).length;if(left&&!confirmEnd){confirmEnd=true;toast('Faltam '+left+' questões. Toque de novo em Finalizar para entregar.');return}confirmEnd=false;finishSim()};
+  ['sEnd','sEnd2'].forEach(i=>{const b=$(i);if(b)b.onclick=end});
+  const qt=$('sQuit');if(qt)qt.onclick=()=>{sim={setup:1,conc:sim.conc,n:sim.n};renderQ()};
+  const nw=$('sNew');if(nw)nw.onclick=()=>{sim={setup:1,conc:sim.conc,n:sim.n};renderQ();window.scrollTo({top:0})};
+  if(sim&&!sim.setup&&!sim.done)simT=setInterval(()=>{const t=$('sTm');if(!t){clearInterval(simT);return}t.textContent=fmtT(Date.now()-sim.start)},1000);
+}
+let confirmEnd=false;
+function finishSim(){
+  const por={};let ok=0,blank=0;
+  sim.qs.forEach(id=>{const q=QB.find(x=>x.id===id),a=sim.ans[id];por[q.d]=por[q.d]||[0,0];por[q.d][1]++;if(a==null){blank++;return}if(qRecord(q,a)){ok++;por[q.d][0]++}});
+  sim.done=true;sim.res={ok,n:sim.qs.length,dur:Date.now()-sim.start,por,blank};
+  QS.sims.push({t:isoL(today),c:sim.conc,n:sim.qs.length,ok,dur:sim.res.dur,por});
+  if(QS.sims.length>50)QS.sims=QS.sims.slice(-50);
+  saveProg();clearInterval(simT);renderQ();window.scrollTo({top:0});
+}
+// ---------- desempenho ----------
+function statsHTML(){
+  const R=QS.r,ids=Object.keys(R).filter(id=>QB.some(q=>q.id===id)),n=ids.length,ok=ids.filter(id=>R[id].ok).length,pc=n?Math.round(ok/n*100):0;
+  const tent=ids.reduce((a,id)=>a+(R[id].n||1),0),hoje=ids.filter(id=>R[id].t===isoL(today)).length;
+  let h='<div class="qhead"><div><h1 class="hd">Seu desempenho</h1><p class="lead">Contamos a sua última resposta em cada questão. Refazer uma questão atualiza o resultado.</p></div></div>';
+  if(!n)return h+'<div class="qempty"><b>Você ainda não respondeu nenhuma questão.</b><p>Comece pela aba Praticar ou faça um simulado.</p><a class="btn pri" href="#questoes">Praticar agora</a></div>';
+  h+='<div class="prog"><div class="pt"><div><b>'+ok+' de '+n+' questões certas</b><span>'+(QB.length-n)+' questões do banco ainda não respondidas</span></div><em>'+pc+'%</em></div><div class="pbig"><i style="width:'+pc+'%"></i></div></div>';
+  h+='<div class="stats s4"><div><b>'+n+'</b><span>questões respondidas</span></div><div><b>'+(n-ok)+'</b><span>questões erradas</span></div><div><b>'+hoje+'</b><span>respondidas hoje</span></div><div><b>'+QS.sims.length+'</b><span>simulados feitos</span></div></div>';
+  const byD=D.map(d=>{const x=ids.filter(id=>QB.find(q=>q.id===id).d===d.id);return {d,n:x.length,ok:x.filter(id=>R[id].ok).length,tot:QB.filter(q=>q.d===d.id).length}}).filter(x=>x.tot);
+  h+='<details class="pmat" open><summary>Por matéria</summary><div class="pm">'+byD.map(x=>{const q2=x.n?Math.round(x.ok/x.n*100):0;return '<button type="button" class="pmr" data-qtrain="'+x.d.id+'" style="--c:'+x.d.c+'"><span class="pn"><i></i>'+esc(x.d.n)+'</span><span class="pc">'+(x.n?x.ok+' de '+x.n+' certas':'não começou')+' · '+x.n+'/'+x.tot+' feitas</span><span class="pb"><i style="width:'+q2+'%"></i></span><span class="pq">'+(x.n?q2+'%':'—')+'</span></button>'}).join('')+'</div></details>';
+  const weak=byD.filter(x=>x.n>=2).sort((a,b)=>a.ok/a.n-b.ok/b.n).slice(0,3).filter(x=>x.ok/x.n<.7);
+  if(weak.length)h+='<div class="weak"><b>Onde reforçar</b>'+weak.map(x=>{const wr=ids.filter(id=>{const q=QB.find(y=>y.id===id);return q.d===x.d.id&&!R[id].ok}).map(id=>qSug(QB.find(y=>y.id===id))[0]).filter(Boolean);const s=wr[0]||{d:x.d.id,i:0};return '<div class="wk" style="--c:'+x.d.c+'"><span><i></i><b>'+esc(x.d.n)+'</b> · '+Math.round(x.ok/x.n*100)+'% de acerto</span><span class="wa"><button type="button" class="lk" data-ql="'+s.d+':'+s.i+'">Rever aula: '+esc(disc(s.d).a[s.i][0])+'</button><button type="button" class="lk" data-qtrain="'+x.d.id+'">Treinar</button></span></div>'}).join('')+'</div>';
+  const byB=Object.keys(BANCAS).map(b=>{const x=ids.filter(id=>QB.find(q=>q.id===id).b===b);return {b,n:x.length,ok:x.filter(id=>R[id].ok).length}}).filter(x=>x.n);
+  h+='<details class="pmat"><summary>Por estilo de banca</summary><div class="pm">'+byB.map(x=>{const q2=Math.round(x.ok/x.n*100);return '<div class="pmr" style="--c:var(--acc)"><span class="pn"><i></i>'+esc(BANCAS[x.b])+'</span><span class="pc">'+x.ok+' de '+x.n+'</span><span class="pb"><i style="width:'+q2+'%"></i></span><span class="pq">'+q2+'%</span></div>'}).join('')+'</div></details>';
+  if(QS.sims.length)h+='<details class="pmat"><summary>Simulados</summary><div class="pm">'+QS.sims.slice().reverse().map(s=>{const c=CONC.find(x=>x.id===s.c)||{o:''},q2=Math.round(s.ok/s.n*100);return '<div class="pmr" style="--c:var(--acc)"><span class="pn"><i></i>'+esc(c.o)+'</span><span class="pc">'+dName(local(s.t))+' · '+s.ok+' de '+s.n+' · '+fmtT(s.dur)+'</span><span class="pb"><i style="width:'+q2+'%"></i></span><span class="pq">'+q2+'%</span></div>'}).join('')+'</div></details>';
+  h+='<div class="qact"><button class="btn" type="button" id="dZero">Zerar estatísticas</button>'+(n-ok?'<button class="btn pri" type="button" id="dWrong">Refazer as '+(n-ok)+' que errei</button>':'')+'</div>';
+  return h;
+}
+
 /* ---------- aulas ---------- */
 const cur=()=>disc(st.d)||D[0];
 const nDone=d=>d.a.filter((_,i)=>st.done[k(d.id,i)]).length;
@@ -1379,14 +1649,17 @@ function renderAcct(){
   else if(WANT_SB){a.className='acct out';a.textContent='Entrar';a.removeAttribute('aria-label')}
   else{a.className='acct out';a.textContent='Criar conta';a.removeAttribute('aria-label')}
 }
-function renderAll(){renderAcct();renderHome();renderFeat();renderConc();aulas();renderCrono()}
-const VIEWS=['inicio','concursos','aulas','cronograma','edital'];
+function renderAll(){renderAcct();renderHome();renderFeat();renderConc();aulas();renderCrono();if(location.hash.slice(1) in QSUB){qList=null;renderQ()}}
+const VIEWS=['inicio','concursos','aulas','questoes','cronograma','edital'];
+const QSUB={questoes:'pr',simulado:'si',desempenho:'de'};
 let last='';
 function route(){
-  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+  const hh=location.hash.slice(1);if(QSUB[hh])qTab=QSUB[hh];
+  const v=QSUB[hh]?'questoes':VIEWS.includes(hh)?hh:'inicio';
   VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});
   document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+(v==='edital'?'concursos':v))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v==='cronograma')renderCrono();
+  if(v==='questoes')renderQ();
   if(v==='inicio'){renderHome();renderFeat()}
   const nv=v==='edital'?'concursos':v;
   if(v==='aulas'){chips();list();ring();markBtn()}
