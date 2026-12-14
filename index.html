@@ -105,6 +105,8 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 .blk div{flex:1}
 .blk small{display:block;color:var(--mute);font-size:13px}
 .blk em{font-style:normal;font-size:14px;color:var(--mute);flex:none}
+.blk.ok>div{color:var(--mute);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 60%,transparent)}
+.blk.ok i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
 .hero .today .sample,.sample{font-size:13px;color:var(--mute);opacity:1;margin:10px 0 0;max-width:none}
 .sec{padding-block:clamp(32px,5vw,56px)}
 .sh{display:flex;flex-direction:column;gap:16px;margin-bottom:22px}
@@ -767,7 +769,7 @@ function plan(){
   if(!prof)return null;
   const end=local(prof.prova),days=[];
   for(let d=new Date(today);d<end;d=addD(d,1))days.push(new Date(d));
-  const W={},alloc={},qs={};
+  const W={},alloc={},qs={},TD=isoL(today),hoje=[];
   const MS=matsOf(prof);
   MS.forEach(d=>{
     const af=(prof.af&&prof.af[d.id])||3;
@@ -775,13 +777,15 @@ function plan(){
     const m=Math.round((25+(6-af)*7)/5)*5;
     let t=d.a.map((a,i)=>({d:d.id,i,t:a[0],m,v:!!a[1]}));
     if(d.id==='red')for(let n=1;n<=3;n++)t.push({d:'red',i:'p'+n,t:'Escrever uma redação e revisar',m:60});
+    t.forEach(x=>{if(st.done[k(x.d,x.i)]===TD)hoje.push(x)});
     qs[d.id]=t.filter(x=>!st.done[k(x.d,x.i)]);
   });
   const ids=MS.map(d=>d.id),top=ids.filter(x=>x!=='red').sort((a,b)=>W[b]-W[a]);
   let rv=0;
   const out=days.map((dt,ix)=>({dt,cap:(prof.disp&&prof.disp[dt.getDay()])||0,b:[],rev:days.length>=3&&ix===days.length-1}));
+  if(out.length&&hoje.length){out[0].b.push(...hoje);hoje.forEach(x=>alloc[x.d]+=x.m)}
   for(const day of out){
-    let rem=day.cap;
+    let rem=day.cap-day.b.reduce((a,b)=>a+b.m,0);
     if(day.rev){
       const n=rem>=90?3:rem>=40?2:rem>=20?1:0;
       for(let j=0;j<n;j++){const m=j<n-1?Math.floor(rem/(n-j)/5)*5:rem;day.b.push({d:top[j],t:'Revisão de '+disc(top[j]).n,m,x:1});rem-=m}
@@ -950,7 +954,7 @@ function openConc(id){
   $('mBody').parentElement.scrollTop=0;setTimeout(()=>$('mClose').focus({preventScroll:true}),60);
 }
 
-function blkHTML(b){const d=disc(b.d);return '<div class="blk" style="--c:'+d.c+'"><i></i><div>'+esc(b.t)+'<small>'+esc(d.n)+'</small></div><em>'+hm(b.m)+'</em></div>'}
+function blkHTML(b){const d=disc(b.d),on=!b.x&&!!st.done[k(b.d,b.i)];return '<div class="blk'+(on?' ok':'')+'" style="--c:'+d.c+'"><i></i><div>'+esc(b.t)+'<small>'+esc(d.n)+'</small></div><em>'+hm(b.m)+'</em></div>'}
 function renderHome(){
   const p=plan();
   if(prof){
@@ -958,7 +962,7 @@ function renderHome(){
     const days=Math.round((local(prof.prova)-today)/864e5);
     $('hSub').textContent=days>1?'Faltam '+days+' dias para a prova de '+concOf(prof).o+'. Seu cronograma já separou o que estudar hoje.':days===1?'A prova é amanhã. Hoje é dia de revisão leve e descanso.':days===0?'Hoje é dia de prova. Boa sorte!':'A data da prova já passou. Atualize-a na sua conta.';
     const d0=p&&p.days[0];
-    const first=d0&&d0.b.find(b=>!b.x&&typeof b.i==='number');
+    const first=d0&&d0.b.find(b=>!b.x&&typeof b.i==='number'&&!st.done[k(b.d,b.i)]);
     $('hActs').innerHTML=(first?'<button class="btn w" type="button" id="goFirst">Começar a estudar</button>':'<a class="btn w" href="#aulas">Ir para as aulas</a>')+'<a class="btn g" href="#cronograma">Ver cronograma</a>';
     if(first)$('goFirst').onclick=()=>openLesson(first.d,first.i);
     $('hToday').innerHTML='<header><b>Hoje</b><span>'+(d0?hm(d0.b.reduce((a,b)=>a+b.m,0)):'')+'</span></header>'+(d0&&d0.b.length?d0.b.slice(0,5).map(blkHTML).join(''):'<p class="sample">'+(d0?'Dia livre no seu cronograma.':'Sem dias de estudo até a prova.')+'</p>');
@@ -1003,7 +1007,7 @@ function player(){
 }
 function ring(){const tot=D.reduce((s,d)=>s+d.a.length,0),n=D.reduce((s,d)=>s+nDone(d),0),c=2*Math.PI*27,p=n/tot;const fg=$('ringFg');fg.style.strokeDasharray=c;fg.style.strokeDashoffset=c*(1-p);$('ringTxt').textContent=Math.round(p*100)+'%'}
 function aulas(){aulasHead();chips();list();player();ring()}
-function toggle(dId,i){const key=k(dId,i);if(st.done[key])delete st.done[key];else st.done[key]=1;saveProg()}
+function toggle(dId,i){const key=k(dId,i);if(st.done[key])delete st.done[key];else st.done[key]=isoL(today);saveProg()}
 function openLesson(dId,i){st.d=dId;st.i=i;saveProg();aulas();if(location.hash!=='#aulas')location.hash='#aulas';else window.scrollTo({top:0})}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.dataset.d===st.d)return;st.d=b.dataset.d;st.i=0;saveProg();aulas();b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})});
 $('list').addEventListener('click',e=>{
@@ -1051,7 +1055,7 @@ function bindCrono(){
   if(c)c.onclick=()=>{showAll=true;renderCrono()};
 }
 $('crono').addEventListener('click',e=>{
-  const c=e.target.closest('[data-cd]');if(c){const i=c.dataset.ci;toggle(c.dataset.cd,/^\d+$/.test(i)?+i:i);const row=c.closest('.row2'),on=c.getAttribute('aria-pressed')!=='true';c.setAttribute('aria-pressed',on);c.querySelector('span').innerHTML=on?CHECK:'';row.classList.toggle('done',on);return}
+  const c=e.target.closest('[data-cd]');if(c){const i=c.dataset.ci;const ii=/^\d+$/.test(i)?+i:i;toggle(c.dataset.cd,ii);const y=scrollY;renderCrono();window.scrollTo({top:y,behavior:'instant'});if(st.done[k(c.dataset.cd,ii)])toast('Aula concluída');return}
   const o=e.target.closest('[data-od]');if(o)openLesson(o.dataset.od,+o.dataset.oi);
 });
 
