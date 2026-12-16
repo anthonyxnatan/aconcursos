@@ -979,7 +979,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261216133351';
+const APP_VERSION='20261216133833';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1050,6 +1050,7 @@ const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd
 const OWN='aconcursos-dono';
 const AUTH_HASH=/access_token=|error_description=|type=recovery/.test(location.hash)?location.hash:'';
 let SB=null,ME=null,WANT_SB=!IN_CLAUDE,sbReady=null;
+const nomeAcc=()=>ME?(ME.nome||ME.username):((prof&&prof.nome)||'Estudante');
 const USER_RE=/^[a-z0-9_.]{3,20}$/;
 function loadScript(src){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=()=>no(new Error('script'));document.head.append(x)})}
 function fresh(){return {done:{},d:'port',i:0,salvos:[]}}
@@ -1137,7 +1138,7 @@ async function submitAuth(){
       if(!id.includes('@')){const r=await SB.rpc('email_for_login',{u:id,pw});if(r.error){aErr(authErr(r.error));return}if(!r.data){aErr('Usuário ou senha incorretos.');return}email=r.data}
       const {data,error}=await SB.auth.signInWithPassword({email,password:pw});
       if(error){aErr(authErr(error));return}
-      await loadMe(data.user);closeModal();renderAll();toast('Olá, '+(prof&&prof.nome||ME.username)+'!');
+      await loadMe(data.user);closeModal();renderAll();toast('Olá, '+nomeAcc()+'!');
       if(AFTER==='sug'){AFTER='';openModal('sug')}else if(!prof)openModal('new',0);
     }else if(mode==='signup'){
       const u=$('aUser').value.trim().toLowerCase(),email=$('aEmail').value.trim(),pw=$('aPw').value;
@@ -1348,12 +1349,12 @@ function renderModal(){
   $('mStep').textContent=acc?'Sua conta':'Passo '+(step+1)+' de 3';
   let b='',f='';
   if(acc){
-    $('mTitle').textContent='Olá, '+(prof.nome||'');$('mSub').textContent='';
-    b='<div class="me"><span class="av">'+esc((prof.nome||'?').trim().charAt(0).toUpperCase())+'</span><div><b>'+esc(prof.nome)+'</b><span>'+(ME?'@'+esc(ME.username)+' · '+esc(ME.email):DB?'Conta ligada ao seu login do Claude':'Salvo neste navegador')+'</span></div></div><div class="menu"><button class="btn" type="button" data-go="0">Editar nome e data da prova</button><button class="btn" type="button" data-go="1">Ajustar horas de estudo</button><button class="btn" type="button" data-go="2">Ajustar afinidade com as matérias</button><button class="btn" type="button" data-pnew="1">Estudar para outro concurso</button>'+(Object.keys(PLANS).length>1?'<button class="btn del" type="button" id="rmPlan">'+(rmArm?'Toque de novo para remover':'Remover o plano de '+esc(concOf(prof).o))+'</button>':'')+(ME?'<button class="btn" type="button" id="out">Sair da conta</button>':'')+'<button class="btn del" type="button" id="del">'+(delArm?'Toque de novo para apagar tudo':'Apagar minha conta e progresso')+'</button></div>';
+    $('mTitle').textContent='Olá, '+nomeAcc();$('mSub').textContent='';
+    b='<div class="me"><span class="av">'+esc(nomeAcc().trim().charAt(0).toUpperCase())+'</span><div><b>'+esc(nomeAcc())+'</b><span>'+(ME?'@'+esc(ME.username)+' · '+esc(ME.email):DB?'Conta ligada ao seu login do Claude':'Salvo neste navegador')+'</span></div></div><div class="menu"><button class="btn" type="button" data-go="0">Editar data da prova</button><button class="btn" type="button" data-go="1">Ajustar horas de estudo</button><button class="btn" type="button" data-go="2">Ajustar afinidade com as matérias</button><button class="btn" type="button" data-pnew="1">Estudar para outro concurso</button>'+(Object.keys(PLANS).length>1?'<button class="btn del" type="button" id="rmPlan">'+(rmArm?'Toque de novo para remover':'Remover o plano de '+esc(concOf(prof).o))+'</button>':'')+(ME?'<button class="btn" type="button" id="out">Sair da conta</button>':'')+'<button class="btn del" type="button" id="del">'+(delArm?'Toque de novo para apagar tudo':'Apagar minha conta e progresso')+'</button></div>';
   }else if(step===0){
     $('mTitle').textContent=mode==='new'?(prof?'Novo concurso':SB?'Monte seu plano':'Crie sua conta'):'Seus dados';
     $('mSub').textContent='Leva um minuto. Com isso, o Aconcursos monta seu cronograma.';
-    b='<label class="fld"><span>Como você quer ser chamado?</span><input id="fNome" maxlength="40" autocomplete="given-name" value="'+esc(dr.nome)+'"></label><p class="err" id="fErr" hidden>Escreva seu nome para continuar.</p>'+(mode==='new'?'<label class="search ps"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pQ" type="search" placeholder="Buscar concurso, cargo ou banca" value="'+esc(pf.q||'')+'" aria-label="Buscar concurso"></label><div class="pf"><label class="sel"><span>Estado</span><select id="pUf">'+ufOptions(pf.uf,true)+'</select></label><label class="sel"><span>Nível</span><select id="pN"><option value="todos">Todos</option><option value="m"'+(pf.n==='m'?' selected':'')+'>Médio</option><option value="s"'+(pf.n==='s'?' selected':'')+'>Superior</option></select></label><label class="sel"><span>Concorrência</span><select id="pCc"><option value="">Qualquer</option>'+['baixo','medio','alto'].map(k=>'<option value="'+k+'"'+(pf.cc===k?' selected':'')+'>'+CCL[k][0]+'</option>').join('')+'</select></label><label class="sel"><span>Situação</span><select id="pSt"><option value="">Qualquer</option>'+ORDER.map(k=>'<option value="'+k+'"'+(pf.st===k?' selected':'')+'>'+ST[k][0]+'</option>').join('')+'</select></label></div>':'')+'<div class="fld"><span>Concurso'+(mode==='new'?' <em class="pc2">'+pList().length+' de '+CONC.length+'</em>':'')+'</span><input type="hidden" id="fConc" value="'+esc(normConc(dr.conc))+'"><div class="pick'+(mode==='new'?'':' one')+'" role="radiogroup" aria-label="Concurso">'+(mode==='new'?pList():[concOf(dr)]).map(pickCard).join('')+'</div>'+cargoHTML()+(mode==='new'?'':'<small>Para estudar outro concurso, use "+ Novo concurso". Cada um tem cronograma e progresso próprios.</small>')+'</div><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova||'')+'"><small id="fPd">'+(concOf(dr).pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.')+'</small></label><p class="err" id="fErr2" hidden>Escolha uma data de prova a partir de amanhã.</p><p class="hint">'+(ME?'Seu plano fica salvo na sua conta: entre de qualquer aparelho com seu usuário e senha.':DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' O plano usa as matérias com aulas no Aconcursos que caem nesse concurso.</p>';
+    b=(mode==='new'?'<label class="search ps"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pQ" type="search" placeholder="Buscar concurso, cargo ou banca" value="'+esc(pf.q||'')+'" aria-label="Buscar concurso"></label><div class="pf"><label class="sel"><span>Estado</span><select id="pUf">'+ufOptions(pf.uf,true)+'</select></label><label class="sel"><span>Nível</span><select id="pN"><option value="todos">Todos</option><option value="m"'+(pf.n==='m'?' selected':'')+'>Médio</option><option value="s"'+(pf.n==='s'?' selected':'')+'>Superior</option></select></label><label class="sel"><span>Concorrência</span><select id="pCc"><option value="">Qualquer</option>'+['baixo','medio','alto'].map(k=>'<option value="'+k+'"'+(pf.cc===k?' selected':'')+'>'+CCL[k][0]+'</option>').join('')+'</select></label><label class="sel"><span>Situação</span><select id="pSt"><option value="">Qualquer</option>'+ORDER.map(k=>'<option value="'+k+'"'+(pf.st===k?' selected':'')+'>'+ST[k][0]+'</option>').join('')+'</select></label></div>':'')+'<div class="fld"><span>Concurso'+(mode==='new'?' <em class="pc2">'+pList().length+' de '+CONC.length+'</em>':'')+'</span><input type="hidden" id="fConc" value="'+esc(normConc(dr.conc))+'"><div class="pick'+(mode==='new'?'':' one')+'" role="radiogroup" aria-label="Concurso">'+(mode==='new'?pList():[concOf(dr)]).map(pickCard).join('')+'</div>'+cargoHTML()+(mode==='new'?'':'<small>Para estudar outro concurso, use "+ Novo concurso". Cada um tem cronograma e progresso próprios.</small>')+'</div><label class="fld"><span>Data da prova</span><input id="fProva" type="date" value="'+esc(dr.prova||'')+'"><small id="fPd">'+(concOf(dr).pd?'Data oficial da prova.':'Ainda sem data oficial: use uma estimativa e ajuste depois.')+'</small></label><p class="err" id="fErr2" hidden>Escolha uma data de prova a partir de amanhã.</p><p class="hint">'+(ME?'Seu plano fica salvo na sua conta: entre de qualquer aparelho com seu usuário e senha.':DB?'Sua conta fica ligada ao seu login do Claude: entra de qualquer aparelho, sem senha.':'Seu perfil e seu progresso ficam salvos neste navegador.')+' O plano usa as matérias com aulas no Aconcursos que caem nesse concurso.</p>';
   }else if(step===1){
     $('mTitle').textContent='Quando você vai estudar?';
     $('mSub').textContent='Marque os dias e escolha o tempo. Dá para ajustar cada dia depois.';
@@ -1367,7 +1368,7 @@ function renderModal(){
   $('mBody').innerHTML=b;$('mFoot').innerHTML=f;
 }
 function grab(){
-  if(step===0){dr.nome=$('fNome').value.trim().slice(0,40);dr.conc=$('fConc').value;dr.prova=$('fProva').value||''}
+  if(step===0){dr.nome=nomeAcc();dr.conc=$('fConc').value;dr.prova=$('fProva').value||''}
 }
 $('modal').addEventListener('click',async e=>{
   if(e.target===$('modal')||e.target.closest('#mClose')){closeModal();return}
@@ -1406,7 +1407,6 @@ $('modal').addEventListener('click',async e=>{
   if(e.target.closest('#mBack')){grab();step--;renderModal();return}
   if(e.target.closest('#mNext')){
     grab();
-    if(step===0&&!dr.nome){$('fErr').hidden=false;$('fNome').focus();return}
     if(step===0&&!(dr.prova&&local(dr.prova)>today)){$('fErr2').hidden=false;$('fProva').focus();return}
     if(step===1&&!dispTot()){$('dErr').hidden=false;return}
     if(step<2&&mode==='new'){step++;renderModal();return}
@@ -2610,7 +2610,7 @@ $('tl').innerHTML=TL.map(t=>{const past=local(t[0])<today;let cls=past?'past':''
 /* ---------- conta no topo + rotas ---------- */
 function renderAcct(){
   const a=$('acct');
-  if(prof&&(!WANT_SB||ME)){a.className='acct';a.innerHTML='<span class="nm">'+esc(prof.nome)+'</span><span class="av">'+esc((prof.nome||'?').trim().charAt(0).toUpperCase())+'</span>';a.setAttribute('aria-label','Sua conta')}
+  if(prof&&(!WANT_SB||ME)){a.className='acct';a.innerHTML='<span class="nm">'+esc(nomeAcc())+'</span><span class="av">'+esc((nomeAcc()||'?').trim().charAt(0).toUpperCase())+'</span>';a.setAttribute('aria-label','Sua conta')}
   else if(ME){a.className='acct';a.innerHTML='<span class="nm">@'+esc(ME.username)+'</span><span class="av">'+esc((ME.username||'?').charAt(0).toUpperCase())+'</span>';a.setAttribute('aria-label','Sua conta')}
   else if(WANT_SB){a.className='acct out';a.textContent='Entrar';a.removeAttribute('aria-label')}
   else{a.className='acct out';a.textContent='Criar conta';a.removeAttribute('aria-label')}
