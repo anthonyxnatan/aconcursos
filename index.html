@@ -493,8 +493,17 @@ li.done .it{color:var(--mute)}
 .prm svg{width:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .prm span{display:none}
 .prm:hover{color:var(--ink)}
-.prm.arm{background:#e03131;color:#fff;padding:0 10px 0 8px}
-.prm.arm span{display:inline}
+@keyframes cfmIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.cfm{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgb(10 12 20/.5)}
+.cfmb{width:min(100%,420px);padding:24px;border-radius:22px;background:var(--bg);box-shadow:0 24px 60px -20px rgb(0 0 0/.5);animation:cfmIn .2s ease}
+.cfmi{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,#e03131 14%,transparent);color:#e03131}
+.cfmi svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cfmb h2{margin:14px 0 6px;font-size:20px}
+.cfmb p{margin:0;color:var(--mute);font-size:15px;line-height:1.5}.cfmb p b{color:var(--ink)}
+.cfma{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+.btn.danger{background:#e03131;border-color:#e03131;color:#fff}
+.btn.danger:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.cfmb{animation:none}}
 .pcard .pctop{padding-right:30px}
 .padd2{grid-template-columns:44px minmax(0,1fr);border-style:dashed;align-content:center;min-height:126px}
 .padd2 .plus{width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--acc);display:grid;place-items:center;font-size:26px;font-weight:500}
@@ -970,7 +979,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261216132107';
+const APP_VERSION='20261216133351';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1184,6 +1193,18 @@ function removePlan(id){
   saveProf();saveProg();renderAll();toast('Plano removido');
 }
 let rmT=0;
+function askRemove(id){
+  const c=concOf({conc:id}),pl=PLANS[id],done=((id===(prof&&prof.conc)?st.done:(PROG[id]||{}).done)||{}),n=Object.keys(done).length,back=document.activeElement;
+  const w=document.createElement('div');w.className='cfm';
+  w.innerHTML='<div class="cfmb" role="alertdialog" aria-modal="true" aria-labelledby="cfmT" aria-describedby="cfmD"><span class="cfmi"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><h2 id="cfmT">Remover '+esc(c.sg)+' do cronograma?</h2><p id="cfmD"><b>'+esc(c.o)+' · '+esc(cargoTxt(id))+'</b><br>O cronograma'+(n?' e o progresso desse plano ('+n+(n===1?' item concluído':' itens concluídos')+')':' desse plano')+' serão apagados. Isso não pode ser desfeito.</p><div class="cfma"><button class="btn" type="button" data-cfx>Cancelar</button><button class="btn danger" type="button" data-cfok disabled>Remover (5)</button></div></div>';
+  document.body.appendChild(w);document.body.style.overflow='hidden';
+  const ok=w.querySelector('[data-cfok]');let t=5;
+  const close=()=>{clearInterval(rmT);w.remove();document.body.style.overflow='';if(back&&back.focus)back.focus()};
+  rmT=setInterval(()=>{t--;if(t>0)ok.textContent='Remover ('+t+')';else{clearInterval(rmT);ok.disabled=false;ok.textContent='Remover plano';ok.focus()}},1000);
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-cfx]'))close();else if(e.target.closest('[data-cfok]')&&!ok.disabled){close();removePlan(id)}});
+  w.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  w.querySelector('[data-cfx]').focus();
+}
 function planBar(){
   const ids=Object.keys(PLANS);if(!prof)return '';
   const card=id=>{
@@ -1197,9 +1218,7 @@ function planBar(){
   return '<section class="plans2" aria-label="Seus concursos"><div class="p2h"><b>Seus concursos</b><span>'+ids.length+(ids.length===1?' plano':' planos')+' · toque para trocar</span></div><div class="prow">'+[prof.conc].concat(ids.filter(x=>x!==prof.conc)).map(card).join('')+'<button type="button" class="pcard padd2" data-pnew="1"><span class="plus">+</span><span><b>Novo concurso</b><small>Monte outro plano, com cronograma e progresso separados</small></span></button></div></section>';
 }
 document.addEventListener('click',e=>{
-  const rm=e.target.closest('[data-prm]');if(rm){
-    if(!rm.classList.contains('arm')){document.querySelectorAll('.prm.arm').forEach(x=>x.classList.remove('arm'));rm.classList.add('arm');toast('Toque de novo no X para remover. O progresso desse plano será apagado.');clearTimeout(rmT);rmT=setTimeout(()=>rm.classList.remove('arm'),4000);return}
-    clearTimeout(rmT);removePlan(rm.dataset.prm);return}
+  const rm=e.target.closest('[data-prm]');if(rm){askRemove(rm.dataset.prm);return}
   const sw=e.target.closest('[data-psw]');if(sw){switchPlan(sw.dataset.psw);return}
   if(e.target.closest('[data-pnew]')){startPlan();return}
 });
