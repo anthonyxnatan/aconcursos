@@ -97,12 +97,13 @@ begin
   );
 end $$;
 
-create or replace function public.painel_contas(lim int default 200)
-returns table (username text, nome text, criada timestamptz, ultimo_acesso timestamptz)
+drop function if exists public.painel_contas(int);
+create function public.painel_contas(lim int default 200)
+returns table (username text, nome text, email text, criada timestamptz, ultimo_acesso timestamptz)
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not public.is_admin() then raise exception 'negado'; end if;
-  return query select p.username, p.nome, p.created_at, a.last_sign_in_at
+  return query select p.username, p.nome, a.email::text, p.created_at, a.last_sign_in_at
     from public.profiles p join auth.users a on a.id = p.id
     order by p.created_at desc limit least(lim, 1000);
 end $$;
