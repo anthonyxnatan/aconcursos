@@ -979,7 +979,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261216134334';
+const APP_VERSION='20261216134351';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -2744,7 +2744,7 @@ function route(){
 }
 function ind(){const a=document.querySelector('#nav a[aria-current]'),i=$('ind');if(!a||!i||!a.offsetWidth)return;i.style.width=a.offsetWidth+'px';i.style.transform='translateX('+a.offsetLeft+'px)'}
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
-window.addEventListener('hashchange',()=>{if(!$('modal').hidden)closeModal();if(document.startViewTransition&&!RM.matches)document.startViewTransition(()=>{route()});else route()});
+window.addEventListener('hashchange',()=>{if(!$('modal').hidden)closeModal();if(document.startViewTransition&&!RM.matches){const vt=document.startViewTransition(()=>{route()});if(vt&&vt.finished)vt.finished.catch(()=>{});if(vt&&vt.ready)vt.ready.catch(()=>{})}else route()});
 window.addEventListener('resize',ind,{passive:true});
 window.addEventListener('scroll',()=>document.querySelector('.top').classList.toggle('scrolled',scrollY>8),{passive:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ind);
