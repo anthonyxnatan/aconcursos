@@ -5,6 +5,11 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aconcursos</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!--gh-only-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://upload.wikimedia.org https://i.ytimg.com; connect-src 'self' https://jrcnipjqkcocgpisaxnk.supabase.co wss://jrcnipjqkcocgpisaxnk.supabase.co; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script>if(window.top!==window.self){try{window.top.location.replace(window.location.href)}catch(e){document.documentElement.style.display='none'}}</script>
+<!--/gh-only-->
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233355ff'/%3E%3Cpath d='M20.5 48 32 16.5 43.5 48M25 37.5h14' fill='none' stroke='%23fff' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1041,7 +1046,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261216162320';
+const APP_VERSION='20261216163807';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1192,7 +1197,7 @@ function checkUser(){
   if(!u){m.className='';m.textContent='De 3 a 20 caracteres: letras, números, ponto ou _';return}
   if(!USER_RE.test(u)){m.className='bad';m.textContent=u.length<3?'Use pelo menos 3 caracteres.':'Use só letras sem acento, números, ponto ou _';return}
   m.className='';m.textContent='Conferindo…';const q=++uSeq;
-  uT=setTimeout(async()=>{const r=await SB.rpc('username_available',{u});if(q!==uSeq)return;if(r.error){m.textContent='';return}m.className=r.data?'good':'bad';m.textContent=r.data?'@'+u+' está livre':'@'+u+' já existe. Tente outro.'},350);
+  uT=setTimeout(async()=>{const r=await SB.rpc('username_available',{u});if(q!==uSeq)return;if(r.error){m.className='bad';m.textContent=/muitas_tentativas/.test(r.error.message||'')?'Muitas consultas seguidas. Espere um minuto.':'';return}m.className=r.data?'good':'bad';m.textContent=r.data?'@'+u+' está livre':'@'+u+' já existe. Tente outro.'},350);
 }
 async function submitAuth(){
   const go=$('aGo'),label=go.textContent;aErr('');
@@ -1402,9 +1407,12 @@ function renderFb(){
   $('mBody').querySelectorAll('[data-fbt]').forEach(b=>b.onclick=()=>{fbT=b.dataset.fbt;$('mBody').querySelectorAll('[data-fbt]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('fbForm').onsubmit=async e=>{e.preventDefault();aErr('');const m=$('fbMsg').value.trim(),go=$('aGo');
     if(m.length<3){aErr('Escreva a sua mensagem.');return}
+    let lastFb=0;try{lastFb=+localStorage.getItem('aconcursos-fb')||0}catch(e){}
+    if(Date.now()-lastFb<60000){aErr('Aguarde um minuto antes de enviar outro feedback.');return}
     go.disabled=true;go.textContent='Enviando…';
     const r=await SB.rpc('send_feedback',{t:fbT,m:m.slice(0,1000),pg:(location.hash.slice(1)||'inicio').slice(0,40),ct:$('fbCt')?$('fbCt').value.trim():''});
     if(r.error){go.disabled=false;go.textContent='Enviar feedback';aErr(/limite_feedback/.test(r.error.message||'')?'Muitos envios em pouco tempo. Tente mais tarde.':'Não deu para enviar agora. Confira sua internet.');return}
+    try{localStorage.setItem('aconcursos-fb',String(Date.now()))}catch(e){}
     closeModal();toast('Obrigado! Seu feedback foi enviado');};
   setTimeout(()=>$('fbMsg').focus(),50);
 }
