@@ -7,7 +7,7 @@
 <title>Aconcursos</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!--gh-only-->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://upload.wikimedia.org https://i.ytimg.com; connect-src 'self' https://jrcnipjqkcocgpisaxnk.supabase.co wss://jrcnipjqkcocgpisaxnk.supabase.co; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://upload.wikimedia.org https://i.ytimg.com; connect-src 'self' https://jrcnipjqkcocgpisaxnk.supabase.co wss://jrcnipjqkcocgpisaxnk.supabase.co; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.location.href)}catch(e){document.documentElement.style.display='none'}}</script>
 <!--/gh-only-->
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -646,6 +646,7 @@ li.done .it{color:var(--mute)}
 .simcmp{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--card);font-size:14px;line-height:1.5}.simcmp.up{background:color-mix(in srgb,var(--ok) 12%,var(--bg))}.simcmp.down{background:color-mix(in srgb,var(--warn) 10%,var(--bg))}
 @media(max-width:700px){.ckt{flex-direction:column}.ckw{width:100%;justify-content:space-between;height:80px}.ckw span{flex:1;width:auto}.ckn{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .chip.more{border-style:dashed;color:var(--mute)}
+.tsbox{min-height:66px;margin:4px 0 12px}
 .fbf[hidden]{display:none}
 .fbf{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--card);color:var(--ink)}.fbf span{font-weight:600}
 .lastsim{color:var(--mute);font-size:14px;margin-top:14px}
@@ -1046,7 +1047,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261216163807';
+const APP_VERSION='20261216164405';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1165,6 +1166,7 @@ function logVisit(){
 async function needSB(){if(sbReady)await sbReady;return !!SB}
 function authErr(e){
   const c=(e&&(e.code||''))+' '+(e&&e.message||'');
+  if(/captcha/i.test(c))return 'A verificação "não sou um robô" falhou ou expirou. Marque de novo e tente outra vez.';
   if(/user_already_exists|already registered|email_exists/i.test(c))return 'Esse e-mail já tem conta. Entre ou use "Esqueci minha senha".';
   if(/username|23505|duplicate/i.test(c))return 'Esse nome de usuário já está em uso. Tente outro.';
   if(/weak_password|at least/i.test(c))return 'Senha fraca. Use pelo menos 8 caracteres, misturando letras e números.';
@@ -1183,11 +1185,22 @@ const AUTH={
   forgot:()=>['Recuperar senha','Mandamos um link para você criar uma senha nova.','<label class="fld"><span>E-mail da conta</span><input id="aEmail" type="email" autocomplete="email" maxlength="120" required></label>','Enviar link','<button type="button" class="lk" data-m="login">Voltar para entrar</button>'],
   reset:()=>['Crie uma senha nova','Depois disso você já continua estudando.',pwField('aPw','Senha nova','new-password')+pwField('aPw2','Repita a senha nova','new-password'),'Salvar senha','']
 };
+/* "Não sou um robô" (Cloudflare Turnstile). A chave do site é pública; a chave secreta fica só no Supabase. */
+const TS_KEY='0x4AAAAAAGy4OgXOfSvy501c';
+let tsTok='',tsId=null,tsLoad=null;
+const needTS=()=>!!TS_KEY&&['login','signup','forgot'].includes(mode);
+function tsMount(){
+  tsTok='';tsId=null;const box=$('tsBox');if(!box)return;
+  if(!tsLoad)tsLoad=loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+  tsLoad.then(()=>{if(!$('tsBox'))return;tsId=turnstile.render('#tsBox',{sitekey:TS_KEY,language:'pt-br',theme:'auto',callback:t=>{tsTok=t;aErr('')},'expired-callback':()=>{tsTok=''},'error-callback':()=>{tsTok=''}})}).catch(()=>{tsLoad=null;box.textContent='Não deu para carregar a verificação. Confira a internet e recarregue a página.'});
+}
+function tsReset(){tsTok='';try{if(tsId!=null)turnstile.reset(tsId)}catch(e){}}
 function renderAuth(){
   const a=AUTH[mode]();
   $('mBars').innerHTML='';$('mStep').textContent='Sua conta';$('mTitle').textContent=a[0];$('mSub').textContent=a[1];
-  $('mBody').innerHTML='<form class="aform" id="aForm" novalidate><p class="err" id="aErr" role="alert" hidden></p>'+a[2]+'<button class="btn pri" type="submit" id="aGo">'+a[3]+'</button>'+(a[4]?'<div class="lnks">'+a[4]+'</div>':'')+'</form>';
+  $('mBody').innerHTML='<form class="aform" id="aForm" novalidate><p class="err" id="aErr" role="alert" hidden></p>'+a[2]+(needTS()?'<div id="tsBox" class="tsbox"></div>':'')+'<button class="btn pri" type="submit" id="aGo">'+a[3]+'</button>'+(a[4]?'<div class="lnks">'+a[4]+'</div>':'')+'</form>';
   $('mFoot').innerHTML='';
+  if(needTS())tsMount();
 }
 function aErr(msg){const e=$('aErr');if(!e)return;e.textContent=msg;e.hidden=!msg}
 let uT=0,uSeq=0;
@@ -1202,6 +1215,8 @@ function checkUser(){
 async function submitAuth(){
   const go=$('aGo'),label=go.textContent;aErr('');
   const busy=b=>{go.disabled=b;go.textContent=b?'Aguarde…':label};
+  if(needTS()&&!tsTok){aErr('Marque a verificação "não sou um robô" antes de continuar.');return}
+  const usedTS=needTS();
   busy(true);
   try{
     if(mode==='login'){
@@ -1209,7 +1224,7 @@ async function submitAuth(){
       if(!id||!pw){aErr('Preencha usuário e senha.');return}
       let email=id;
       if(!id.includes('@')){const r=await SB.rpc('email_for_login',{u:id,pw});if(r.error){aErr(authErr(r.error));return}if(!r.data){aErr('Usuário ou senha incorretos.');return}email=r.data}
-      const {data,error}=await SB.auth.signInWithPassword({email,password:pw});
+      const {data,error}=await SB.auth.signInWithPassword({email,password:pw,options:TS_KEY?{captchaToken:tsTok}:{}});
       if(error){aErr(authErr(error));return}
       await loadMe(data.user);closeModal();renderAll();toast('Olá, '+nomeAcc()+'!');
       if(AFTER==='sug'){AFTER='';openModal('sug')}else if(!prof)openModal('new',0);
@@ -1221,7 +1236,7 @@ async function submitAuth(){
       const av=await SB.rpc('username_available',{u});
       if(av.error){aErr(authErr(av.error));return}
       if(av.data===false){aErr('Esse nome de usuário já está em uso. Tente outro.');return}
-      const {data,error}=await SB.auth.signUp({email,password:pw,options:{data:{username:u,nome:prof&&prof.nome||''}}});
+      const {data,error}=await SB.auth.signUp({email,password:pw,options:Object.assign({data:{username:u,nome:prof&&prof.nome||''}},TS_KEY?{captchaToken:tsTok}:{})});
       if(error){aErr(authErr(error));return}
       if(!data.session){$('mBody').innerHTML='<p class="okm">Enviamos um link de confirmação para '+esc(email)+'. Abra o e-mail e depois entre aqui.</p>';return}
       await loadMe(data.user);renderAll();toast('Conta criada');
@@ -1229,7 +1244,7 @@ async function submitAuth(){
     }else if(mode==='forgot'){
       const email=$('aEmail').value.trim();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){aErr('Escreva o e-mail da sua conta.');return}
-      const {error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+      const {error}=await SB.auth.resetPasswordForEmail(email,Object.assign({redirectTo:location.origin+location.pathname},TS_KEY?{captchaToken:tsTok}:{}));
       if(error){aErr(authErr(error));return}
       $('mBody').innerHTML='<p class="okm">Pronto. Se esse e-mail tiver conta no Aconcursos, chega um link em alguns minutos. Olhe também a caixa de spam.</p><div class="lnks"><button type="button" class="lk" data-m="login">Voltar para entrar</button></div>';
     }else if(mode==='reset'){
@@ -1241,7 +1256,7 @@ async function submitAuth(){
       closeModal();toast('Senha nova salva');
     }
   }catch(e){console.warn('auth',e);aErr(authErr(e))}
-  finally{if(document.body.contains(go))busy(false)}
+  finally{if(document.body.contains(go))busy(false);if(usedTS)tsReset()}
 }
 async function logout(){
   try{await SB.auth.signOut({scope:'local'})}catch(e){}

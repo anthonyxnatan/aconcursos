@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Acesso</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://jrcnipjqkcocgpisaxnk.supabase.co wss://jrcnipjqkcocgpisaxnk.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://jrcnipjqkcocgpisaxnk.supabase.co wss://jrcnipjqkcocgpisaxnk.supabase.co; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <script>if(window.top!==window.self){document.documentElement.style.display='none'}</script>
 <link rel="icon" href="data:,">
 <style>
@@ -45,6 +45,7 @@ a{color:var(--acc)}
 <body>
 <div class="wrap" id="app"><p class="mute">Carregando…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script>
 {
 const SB=supabase.createClient('https://jrcnipjqkcocgpisaxnk.supabase.co','sb_publishable_cQLnuqey-PyBBM7kGaJlJg_A6U_XPnx',{auth:{persistSession:true,autoRefreshToken:true}});
@@ -52,13 +53,14 @@ const $=id=>document.getElementById(id),app=$('app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dt=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
 const TIPO={sugestao:'Sugestão',problema:'Problema',elogio:'Elogio',outro:'Outro'};
-let tab='contas',data={};
+let tab='contas',data={},tsTok='',tsId=null;const TS_KEY='0x4AAAAAAGy4OgXOfSvy501c';
+function tsMount(){const box=$('ts');if(!box)return;tsTok='';if(!window.turnstile){setTimeout(tsMount,300);return}tsId=turnstile.render(box,{sitekey:TS_KEY,language:'pt-br',theme:'auto',callback:t=>{tsTok=t},'expired-callback':()=>{tsTok=''}})}
 function login(msg){
-  app.innerHTML='<form class="login" id="f"><h1>Acesso</h1>'+(msg?'<p class="err">'+esc(msg)+'</p>':'')+'<label>Usuário<input id="u" autocomplete="username" autocapitalize="none" required></label><label>Senha<input id="p" type="password" autocomplete="current-password" required></label><button class="btn pri" id="go">Entrar</button></form>';
-  $('f').onsubmit=async e=>{e.preventDefault();const go=$('go');go.disabled=true;go.textContent='Entrando…';
+  app.innerHTML='<form class="login" id="f"><h1>Acesso</h1>'+(msg?'<p class="err">'+esc(msg)+'</p>':'')+'<label>Usuário<input id="u" autocomplete="username" autocapitalize="none" required></label><label>Senha<input id="p" type="password" autocomplete="current-password" required></label><div id="ts" style="min-height:66px"></div><button class="btn pri" id="go">Entrar</button></form>';tsMount();
+  $('f').onsubmit=async e=>{e.preventDefault();if(!tsTok){let er=$('f').querySelector('.err');if(!er){er=document.createElement('p');er.className='err';$('f').insertBefore(er,$('u').parentNode)}er.textContent='Marque a verificação "não sou um robô".';return}const go=$('go');go.disabled=true;go.textContent='Entrando…';
     try{const r=await SB.rpc('email_for_login',{u:$('u').value.trim().toLowerCase(),pw:$('p').value});
       if(r.error)throw r.error;if(!r.data){login('Usuário ou senha incorretos.');return}
-      const s=await SB.auth.signInWithPassword({email:r.data,password:$('p').value});if(s.error)throw s.error;
+      const s=await SB.auth.signInWithPassword({email:r.data,password:$('p').value,options:{captchaToken:tsTok}});if(s.error)throw s.error;
       check();
     }catch(err){login(/muitas_tentativas/.test(err.message||'')?'Muitas tentativas. Espere 15 minutos.':'Não deu para entrar agora.')}};
 }
