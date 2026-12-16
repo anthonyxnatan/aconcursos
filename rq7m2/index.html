@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Acesso</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1015);--card:light-dark(#f5f6f8,#171a22);--ink:light-dark(#11131a,#eef0f6);--mute:light-dark(#6b7080,#9399ab);--line:light-dark(#e8eaef,#252935);--acc:light-dark(#3355ff,#7d93ff);--ok:light-dark(#12a150,#3fd17f);--warn:light-dark(#b45309,#f5a524)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:22px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.btn{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:inherit;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.login{max-width:360px;margin:12vh auto 0;background:var(--card);border-radius:20px;padding:24px;display:grid;gap:12px}
+.login label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.login input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit}
+.err{color:#d6336c;font-size:14px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.cards div{background:var(--card);border-radius:16px;padding:12px 14px}
+.cards b{display:block;font-size:26px;line-height:1.1}
+.cards span{font-size:13px;color:var(--mute)}
+.chart{background:var(--card);border-radius:16px;padding:14px;margin-bottom:18px}
+.chart svg{width:100%;height:180px;display:block}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-bottom:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;padding:8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--card)}
+.new td{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.mute{color:var(--mute)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="mute">Carregando…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+{
+const SB=supabase.createClient('https://jrcnipjqkcocgpisaxnk.supabase.co','sb_publishable_cQLnuqey-PyBBM7kGaJlJg_A6U_XPnx',{auth:{persistSession:true,autoRefreshToken:true}});
+const $=id=>document.getElementById(id),app=$('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const TIPO={sugestao:'Sugestão',problema:'Problema',elogio:'Elogio',outro:'Outro'};
+let tab='contas',data={};
+function login(msg){
+  app.innerHTML='<form class="login" id="f"><h1>Acesso</h1>'+(msg?'<p class="err">'+esc(msg)+'</p>':'')+'<label>Usuário<input id="u" autocomplete="username" autocapitalize="none" required></label><label>Senha<input id="p" type="password" autocomplete="current-password" required></label><button class="btn pri" id="go">Entrar</button></form>';
+  $('f').onsubmit=async e=>{e.preventDefault();const go=$('go');go.disabled=true;go.textContent='Entrando…';
+    try{const r=await SB.rpc('email_for_login',{u:$('u').value.trim().toLowerCase(),pw:$('p').value});
+      if(r.error)throw r.error;if(!r.data){login('Usuário ou senha incorretos.');return}
+      const s=await SB.auth.signInWithPassword({email:r.data,password:$('p').value});if(s.error)throw s.error;
+      check();
+    }catch(err){login(/muitas_tentativas/.test(err.message||'')?'Muitas tentativas. Espere 15 minutos.':'Não deu para entrar agora.')}};
+}
+async function check(){
+  const {data:ss}=await SB.auth.getSession();if(!ss.session){login();return}
+  const r=await SB.rpc('is_admin');if(r.error||!r.data){login('Esta conta não tem acesso.');return}
+  load();
+}
+async function load(){
+  app.innerHTML='<p class="mute">Carregando dados…</p>';
+  const [a,b,c,d]=await Promise.all([SB.rpc('painel_resumo'),SB.rpc('painel_contas',{lim:500}),SB.rpc('painel_sugestoes',{lim:500}),SB.rpc('painel_feedback',{lim:500})]);
+  if(a.error){app.innerHTML='<p class="err">Erro ao carregar: '+esc(a.error.message)+'</p>';return}
+  data={r:a.data,contas:b.data||[],sug:c.data||[],fb:d.data||[]};render();
+}
+function chart(dias){
+  const W=900,H=180,n=dias.length,mx=Math.max(1,...dias.map(x=>x.visitas)),mc=Math.max(1,...dias.map(x=>x.contas)),bw=W/n;
+  const bars=dias.map((x,i)=>{const h=Math.round(x.visitas/mx*(H-30));return '<rect x="'+(i*bw+2)+'" y="'+(H-20-h)+'" width="'+(bw-4)+'" height="'+h+'" rx="3" fill="var(--acc)" opacity=".85"><title>'+x.d+': '+x.visitas+' visitantes, '+x.views+' visitas, '+x.contas+' contas</title></rect>'}).join('');
+  const pts=dias.map((x,i)=>(i*bw+bw/2)+','+(H-20-Math.round(x.contas/mc*(H-30)))).join(' ');
+  const lbl=dias.map((x,i)=>i%5===0||i===n-1?'<text x="'+(i*bw+bw/2)+'" y="'+(H-4)+'" font-size="11" text-anchor="middle" fill="var(--mute)">'+x.d.slice(8,10)+'/'+x.d.slice(5,7)+'</text>':'').join('');
+  return '<div class="chart"><div class="leg"><span><i style="background:var(--acc)"></i>Visitantes por dia</span><span><i style="background:var(--ok)"></i>Contas criadas por dia</span></div><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Visitantes e contas nos últimos 30 dias">'+bars+'<polyline points="'+pts+'" fill="none" stroke="var(--ok)" stroke-width="2.5"/>'+lbl+'</svg></div>';
+}
+function table(){
+  if(tab==='contas')return '<div class="scroll"><table class="tbl"><tr><th>Usuário</th><th>Nome</th><th>Conta criada</th><th>Último acesso</th></tr>'+data.contas.map(x=>'<tr><td>@'+esc(x.username)+'</td><td>'+esc(x.nome)+'</td><td>'+dt(x.criada)+'</td><td>'+dt(x.ultimo_acesso)+'</td></tr>').join('')+'</table></div>';
+  if(tab==='sug')return data.sug.length?'<div class="scroll"><table class="tbl"><tr><th>Data</th><th>Usuário</th><th>Aula</th><th>Sugestão</th></tr>'+data.sug.map(x=>'<tr><td>'+dt(x.criada)+'</td><td>'+(x.username?'@'+esc(x.username):'—')+'</td><td><b>'+esc(x.materia)+'</b><br>'+esc(x.assunto)+(x.video_atual?'<br><a href="https://www.youtube.com/watch?v='+esc(x.video_atual)+'" target="_blank" rel="noopener">vídeo atual</a>':'')+'</td><td>'+(x.video_sugerido?'<a href="'+esc(x.video_sugerido)+'" target="_blank" rel="noopener">vídeo sugerido</a><br>':'')+esc(x.motivo||'')+'</td></tr>').join('')+'</table></div>':'<p class="mute">Nenhuma sugestão de aula ainda.</p>';
+  return data.fb.length?'<div class="scroll"><table class="tbl"><tr><th>Data</th><th>Tipo</th><th>Mensagem</th><th>Quem</th><th></th></tr>'+data.fb.map(x=>'<tr class="'+(x.lido?'':'new')+'"><td>'+dt(x.criada)+'</td><td><span class="tag">'+esc(TIPO[x.tipo]||x.tipo)+'</span></td><td>'+esc(x.msg)+(x.pagina?'<br><span class="mute">Página: '+esc(x.pagina)+'</span>':'')+'</td><td>'+(x.username?'@'+esc(x.username):'Sem conta')+(x.contato?'<br>'+esc(x.contato):'')+'</td><td><button class="btn" data-lido="'+x.id+'" data-v="'+(!x.lido)+'">'+(x.lido?'Marcar como novo':'Marcar como lido')+'</button></td></tr>').join('')+'</table></div>':'<p class="mute">Nenhum feedback ainda.</p>';
+}
+function render(){
+  const r=data.r;
+  app.innerHTML='<div class="top"><h1>Visão geral</h1><div><button class="btn" id="rf">Atualizar</button> <button class="btn" id="out">Sair</button></div></div>'
+   +'<div class="cards"><div><b>'+r.contas+'</b><span>contas no total</span></div><div><b>'+r.contas7+'</b><span>contas novas em 7 dias</span></div><div><b>'+r.hoje+'</b><span>visitantes hoje ('+r.hojeViews+' visitas)</span></div><div><b>'+r.v7+'</b><span>visitantes em 7 dias</span></div><div><b>'+r.v30+'</b><span>visitantes em 30 dias</span></div><div><b>'+r.sugestoes+'</b><span>sugestões de aula</span></div><div><b>'+r.naoLidos+'</b><span>feedbacks não lidos de '+r.feedback+'</span></div></div>'
+   +chart(r.dias||[])
+   +'<div class="tabs" role="tablist">'+[['contas','Contas ('+data.contas.length+')'],['sug','Sugestões de aula ('+data.sug.length+')'],['fb','Feedback ('+data.fb.length+')']].map(t=>'<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>').join('')+'</div>'+table()
+   +'<p class="mute" style="margin-top:16px;font-size:13px">Visitante é um navegador anônimo por dia. Visitas contam cada vez que o site é aberto numa nova sessão.</p>';
+  $('rf').onclick=load;$('out').onclick=async()=>{await SB.auth.signOut();login()};
+  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+  app.querySelectorAll('[data-lido]').forEach(b=>b.onclick=async()=>{b.disabled=true;const v=b.dataset.v==='true',id=+b.dataset.lido;const r=await SB.rpc('painel_marcar_lido',{fid:id,v});if(!r.error){const f=data.fb.find(x=>x.id===id);if(f)f.lido=v;data.r.naoLidos+=v?-1:1;render()}else b.disabled=false});
+}
+check().catch(()=>login());
+}
+</script>
+</body>
+</html>
