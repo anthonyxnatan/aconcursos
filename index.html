@@ -488,6 +488,14 @@ li.done .it{color:var(--mute)}
 .pcp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-top:2px}
 .pcp .pb{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
 .pcp .pb i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.pwrap{position:relative;display:grid;scroll-snap-align:start}
+.prm{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:4px;height:28px;min-width:28px;padding:0 6px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,var(--bg));color:var(--mute);font:600 12px inherit;font-family:inherit;cursor:pointer;transition:background .15s,color .15s}
+.prm svg{width:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.prm span{display:none}
+.prm:hover{color:var(--ink)}
+.prm.arm{background:#e03131;color:#fff;padding:0 10px 0 8px}
+.prm.arm span{display:inline}
+.pcard .pctop{padding-right:30px}
 .padd2{grid-template-columns:44px minmax(0,1fr);border-style:dashed;align-content:center;min-height:126px}
 .padd2 .plus{width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--acc);display:grid;place-items:center;font-size:26px;font-weight:500}
 .padd2 b{display:block;color:var(--acc)}.padd2 small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
@@ -962,7 +970,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261216130332';
+const APP_VERSION='20261216132107';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1175,6 +1183,7 @@ function removePlan(id){
   if(prof&&prof.conc===id){const nome=prof.nome;prof=null;if(rest.length){prof=copy(PLANS[rest[0]]);prof.conc=rest[0];prof.nome=nome}const g=(prof&&PROG[prof.conc])||{};st={done:g.done||{},d:disc(g.d)?g.d:'port',i:+g.i||0,salvos:st.salvos||[]}}
   saveProf();saveProg();renderAll();toast('Plano removido');
 }
+let rmT=0;
 function planBar(){
   const ids=Object.keys(PLANS);if(!prof)return '';
   const card=id=>{
@@ -1183,11 +1192,14 @@ function planBar(){
     const pv=pl&&pl.prova?local(pl.prova):null,dd=pv?Math.round((pv-today)/864e5):null;
     const when=pv?(dd>1?'Prova em '+dName(pv)+' · faltam '+dd+' dias':dd===1?'Prova amanhã':dd===0?'Prova hoje':'Prova em '+dName(pv)+' · já passou'):'Sem data de prova';
     const s2=ST[c.s];
-    return '<button type="button" class="pcard'+(on?' on':'')+'" data-psw="'+id+'" aria-pressed="'+on+'"><span class="pcv">'+cover(c,'p')+'</span><span class="pci"><span class="pctop"><b>'+esc(c.o)+'</b>'+(on?'<em class="nowb">Estudando agora</em>':'')+'</span><small>'+esc(cargoTxt(id))+'</small><span class="pkt"><em class="st" style="--c:'+s2[1]+'">'+s2[0]+'</em><em class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital')+'</em></span><span class="pkw">'+CAL+esc(when)+'</span><span class="pcp"><span class="pb"><i style="width:'+pc+'%"></i></span><span>'+pc+'%</span></span></span></button>';
+    return '<div class="pwrap"><button type="button" class="pcard'+(on?' on':'')+'" data-psw="'+id+'" aria-pressed="'+on+'"><span class="pcv">'+cover(c,'p')+'</span><span class="pci"><span class="pctop"><b>'+esc(c.o)+'</b>'+(on?'<em class="nowb">Estudando agora</em>':'')+'</span><small>'+esc(cargoTxt(id))+'</small><span class="pkt"><em class="st" style="--c:'+s2[1]+'">'+s2[0]+'</em><em class="ed'+(c.e?' y':'')+'">'+(c.e?'Edital saiu':c.ult?'Sem edital novo':'Sem edital')+'</em></span><span class="pkw">'+CAL+esc(when)+'</span><span class="pcp"><span class="pb"><i style="width:'+pc+'%"></i></span><span>'+pc+'%</span></span></span></button><button type="button" class="prm" data-prm="'+id+'" aria-label="Remover '+esc(c.sg+' · '+cargoTxt(id))+' do cronograma" title="Remover do cronograma"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Remover?</span></button></div>';
   };
   return '<section class="plans2" aria-label="Seus concursos"><div class="p2h"><b>Seus concursos</b><span>'+ids.length+(ids.length===1?' plano':' planos')+' · toque para trocar</span></div><div class="prow">'+[prof.conc].concat(ids.filter(x=>x!==prof.conc)).map(card).join('')+'<button type="button" class="pcard padd2" data-pnew="1"><span class="plus">+</span><span><b>Novo concurso</b><small>Monte outro plano, com cronograma e progresso separados</small></span></button></div></section>';
 }
 document.addEventListener('click',e=>{
+  const rm=e.target.closest('[data-prm]');if(rm){
+    if(!rm.classList.contains('arm')){document.querySelectorAll('.prm.arm').forEach(x=>x.classList.remove('arm'));rm.classList.add('arm');toast('Toque de novo no X para remover. O progresso desse plano será apagado.');clearTimeout(rmT);rmT=setTimeout(()=>rm.classList.remove('arm'),4000);return}
+    clearTimeout(rmT);removePlan(rm.dataset.prm);return}
   const sw=e.target.closest('[data-psw]');if(sw){switchPlan(sw.dataset.psw);return}
   if(e.target.closest('[data-pnew]')){startPlan();return}
 });
@@ -2522,7 +2534,7 @@ function fimCurso(MS){
 function renderCrono(){
   if(!prof){
     const ex=[{d:'port',t:'Concordância verbal e nominal',m:45},{d:'dir',t:'Poderes administrativos',m:50},{d:'info',t:'Windows 10',m:30}];
-    $('crono').innerHTML='<div class="empty"><div><h1>Seu cronograma, do seu jeito</h1><p>Conte quanto tempo você tem em cada dia e como vai em cada matéria. O Aconcursos distribui as aulas até a data da prova.</p><ol><li>Matérias com mais questões e mais difíceis para você ganham mais tempo.</li><li>Aulas que você já concluiu saem do plano.</li><li>A véspera da prova fica para revisão.</li></ol><button class="btn pri" type="button" id="cNew">Criar conta e montar</button></div><div class="cal"><div class="today" style="box-shadow:none;padding:4px"><header><b>Segunda-feira</b><span>2h05</span></header>'+ex.map(blkHTML).join('')+'<p class="sample">Exemplo</p></div></div></div>';
+    $('crono').innerHTML='<div class="empty"><div><h1>Seu cronograma, do seu jeito</h1><p>Conte quanto tempo você tem em cada dia e como vai em cada matéria. O Aconcursos distribui as aulas até a data da prova.</p><ol><li>Matérias com mais questões e mais difíceis para você ganham mais tempo.</li><li>Aulas que você já concluiu saem do plano.</li><li>A véspera da prova fica para revisão.</li></ol><button class="btn pri" type="button" id="cNew">'+(ME||DB?'Montar meu cronograma':'Criar conta e montar')+'</button></div><div class="cal"><div class="today" style="box-shadow:none;padding:4px"><header><b>Segunda-feira</b><span>2h05</span></header>'+ex.map(blkHTML).join('')+'<p class="sample">Exemplo</p></div></div></div>';
     $('cNew').onclick=startPlan;return;
   }
   const p=plan(),wk=prof.disp.reduce((a,b)=>a+b,0);
