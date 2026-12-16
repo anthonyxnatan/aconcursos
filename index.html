@@ -597,6 +597,18 @@ li.done .it{color:var(--mute)}
 .simset .qk{margin:0}.simset .qk button{height:42px;min-width:56px}
 .siminfo{background:var(--card);border-radius:var(--r);padding:18px 20px;margin-bottom:18px}.siminfo p{margin:0}.siminfo ul{margin:8px 0 10px;padding-left:20px;color:var(--mute);line-height:1.6}.siminfo .avail{font-size:14px;font-weight:600}
 .btn.big{height:52px;padding:0 28px;font-size:16px}
+.pinfo{background:var(--card);border-radius:var(--r);padding:18px 20px;margin-bottom:18px}
+.pih{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.pih p{margin:0;color:var(--mute);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.pih b{display:block;font:700 19px "Plus Jakarta Sans",sans-serif;margin-top:2px}
+.pest{flex:none;font-size:12px;font-weight:700;color:var(--warn);border:1px solid currentColor;border-radius:99px;padding:3px 10px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.pchips span{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px}.pchips i{font-style:normal;font-size:12px;color:var(--mute);font-weight:500}
+.ptab{border-top:1px solid var(--line)}.ptr{display:grid;grid-template-columns:minmax(0,1fr) 72px 110px;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}.ptr span:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.ptr.pth{font-size:12px;color:var(--mute);font-weight:600}.ptr.pth span{font-weight:600}.ptr.off{color:var(--mute)}.ptr small{font-weight:500;color:var(--mute);font-size:12px}
+.psrc{margin:12px 0 0;font-size:13px;color:var(--mute);line-height:1.5}
+.ssz{margin-bottom:16px}.ssz>span{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}.szs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.szs button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}.szs button span{font-size:13px;color:var(--mute)}
+.szs button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card))}
+.spart{font:700 16px "Plus Jakarta Sans",sans-serif;margin:22px 0 10px;color:var(--mute)}.tmr.low{color:#d6336c!important}
+@media(max-width:560px){.ptr{grid-template-columns:minmax(0,1fr) 56px 92px}}
 .lastsim{color:var(--mute);font-size:14px;margin-top:14px}
 .simtop{position:sticky;top:72px;z-index:5;display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 16px;margin-bottom:14px}
 .simtop>div{flex:1;min-width:0}.simtop b{display:block}.simtop span{font-size:13px;color:var(--mute)}
@@ -979,7 +991,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261216135254';
+const APP_VERSION='20261216140647';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1875,6 +1887,69 @@ QB.push(
 {id:'w4',d:'red',s:[0],b:'avalia',q:'Em uma redação dissertativo-argumentativa, cada parágrafo de desenvolvimento deve, preferencialmente,',o:['repetir a introdução com outras palavras.','apresentar uma ideia central, explicá-la e sustentá-la com exemplo ou dado.','contar uma história pessoal do autor.','trazer apenas citações de autores famosos.','apresentar várias ideias sem relação entre si.'],c:1,e:'Cada parágrafo deve desenvolver um argumento: ideia central, explicação e comprovação.'}
 );
 
+QB.push(
+// ---------- Língua Portuguesa (lote 5) ----------
+{id:'p53',d:'port',s:[5],b:'cebraspe',q:'Em "Os servidores, que participaram do curso, receberam certificado", a retirada das vírgulas alteraria o sentido do período.',o:CE,c:0,e:'Certo. Com vírgulas, a oração é explicativa (todos os servidores participaram). Sem elas, vira restritiva (só os que participaram receberam).'},
+{id:'p54',d:'port',s:[6],b:'quadrix',q:'Na frase "Haviam muitos processos pendentes no setor", a concordância verbal está de acordo com a norma-padrão.',o:CE,c:1,e:'Errado. O verbo haver no sentido de existir é impessoal e fica no singular: "Havia muitos processos".'},
+{id:'p55',d:'port',s:[8],b:'cebraspe',q:'Em "Refiro-me àquela proposta enviada ontem", o acento grave indica a fusão da preposição "a" com o pronome demonstrativo "aquela".',o:CE,c:0,e:'Certo. Quem se refere, refere-se a algo. A preposição "a" se junta ao "a" inicial de "aquela".'},
+{id:'p56',d:'port',s:[3],b:'quadrix',q:'No trecho "Embora o prazo fosse curto, a equipe concluiu o relatório", a conjunção "Embora" poderia ser substituída por "Porque" sem prejuízo do sentido original.',o:CE,c:1,e:'Errado. "Embora" é concessiva (ideia de contraste). "Porque" é causal e mudaria o sentido.'},
+{id:'p57',d:'port',s:[4],b:'cebraspe',q:'Em "Entregaram-lhe os documentos", o pronome "lhe" exerce a função de objeto indireto.',o:CE,c:0,e:'Certo. Quem entrega, entrega algo (os documentos, objeto direto) a alguém (lhe, objeto indireto).'},
+{id:'p58',d:'port',s:[2],b:'quadrix',q:'A palavra "saúde" recebe acento gráfico porque o "u" tônico forma hiato com a vogal anterior.',o:CE,c:0,e:'Certo. O "i" e o "u" tônicos que formam hiato com a vogal anterior, sozinhos na sílaba, são acentuados: sa-ú-de.'},
+{id:'p59',d:'port',s:[4],b:'cebraspe',q:'No período "O diretor pediu que todos chegassem cedo", a oração "que todos chegassem cedo" classifica-se como subordinada adverbial.',o:CE,c:1,e:'Errado. Ela completa o verbo "pediu" (pediu isso), então é subordinada substantiva objetiva direta.'},
+{id:'p60',d:'port',s:[9],b:'quadrix',q:'Em "Não se esqueça de assinar o termo", a próclise é obrigatória em razão da palavra negativa "Não".',o:CE,c:0,e:'Certo. Palavras negativas atraem o pronome para antes do verbo.'},
+{id:'p61',d:'port',s:[11],b:'cebraspe',q:'A substituição de "À medida que" por "Na medida em que" no período "À medida que os processos chegam, são registrados" manteria o sentido original.',o:CE,c:1,e:'Errado. "À medida que" indica proporção. "Na medida em que" indica causa. O sentido mudaria.'},
+{id:'p62',d:'port',s:[6],b:'quadrix',q:'Em "Os relatórios estão anexos ao processo", o adjetivo "anexos" concorda corretamente com o substantivo "relatórios".',o:CE,c:0,e:'Certo. "Anexo" é adjetivo e concorda em gênero e número com o termo a que se refere.'},
+{id:'p63',d:'port',s:[6],b:'vunesp',q:'Assinale a alternativa em que a concordância verbal está de acordo com a norma-padrão.',o:['Fazem dois anos que ele trabalha aqui.','Houveram muitas reclamações no mês passado.','Faz dois anos que ele trabalha aqui.','Existe muitas dúvidas sobre o edital.','Aluga-se salas comerciais.'],c:2,e:'O verbo fazer indicando tempo decorrido é impessoal e fica no singular: "Faz dois anos". Nas outras: "Houve", "Existem", "Alugam-se".'},
+{id:'p64',d:'port',s:[8],b:'vunesp',q:'O acento indicativo de crase está empregado corretamente em:',o:['Ele foi à pé até o fórum.','Entreguei o ofício à diretora.','Começou à chover forte.','Refiro-me à você.','Ficaram frente à frente.'],c:1,e:'Entrega-se algo a alguém, e "a diretora" pede artigo: "à diretora". Não há crase antes de palavra masculina, de verbo, de pronome de tratamento como "você" nem em expressões com palavras repetidas.'},
+{id:'p65',d:'port',s:[4],b:'cesgranrio',q:'Em "O gerente, cujo relatório foi aprovado, viajou ontem", o pronome relativo "cujo" estabelece relação de',o:['tempo.','posse.','lugar.','causa.','modo.'],c:1,e:'"Cujo" indica posse: o relatório é do gerente.'},
+// ---------- Informática (lote 5) ----------
+{id:'i47',d:'info',s:[3],b:'cebraspe',q:'No Microsoft Excel, a fórmula =SOMA(A1:A3) soma os valores das células A1, A2 e A3.',o:CE,c:0,e:'Certo. Os dois-pontos indicam um intervalo, de A1 até A3.'},
+{id:'i48',d:'info',s:[11],b:'quadrix',q:'O firewall tem como principal função remover vírus de arquivos já infectados no computador.',o:CE,c:1,e:'Errado. O firewall controla o tráfego de rede que entra e sai. Quem detecta e remove vírus é o antivírus.'},
+{id:'i49',d:'info',s:[5],b:'cebraspe',q:'Na navegação anônima do Google Chrome, o histórico não fica salvo no computador, mas os sites visitados e o provedor de internet ainda podem ver a atividade.',o:CE,c:0,e:'Certo. O modo anônimo só evita que o histórico, os cookies e os dados de formulários fiquem salvos no próprio aparelho.'},
+{id:'i50',d:'info',s:[1],b:'vunesp',q:'No Windows 10, em sua configuração padrão, o atalho de teclado que copia o item selecionado é',o:['Ctrl + V','Ctrl + X','Ctrl + Z','Ctrl + C','Ctrl + A'],c:3,e:'Ctrl + C copia. Ctrl + V cola, Ctrl + X recorta, Ctrl + Z desfaz e Ctrl + A seleciona tudo.'},
+{id:'i51',d:'info',s:[9],b:'cesgranrio',q:'Um cliente recebe uma mensagem que se passa pelo banco e pede que ele confirme a senha em um link. Esse golpe é chamado de',o:['backup.','criptografia.','phishing.','cookie.','firewall.'],c:2,e:'Phishing é o golpe que imita uma instituição confiável para roubar senhas e dados.'},
+// ---------- Direito Administrativo (lote 5) ----------
+{id:'d35',d:'dir',s:[1],b:'cebraspe',q:'As autarquias são pessoas jurídicas de direito público criadas por lei específica.',o:CE,c:0,e:'Certo. A Constituição (art. 37, XIX) exige lei específica para criar autarquia.'},
+{id:'d36',d:'dir',s:[3],b:'quadrix',q:'O poder disciplinar permite à Administração punir particulares que não possuem vínculo especial com ela.',o:CE,c:1,e:'Errado. O poder disciplinar alcança servidores e quem tem vínculo especial (como contratados). Para particulares em geral, a Administração usa o poder de polícia.'},
+{id:'d37',d:'dir',s:[6],b:'cebraspe',q:'A responsabilidade civil do Estado pelos danos que seus agentes causarem a terceiros é, em regra, objetiva, assegurado o direito de regresso contra o agente nos casos de dolo ou culpa.',o:CE,c:0,e:'Certo. É o que diz o art. 37, § 6º, da Constituição (teoria do risco administrativo).'},
+{id:'d38',d:'dir',s:[5],b:'quadrix',q:'A possibilidade de a Administração anular os próprios atos quando ilegais, sem precisar recorrer ao Judiciário, decorre do princípio da autotutela.',o:CE,c:0,e:'Certo. Pela autotutela, a Administração anula atos ilegais e pode revogar os inconvenientes ou inoportunos.'},
+{id:'d39',d:'dir',s:[3],b:'cebraspe',q:'Ocorre desvio de finalidade quando o agente público atua fora dos limites de sua competência.',o:CE,c:1,e:'Errado. Atuar fora da competência é excesso de poder. Desvio de finalidade é agir dentro da competência, mas para um fim diferente do interesse público.'},
+{id:'d40',d:'dir',s:[1],b:'quadrix',q:'Empresas públicas e sociedades de economia mista integram a Administração indireta e são pessoas jurídicas de direito privado.',o:CE,c:0,e:'Certo. Elas são estatais com personalidade de direito privado e fazem parte da Administração indireta.'},
+{id:'d41',d:'dir',s:[3],b:'vunesp',q:'O poder que permite à Administração condicionar e limitar o exercício de direitos individuais em benefício do interesse coletivo, como ocorre na fiscalização sanitária, é o poder',o:['hierárquico.','disciplinar.','de polícia.','regulamentar.','vinculado.'],c:2,e:'Poder de polícia é o que limita a liberdade e a propriedade em favor do interesse público, como em fiscalizações e licenças.'},
+{id:'d42',d:'dir',s:[7],b:'cesgranrio',q:'Pela Lei nº 14.133/2021, quando a competição é inviável, como na compra de um produto que só pode ser fornecido por um fornecedor exclusivo, ocorre',o:['dispensa de licitação.','licitação na modalidade leilão.','pregão obrigatório.','inexigibilidade de licitação.','concorrência obrigatória.'],c:3,e:'Inexigibilidade é quando não há como competir (art. 74). Na dispensa, a competição seria possível, mas a lei permite não licitar.'},
+{id:'d43',d:'dir',s:[1],b:'vunesp',q:'Autarquias, fundações públicas, empresas públicas e sociedades de economia mista compõem',o:['a Administração indireta.','a Administração direta.','o Poder Legislativo.','os entes federativos.','os serviços sociais autônomos.'],c:0,e:'Essas quatro entidades formam a Administração indireta. A direta é formada pelos entes (União, estados, DF e municípios) e seus órgãos.'},
+{id:'d44',d:'dir',s:[0],b:'vunesp',q:'O princípio que obriga a Administração a divulgar seus atos, ressalvados os casos de sigilo previstos em lei, é o princípio da',o:['legalidade.','impessoalidade.','moralidade.','eficiência.','publicidade.'],c:4,e:'Publicidade é a transparência dos atos administrativos (art. 37 da Constituição).'},
+{id:'d45',d:'dir',s:[6],b:'cesgranrio',q:'Em regra, a responsabilidade civil do Estado brasileiro pelos danos causados por seus agentes adota a teoria',o:['da irresponsabilidade do Estado.','do risco administrativo.','civilista, que exige culpa do agente.','do risco integral, sem excludentes.','da culpa exclusiva do serviço.'],c:1,e:'A teoria do risco administrativo dispensa provar culpa, mas admite excludentes, como a culpa exclusiva da vítima.'},
+// ---------- Noções de Administração (lote 5) ----------
+{id:'n24',d:'nadm',s:[0],b:'cebraspe',q:'A departamentalização funcional agrupa as atividades de acordo com a especialidade, como finanças, pessoal e compras.',o:CE,c:0,e:'Certo. É o critério mais comum: cada departamento reúne uma função da organização.'},
+{id:'n25',d:'nadm',s:[1],b:'quadrix',q:'No processo administrativo, a função controle consiste em definir os objetivos e escolher os meios para alcançá-los.',o:CE,c:1,e:'Errado. Definir objetivos e meios é planejamento. Controle é medir os resultados e corrigir os desvios.'},
+{id:'n26',d:'nadm',s:[3],b:'cebraspe',q:'O ciclo PDCA, usado na melhoria contínua, é composto pelas etapas planejar, executar, verificar e agir.',o:CE,c:0,e:'Certo. Plan, Do, Check e Act.'},
+{id:'n27',d:'nadm',s:[0],b:'quadrix',q:'Na estrutura matricial, o funcionário pode se reportar a dois superiores ao mesmo tempo: o gerente funcional e o gerente de projeto.',o:CE,c:0,e:'Certo. A dupla subordinação é a marca da estrutura matricial.'},
+{id:'n28',d:'nadm',s:[4],b:'cebraspe',q:'Um projeto caracteriza-se por ser um esforço contínuo e repetitivo, sem início nem término definidos.',o:CE,c:1,e:'Errado. Projeto é temporário (tem início e fim) e gera um resultado único. O trabalho contínuo e repetitivo é a operação.'},
+{id:'n29',d:'nadm',s:[2],b:'quadrix',q:'Na gestão de processos, o mapeamento serve para conhecer como o trabalho é feito hoje e identificar gargalos e retrabalho.',o:CE,c:0,e:'Certo. O mapeamento do processo atual ("as is") é a base para propor melhorias.'},
+{id:'n30',d:'nadm',s:[0],b:'cebraspe',q:'A amplitude de controle refere-se ao número de níveis hierárquicos existentes na organização.',o:CE,c:1,e:'Errado. Amplitude de controle é o número de subordinados de um chefe. O número de níveis é a profundidade da hierarquia.'},
+// ---------- Gestão de Pessoas (lote 5) ----------
+{id:'g21',d:'pes',s:[2],b:'cebraspe',q:'Segundo a teoria de Herzberg, salário e condições de trabalho são fatores higiênicos, que evitam a insatisfação, mas não geram motivação por si sós.',o:CE,c:0,e:'Certo. Para Herzberg, a motivação vem dos fatores motivacionais, como reconhecimento, responsabilidade e o próprio trabalho.'},
+{id:'g22',d:'pes',s:[3],b:'quadrix',q:'Na liderança autocrática, as decisões são tomadas em grupo, com ampla participação dos liderados.',o:CE,c:1,e:'Errado. Decisão em grupo é marca da liderança democrática. Na autocrática, o líder decide sozinho.'},
+{id:'g23',d:'pes',s:[1],b:'cebraspe',q:'Recrutamento e seleção são sinônimos, pois ambos se referem à escolha final do candidato.',o:CE,c:1,e:'Errado. O recrutamento atrai candidatos. A seleção escolhe, entre eles, o mais adequado.'},
+// ---------- Atendimento ao Público (lote 5) ----------
+{id:'t15',d:'atd',s:[3],b:'cebraspe',q:'No atendimento ao público, a escuta ativa inclui deixar o cidadão concluir sua fala antes de responder.',o:CE,c:0,e:'Certo. Escutar sem interromper e confirmar o que entendeu são partes da escuta ativa.'},
+{id:'t16',d:'atd',s:[2],b:'quadrix',q:'Ao atender um cidadão irritado, o servidor deve responder no mesmo tom de voz, para demonstrar firmeza.',o:CE,c:1,e:'Errado. O servidor deve manter a calma e o tom cordial, o que ajuda a reduzir a tensão.'},
+{id:'t17',d:'atd',s:[3],b:'cebraspe',q:'O uso de jargões técnicos e siglas internas facilita a compreensão do usuário do serviço público.',o:CE,c:1,e:'Errado. Termos técnicos que o cidadão não conhece são ruído. A linguagem deve ser simples e clara.'},
+{id:'t18',d:'atd',s:[1],b:'quadrix',q:'Em uma equipe de trabalho, a divergência de ideias pode ser produtiva quando é tratada com respeito e com foco no problema.',o:CE,c:0,e:'Certo. O conflito de ideias bem conduzido melhora as decisões. O problema é o conflito pessoal.'},
+{id:'t19',d:'atd',s:[0],b:'cebraspe',q:'A qualidade do atendimento é avaliada apenas pela rapidez com que o serviço é prestado.',o:CE,c:1,e:'Errado. Rapidez conta, mas a qualidade também envolve cortesia, clareza, resolução do problema e respeito.'},
+{id:'t20',d:'atd',s:[0],b:'cesgranrio',q:'Um cliente chega à agência reclamando de uma cobrança que não reconhece. A conduta mais adequada do atendente é',o:['pedir que ele volte outro dia, quando o gerente estiver presente.','dizer que o problema é do sistema e que nada pode ser feito.','ouvir o relato, registrar os dados e explicar os próximos passos e o prazo de resposta.','encaminhá-lo direto à ouvidoria, sem ouvir o caso.','oferecer um produto novo para compensar o transtorno.'],c:2,e:'Ouvir, registrar e dar um retorno claro, com prazo, é o caminho para resolver a reclamação.'},
+{id:'t21',d:'atd',s:[3],b:'vunesp',q:'No processo de comunicação, o feedback é',o:['o retorno do receptor ao emissor, que permite verificar se a mensagem foi compreendida.','a mensagem inicial enviada pelo emissor.','o ruído que atrapalha a mensagem.','o canal usado para transmitir a mensagem.','o código em que a mensagem é escrita.'],c:0,e:'Feedback é a resposta do receptor, que fecha o ciclo da comunicação.'},
+{id:'t22',d:'atd',s:[0],b:'cesgranrio',q:'Em uma negociação com um cliente, a postura conhecida como "ganha-ganha" busca',o:['vencer a negociação a qualquer custo.','ceder em todos os pontos para agradar o cliente.','adiar a decisão indefinidamente.','um acordo em que as duas partes tenham seus interesses principais atendidos.','impor as condições da empresa sem discussão.'],c:3,e:'No ganha-ganha, as duas partes saem satisfeitas, o que fortalece a relação.'},
+{id:'t23',d:'atd',s:[2],b:'vunesp',q:'No atendimento telefônico, é recomendável',o:['atender sem se identificar.','colocar o cidadão em espera sem avisar.','encerrar a ligação antes de o cidadão terminar.','falar enquanto se alimenta.','identificar-se e identificar o setor logo no início da ligação.'],c:4,e:'A identificação no início orienta quem liga e transmite profissionalismo.'},
+{id:'t24',d:'atd',s:[3],b:'cesgranrio',q:'Um atendente percebe que o cliente tem dificuldade para entender o que é taxa de juros. A melhor atitude é',o:['repetir a explicação com as mesmas palavras, mais alto.','explicar com linguagem simples e um exemplo concreto, conferindo se ele entendeu.','entregar o contrato e pedir que leia em casa.','dizer que esse detalhe não é importante.','chamar o próximo cliente da fila.'],c:1,e:'Adaptar a linguagem ao cliente e confirmar o entendimento é comunicação eficaz.'},
+{id:'t25',d:'atd',s:[1],b:'vunesp',q:'Sobre o trabalho em equipe, assinale a alternativa correta.',o:['Em uma equipe eficaz, cada membro trabalha isolado e não compartilha informações.','Os conflitos devem ser sempre escondidos do líder.','O sucesso da equipe depende apenas do líder.','Objetivos comuns, comunicação aberta e confiança favorecem o desempenho da equipe.','Equipes não precisam de metas definidas.'],c:3,e:'Objetivo comum, comunicação e confiança são a base de uma equipe que funciona.'},
+{id:'t26',d:'atd',s:[0],b:'cesgranrio',q:'Na venda consultiva, o profissional',o:['investiga as necessidades do cliente antes de recomendar uma solução adequada.','oferece o produto que dá maior comissão, sem perguntar nada.','evita fazer perguntas para não incomodar o cliente.','promete benefícios que o produto não oferece.','encerra o atendimento quando o cliente hesita.'],c:0,e:'A venda consultiva parte das necessidades do cliente, e não do produto.'},
+{id:'t27',d:'atd',s:[3],b:'vunesp',q:'Constitui ruído na comunicação com o cidadão:',o:['o uso de linguagem clara.','o ambiente silencioso.','a confirmação do entendimento.','o excesso de termos técnicos que o cidadão não conhece.','o contato visual.'],c:3,e:'Ruído é tudo o que atrapalha a mensagem, como termos que o receptor não entende.'},
+{id:'t28',d:'atd',s:[2],b:'cesgranrio',q:'Um cliente insatisfeito publica uma reclamação na rede social da empresa. A resposta mais adequada é',o:['apagar o comentário.','responder com ironia.','ignorar a publicação.','expor os dados do cliente para provar que ele está errado.','responder com cordialidade, reconhecer o problema e indicar um canal para resolvê-lo.'],c:4,e:'Responder com respeito e levar o caso a um canal privado resolve o problema e protege os dados do cliente.'},
+{id:'t29',d:'atd',s:[2],b:'vunesp',q:'Constitui postura profissional adequada no atendimento ao público:',o:['dar mais atenção aos conhecidos.','usar o celular pessoal durante o atendimento.','dar a todos tratamento cortês e igualitário, respeitando a ordem e as prioridades legais.','comentar problemas pessoais com o cidadão.','prometer o que não pode cumprir.'],c:2,e:'Impessoalidade e cortesia, com respeito às prioridades legais (idosos, gestantes, pessoas com deficiência).'}
+);
+
 /* Provas anteriores: links para as provas originais, com crédito à banca. o = arquivo no site oficial (banca/órgão); a = arquivo em site de terceiros */
 const PROVAS={
  ufba:[['UFSBA 2025 · Assistente em Administração','IDECAN','https://arquivos.qconcursos.com/prova/arquivo_prova/138016/idecan-2025-ufsba-assistente-em-administracao-prova.pdf','a','Mesmo cargo e a banca do último concurso da UFBA (2022)'],
@@ -2436,8 +2511,8 @@ Object.assign(TX,{
 });
 
 /* ---------- questões: praticar, simulado e desempenho ---------- */
-const BANCAS={cebraspe:'Cebraspe',fgv:'FGV',avalia:'Instituto Avalia',aocp:'Instituto AOCP',quadrix:'Quadrix',idib:'IDIB',cesgranrio:'Cesgranrio'};
-const CBANCA={ufba:'avalia',ifg:'aocp',angra:'idib',confef:'quadrix',cgu:'cebraspe',rfb:'fgv',bacen:'fgv',petro:'cesgranrio',caixa:'cesgranrio'};
+const BANCAS={cebraspe:'Cebraspe',fgv:'FGV',avalia:'Instituto Avalia',aocp:'Instituto AOCP',quadrix:'Quadrix',idib:'IDIB',cesgranrio:'Cesgranrio',vunesp:'Vunesp'};
+const CBANCA={ufba:'avalia',ifg:'aocp',angra:'idib',confef:'quadrix',cgu:'cebraspe',rfb:'fgv',bacen:'fgv',petro:'cesgranrio',caixa:'cesgranrio',bb:'cesgranrio',pmsp:'vunesp',trf3:'vunesp'};
 const LET='ABCDE';
 // embaralha as alternativas de forma fixa por questão (o gabarito não fica sempre na mesma letra)
 QB.forEach(q=>{if(q.o===CE)return;let h=0;for(const ch of q.id+'aconcursos')h=(h*31+ch.charCodeAt(0))>>>0;const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}const right=q.o[q.c];q.o=idx.map(i=>q.o[i]);q.c=q.o.indexOf(right)});
@@ -2498,61 +2573,120 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#dZero')){if(!zArm){zArm=true;e.target.closest('#dZero').textContent='Toque de novo para zerar';return}QS={r:{},sims:[]};zArm=false;saveProg();renderQ();toast('Estatísticas zeradas');return}
 });
 // ---------- simulado ----------
-function simPick(cid,n){
-  const c=concOf({conc:cid}),b=CBANCA[c.id];
-  const ms=matsOf({conc:cid}).map(d=>d.id).filter(d=>QB.some(q=>q.d===d));
-  const w=ms.map(d=>Q[d]||4),tw=w.reduce((a,x)=>a+x,0);
-  let al=ms.map((d,i)=>Math.floor(n*w[i]/tw));
-  const rest=ms.map((d,i)=>[n*w[i]/tw-al[i],i]).sort((x,y)=>y[0]-x[0]);
-  for(let k2=0;al.reduce((a,x)=>a+x,0)<n&&k2<rest.length;k2++)al[rest[k2][1]]++;
-  const out=[];
-  ms.forEach((d,i)=>{
-    const pool=QB.filter(q=>q.d===d).map(q=>({q,sc:(q.b===b?2:0)+(QS.r[q.id]?0:1)+Math.random()})).sort((x,y)=>y.sc-x.sc);
-    pool.slice(0,al[i]).forEach(x=>out.push(x.q.id));
-  });
-  if(out.length<n){QB.filter(q=>ms.includes(q.d)&&!out.includes(q.id)).slice(0,n-out.length).forEach(q=>out.push(q.id))}
-  return out;
+/* Estrutura das provas para os simulados. f: me5 (5 alternativas), me4 (4 alternativas), ce (certo ou errado).
+   n: questões da prova real; dur: minutos (inclui a redação quando red=1); p: [parte, questões, matérias com aulas no Aconcursos].
+   est=1: o edital novo não detalhou e a estrutura é estimada; nt: observação. */
+const GER=['adm','dir','nadm','pes','mat','arq','atd'];
+const SIMX={
+ 'ufba~assist':{b:'Instituto Avalia',f:'me5',n:60,dur:240,red:1,src:'Edital nº 007/2026',p:[['Língua Portuguesa',12,['port']],['Raciocínio lógico e/ou informática',6,['info']],['Administração Pública',12,['adm']],['Conhecimentos específicos',30,GER]]},
+ 'ufba~outros':{b:'Instituto Avalia',f:'me5',n:60,dur:240,red:1,src:'Edital nº 007/2026',p:[['Língua Portuguesa',12,['port']],['Raciocínio lógico e/ou informática',6,['info']],['Administração Pública',12,['adm']],['Conhecimentos específicos do cargo',30,[]]]},
+ 'ifg~assist':{b:'Instituto AOCP',f:'me5',n:50,dur:240,durEst:1,src:'Edital nº 001/2026 (30 comuns e 20 específicas)',nt:'A divisão das 30 questões comuns segue a edição de 2022.',p:[['Língua Portuguesa',10,['port']],['Legislação',10,['adm']],['Raciocínio lógico e matemático',5,[]],['Informática',5,['info']],['Conhecimentos específicos',20,GER]]},
+ 'ifg~outros':{b:'Instituto AOCP',f:'me5',n:50,dur:240,durEst:1,src:'Edital nº 001/2026 (30 comuns e 20 específicas)',nt:'A divisão das 30 questões comuns segue a edição de 2022.',p:[['Língua Portuguesa',10,['port']],['Legislação',10,['adm']],['Raciocínio lógico e matemático',5,[]],['Informática',5,['info']],['Conhecimentos específicos do cargo',20,[]]]},
+ 'angra':{b:'IDIB',f:'me5',n:60,dur:240,durEst:1,red:1,src:'Edital nº 01/2026',p:[['Língua Portuguesa',10,['port']],['Raciocínio lógico-matemático',5,[]],['Noções de Direito Administrativo e Constitucional',20,['dir','adm']],['Noções de Informática',5,['info']],['Conhecimentos específicos do cargo',20,[]]]},
+ 'confef~assist':{b:'Instituto Quadrix',f:'ce',n:60,dur:180,est:1,src:'Estimativa com base nas provas da Quadrix para conselhos em 2026',p:[['Língua Portuguesa',16,['port']],['Informática',8,['info']],['Raciocínio lógico',6,[]],['Conhecimentos específicos',30,['adm','dir','nadm','pes','arq','atd']]]},
+ 'confef~tecan':{b:'Instituto Quadrix',f:'ce',n:60,dur:180,est:1,src:'Estimativa com base nas provas da Quadrix para conselhos em 2026',p:[['Língua Portuguesa',16,['port']],['Informática',8,['info']],['Raciocínio lógico',6,[]],['Legislação e administração',10,['adm','dir']],['Conhecimentos específicos do cargo',20,[]]]},
+ 'cgu':{b:'Cebraspe',pen:1,f:'ce',n:170,dur:300,src:'Edital nº 1 – CGU – AFFC, de 2026',p:[['P1 · Conhecimentos básicos',40,['port','adm','dir','nadm']],['P2 · Conhecimentos complementares',40,[]],['P3 · Conhecimentos específicos',90,[]]]},
+ 'rfb~atrfb':{b:'FGV',f:'me5',n:140,dur:540,src:'Edital nº 1/2022 (edição anterior)',nt:'Prova em dois turnos. A parte de português e administração dentro dos conhecimentos básicos é estimada.',p:[['Básicos: português e administração',20,['port','nadm','adm']],['Demais conhecimentos básicos',50,[]],['Específicos: Direito Administrativo',12,['dir']],['Demais conhecimentos específicos',58,[]]]},
+ 'rfb~afrfb':{b:'FGV',f:'me5',n:160,dur:600,est:1,src:'Edital nº 1/2022 (edição anterior)',nt:'Prova em dois turnos. As partes com aulas no Aconcursos são estimadas.',p:[['Básicos: português e administração',20,['port','nadm','adm']],['Demais conhecimentos básicos',60,[]],['Direito Administrativo',10,['dir']],['Demais conhecimentos específicos',70,[]]]},
+ 'bacen~tec':{b:'FGV',f:'me5',n:60,dur:240,est:1,src:'Estimativa: o edital de 2026 ainda não detalhou a prova',p:[['Língua Portuguesa',15,['port']],['Informática',10,['info']],['Administração e Direito Administrativo',15,['nadm','adm','dir']],['Conhecimentos específicos',20,[]]]},
+ 'bacen~aud':{b:'FGV',f:'me5',n:80,dur:300,est:1,src:'Estimativa: o edital de 2026 ainda não detalhou a prova',p:[['Língua Portuguesa',15,['port']],['Administração e Direito Administrativo',15,['nadm','adm','dir']],['Conhecimentos específicos',50,[]]]},
+ 'petro':{b:'Cebraspe (edição de 2024)',pen:1,f:'ce',n:100,dur:240,src:'Edital de 2023/2024 (edição anterior). O próximo será da Cesgranrio',nt:'A divisão entre português e matemática nos 40 itens básicos é estimada.',p:[['Língua Portuguesa',20,['port']],['Matemática',20,[]],['Conhecimentos específicos da ênfase',60,[]]]},
+ 'sefaz~agente':{b:'A definir',f:'me5',n:80,dur:300,est:1,src:'Estimativa: concurso ainda sem edital',p:[['Língua Portuguesa',15,['port']],['Informática',5,['info']],['Direito Administrativo e Administração Pública',15,['dir','adm']],['Demais conhecimentos',45,[]]]},
+ 'sefaz~auditor':{b:'A definir',f:'me5',n:80,dur:300,est:1,src:'Estimativa: concurso ainda sem edital',p:[['Língua Portuguesa',15,['port']],['Informática',5,['info']],['Direito Administrativo',10,['dir']],['Demais conhecimentos',50,[]]]},
+ 'pcmg~invest':{b:'FUMARC (edição de 2021)',f:'me4',n:60,dur:240,est:1,src:'Estimativa com base na edição de 2021',p:[['Língua Portuguesa',15,['port']],['Noções de Informática',10,['info']],['Noções de Direito Administrativo',10,['dir']],['Demais disciplinas jurídicas',25,[]]]},
+ 'pcmg~escriv':{b:'FUMARC (edição de 2021)',f:'me4',n:60,dur:240,est:1,src:'Estimativa com base na edição de 2021',p:[['Língua Portuguesa',15,['port']],['Noções de Informática',10,['info']],['Noções de Direito Administrativo',10,['dir']],['Demais disciplinas jurídicas',25,[]]]},
+ 'pcmg~deleg':{b:'FUMARC (edição de 2021)',f:'me4',n:80,dur:300,est:1,src:'Estimativa com base na edição de 2021',p:[['Língua Portuguesa',10,['port']],['Direito Administrativo',15,['dir']],['Demais disciplinas jurídicas',55,[]]]},
+ 'pmba~soldado':{b:'FCC (edição de 2022)',f:'me5',n:80,dur:270,red:1,src:'Edital de 2022 (edição anterior)',nt:'A divisão de cada matéria dentro dos blocos é estimada.',p:[['Língua Portuguesa',15,['port']],['Matemática, história, geografia e atualidades',35,[]],['Direito Constitucional e Administrativo',10,['dir']],['Demais conhecimentos específicos',20,[]]]},
+ 'pmba~cfo':{b:'A definir',f:'me5',n:80,dur:270,red:1,est:1,src:'Estimativa com base no concurso de soldado de 2022',p:[['Língua Portuguesa',15,['port']],['Demais conhecimentos gerais',35,[]],['Direito Constitucional e Administrativo',10,['dir']],['Demais conhecimentos específicos',20,[]]]},
+ 'inss':{b:'Cebraspe (edição de 2022)',pen:1,f:'ce',n:120,dur:210,src:'Edital nº 1/2022 (edição anterior)',nt:'A divisão dentro dos 50 itens de conhecimentos básicos é estimada.',p:[['Língua Portuguesa',12,['port']],['Ética no serviço público',8,['adm']],['Noções de Informática',10,['info']],['Direito Constitucional e raciocínio lógico',20,[]],['Conhecimentos específicos (previdenciário)',70,[]]]},
+ 'pmsp':{b:'Vunesp',f:'me5',n:60,dur:300,red:1,src:'Edital DP-4/321/26',p:[['Língua Portuguesa e Interpretação de Texto',20,['port']],['Matemática',15,[]],['Conhecimentos Gerais',15,[]],['Noções Básicas de Informática',5,['info']],['Noções de Administração Pública',5,['adm']]]},
+ 'trf3~tec':{b:'Vunesp',f:'me5',n:60,dur:270,durEst:1,red:1,src:'Edital nº 01/2026 (24 gerais e 36 específicas)',nt:'A divisão de cada matéria dentro dos blocos é estimada.',p:[['Gerais: Língua Portuguesa',12,['port']],['Gerais: Informática',6,['info']],['Demais conhecimentos gerais',6,[]],['Específicos: Direito Administrativo',10,['dir','adm']],['Demais conhecimentos específicos',26,[]]]},
+ 'trf3~ana':{b:'Vunesp',f:'me5',n:60,dur:270,durEst:1,red:1,src:'Edital nº 01/2026 (24 gerais e 36 específicas)',nt:'A divisão de cada matéria dentro dos blocos é estimada. A discursiva é um estudo de caso.',p:[['Gerais: Língua Portuguesa',12,['port']],['Gerais: Informática',6,['info']],['Demais conhecimentos gerais',6,[]],['Específicos: Direito Administrativo',10,['dir','adm']],['Demais conhecimentos específicos',26,[]]]},
+ 'caixa~tbn':{b:'Cesgranrio (edição de 2024)',f:'me5',n:60,dur:300,red:1,src:'Edital de 2024 (edição anterior)',p:[['Língua Portuguesa',5,['port']],['Língua Inglesa',5,[]],['Matemática Financeira',5,[]],['Probabilidade e Estatística',5,[]],['Comportamentos Éticos e Compliance',5,['adm']],['Conhecimentos Bancários',15,[]],['Tecnologia da Informação e Comunicação',5,['info']],['Conhecimentos e Comportamentos Digitais',5,['info']],['Atendimento Bancário',10,['atd']]]},
+ 'caixa~ti':{b:'Cesgranrio (edição de 2024)',f:'me5',n:60,dur:300,red:1,src:'Edital de 2024 (edição anterior)',p:[['Língua Portuguesa',5,['port']],['Língua Inglesa',5,[]],['Matemática Financeira',5,[]],['Probabilidade e Estatística',5,[]],['Comportamentos Éticos e Compliance',5,['adm']],['Tecnologia da Informação',30,[]],['Conhecimentos e Comportamentos Digitais',5,['info']]]},
+ 'bb~com':{b:'Cesgranrio (edição de 2023)',f:'me5',n:70,dur:300,red:1,src:'Edital de 2022/2023 (edição anterior)',nt:'A divisão dos 45 conhecimentos específicos é estimada.',p:[['Língua Portuguesa',10,['port']],['Língua Inglesa',5,[]],['Matemática',5,[]],['Atualidades do Mercado Financeiro',5,[]],['Matemática Financeira e Conhecimentos Bancários',15,[]],['Conhecimentos de Informática',15,['info']],['Vendas e Negociação',15,['atd']]]},
+ 'bb~tec':{b:'Cesgranrio (edição de 2023)',f:'me5',n:70,dur:300,red:1,src:'Edital de 2022/2023 (edição anterior)',p:[['Língua Portuguesa',10,['port']],['Língua Inglesa',5,[]],['Matemática',5,[]],['Atualidades do Mercado Financeiro',5,[]],['Tecnologia da Informação e demais específicos',45,[]]]},
+ 'prf':{b:'A definir',f:'me5',n:60,dur:240,est:1,src:'Estimativa: concurso ainda sem edital (último em 2014)',p:[['Língua Portuguesa',15,['port']],['Informática',10,['info']],['Administração Pública e Direito Administrativo',15,['adm','dir']],['Arquivologia e atendimento',10,['arq','atd']],['Raciocínio lógico',10,[]]]}
+};
+const FMTN={me5:'Múltipla escolha · 5 alternativas',me4:'Múltipla escolha · 4 alternativas',ce:'Certo ou errado (um erro anula um acerto)'};
+const simKey=cid=>SIMX[cid]?cid:SIMX[baseId(cid)]?baseId(cid):keyOf(concOf({conc:cid}));
+const simCfg=cid=>SIMX[simKey(cid)];
+const qFmtOk=(q,f)=>f==='ce'?isCE(q):!isCE(q);
+const hsh=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+// Quantas questões do banco cabem em cada parte da prova (sem repetir questão entre as partes)
+function simCover(x){
+  const used=new Set();
+  return x.p.map(p=>{let k=0;const pools=p[2].map(d=>QB.filter(q=>q.d===d&&qFmtOk(q,x.f)&&!used.has(q.id)));
+    for(let r=0;k<p[1];r++){let any=false;pools.forEach(pl=>{if(k<p[1]&&pl[r]){used.add(pl[r].id);k++;any=true}});if(!any)break}
+    return k});
 }
+const simSizes=x=>{const cov=simCover(x).reduce((a,v)=>a+v,0),full=x.p.reduce((a,p)=>a+(p[2].length?p[1]:0),0);return {cov,full,opts:[['full','Prova completa',cov],['half','Meia prova',cov>=12?Math.round(cov/2):0],['quick','Treino rápido',Math.min(x.f==='ce'?20:10,Math.round(cov/2)-5)]].filter(o=>o[2]>=5||(o[0]==='full'&&o[2]>0))}};
+const simMin=(x,n)=>{const base=(x.dur-(x.red?60:0))*(n/x.n);return Math.max(5,Math.round(base/5)*5)};
+function simPick(cid,size){
+  const x=simCfg(cid),c=concOf({conc:cid}),b=CBANCA[c.id],cov=simCover(x),tot=cov.reduce((a,v)=>a+v,0);
+  const target=(simSizes(x).opts.find(o=>o[0]===size)||simSizes(x).opts[0])[2];
+  // divide o total entre as partes na proporção da prova
+  let al=cov.map(v=>Math.floor(v*target/tot));
+  const rest=cov.map((v,i)=>[v*target/tot-al[i],i]).sort((p,q)=>q[0]-p[0]);
+  for(let k2=0;al.reduce((a,v)=>a+v,0)<target&&k2<rest.length;k2++)if(al[rest[k2][1]]<cov[rest[k2][1]])al[rest[k2][1]]++;
+  const used=new Set(),qs=[],pt=[];
+  x.p.forEach((p,pi)=>{
+    const pools=p[2].map(d=>QB.filter(q=>q.d===d&&qFmtOk(q,x.f)&&!used.has(q.id)).map(q=>({q,sc:(q.b===b?2:0)+(QS.r[q.id]?0:1.5)+Math.random()})).sort((a2,b2)=>b2.sc-a2.sc).map(o=>o.q));
+    let k=0;for(let r=0;k<al[pi];r++){let any=false;pools.forEach(pl=>{if(k<al[pi]&&pl[r]&&!used.has(pl[r].id)){used.add(pl[r].id);qs.push(pl[r].id);pt.push(pi);k++;any=true}});if(!any)break}
+  });
+  // 4 alternativas: tira uma das erradas, sempre a mesma para cada questão
+  const map={};if(x.f==='me4')qs.forEach(id=>{const q=QB.find(o=>o.id===id),wr=q.o.map((o,i)=>i).filter(i=>i!==q.c),drop=wr[hsh(id)%wr.length];map[id]=q.o.map((o,i)=>i).filter(i=>i!==drop)});
+  return {qs,pt,map,n:target,lim:simMin(x,target)*60000};
+}
+const simQ=id=>{const q=QB.find(o=>o.id===id),m=sim&&sim.map&&sim.map[id];return m?Object.assign({},q,{o:m.map(i=>q.o[i]),c:m.indexOf(q.c)}):q};
 function simHTML(){
-  const opts=[...new Set((prof?Object.keys(PLANS):[]).concat(CONC.filter(c=>!planFor(c.id)).map(c=>c.id)))];
+  const opts=[...new Set((prof?Object.keys(PLANS):[]).concat(...CONC.map(c=>c.cg?c.cg.map(g=>c.id+'~'+g[0]):[c.id])))];
   if(!sim||sim.setup){
-    const cid=(sim&&sim.conc)||(prof?prof.conc:'ufba'),c=concOf({conc:cid}),b=CBANCA[c.id],n=(sim&&sim.n)||10;
-    const ms=matsOf({conc:cid}).map(d=>d.id).filter(d=>QB.some(q=>q.d===d)),avail=QB.filter(q=>ms.includes(q.d)).length;
+    const cid=(sim&&sim.conc)||(prof?prof.conc:'ufba~assist'),x=simCfg(cid),sz=simSizes(x),cov=simCover(x);
+    const size=(sim&&sim.size&&sz.opts.some(o=>o[0]===sim.size))?sim.size:'full',n=(sz.opts.find(o=>o[0]===size)||[0,0,0])[2];
     const last=QS.sims.slice(-1)[0];
-    return '<div class="qhead"><div><h1 class="hd">Simulado</h1><p class="lead">Uma prova cronometrada no formato do seu concurso. No fim, você vê a nota, o desempenho por matéria e o gabarito comentado.</p></div></div>'
-      +'<div class="simset"><label class="sel"><span>Concurso</span><select id="sC">'+opts.map(id=>{const x=concOf({conc:id});return '<option value="'+id+'"'+(id===cid?' selected':'')+'>'+esc(x.o+' · '+(PLANS[id]?cargoTxt(id):x.c))+(PLANS[id]?' (seu plano)':'')+'</option>'}).join('')+'</select></label><div class="sel"><span>Número de questões</span><div class="qk">'+[10,20,30].map(v=>'<button type="button" data-sn="'+v+'" aria-pressed="'+(v===n)+'"'+(v>avail?' disabled':'')+'>'+v+'</button>').join('')+'</div></div></div>'
-      +'<div class="siminfo"><p><b>Como este simulado é montado</b></p><ul><li>Matérias na proporção do peso que elas têm no conteúdo do concurso: '+ms.map(d=>esc(disc(d).n)).join(', ')+'.</li><li>'+(b?'Prioriza questões no estilo da banca <b>'+esc(BANCAS[b])+'</b>'+(b==='cebraspe'?' (certo ou errado)':'')+'.':'A banca ainda não foi definida, então entram questões de várias bancas.')+'</li><li>Prioriza questões que você ainda não respondeu.</li><li>Todas as questões são inéditas, escritas pelo Aconcursos no estilo das bancas. Não são questões de provas anteriores nem uma previsão garantida da prova.</li></ul><p class="avail">'+avail+' questões disponíveis para este concurso.</p></div>'
-      +'<button class="btn pri big" type="button" id="sGo"'+(avail?'':' disabled')+'>Começar simulado</button>'
-      +(last?'<p class="lastsim">Último simulado: '+esc((CONC.find(x=>x.id===last.c)||{}).o||'')+' · '+last.ok+' de '+last.n+' ('+Math.round(last.ok/last.n*100)+'%) em '+dName(local(last.t))+'</p>':'');
+    return '<div class="qhead"><div><h1 class="hd">Simulado</h1><p class="lead">Uma prova no formato do edital: mesmo tipo de questão, mesma divisão de conteúdo e o mesmo tempo por questão da prova real. No fim, você vê a nota, o desempenho por parte da prova e o gabarito comentado.</p></div></div>'
+      +'<div class="simset"><label class="sel"><span>Concurso</span><select id="sC">'+opts.map(id=>{const c=concOf({conc:id});return '<option value="'+id+'"'+(id===cid?' selected':'')+'>'+esc(c.o+' · '+cargoTxt(id))+(PLANS[id]?' (seu plano)':'')+'</option>'}).join('')+'</select></label></div>'
+      +'<section class="pinfo"><div class="pih"><div><p>Como é a prova</p><b>'+esc(concOf({conc:cid}).o+' · '+cargoTxt(cid))+'</b></div>'+(x.est?'<span class="pest" title="O edital ainda não detalhou a prova">Estrutura estimada</span>':'')+'</div>'
+      +'<div class="pchips"><span><i>Banca</i>'+esc(x.b)+'</span><span><i>Formato</i>'+esc(FMTN[x.f])+'</span><span><i>Prova objetiva</i>'+x.n+' questões</span><span><i>Duração</i>'+hm(x.dur)+(x.durEst?' (estimada)':'')+(x.red?' com redação':'')+'</span></div>'
+      +'<div class="ptab" role="table"><div class="ptr pth" role="row"><span role="columnheader">Parte da prova</span><span role="columnheader">Na prova</span><span role="columnheader">No simulado</span></div>'
+      +x.p.map((p,i)=>'<div class="ptr'+(cov[i]?'':' off')+'" role="row"><span role="cell">'+esc(p[0])+'</span><span role="cell">'+p[1]+'</span><span role="cell">'+(cov[i]?cov[i]+(cov[i]<p[1]&&p[2].length?' <small>de '+p[1]+'</small>':''):'<small>sem aulas no site ainda</small>')+'</span></div>').join('')+'</div>'
+      +'<p class="psrc">Fonte: '+esc(x.src)+'.'+(x.nt?' '+esc(x.nt):'')+(x.red?' A redação não entra no simulado: treine na aba de aulas de Redação.':'')+'</p></section>'
+      +'<div class="sel ssz"><span>Tamanho</span><div class="szs">'+sz.opts.map(o=>'<button type="button" data-ssz="'+o[0]+'" aria-pressed="'+(o[0]===size)+'"><b>'+o[1]+'</b><span>'+o[2]+' questões · '+hm(simMin(x,o[2]))+'</span></button>').join('')+'</div></div>'
+      +'<div class="siminfo"><ul><li>Tempo proporcional ao da prova real'+(x.red?', já descontando cerca de 1 hora para a redação':'')+'. Quando o tempo acaba, a prova é entregue.</li>'+(x.f==='ce'?'<li>Itens de certo ou errado, como na '+esc(x.b.split(' (')[0])+'.'+(x.pen?' Cada item errado anula um certo, então deixar em branco pode valer a pena.':' Item errado não desconta ponto.')+'</li>':x.f==='me4'?'<li>Questões com 4 alternativas, como na prova.</li>':'<li>Questões de múltipla escolha com 5 alternativas.</li>')+'<li>Prioriza questões que você ainda não respondeu e o estilo da banca.</li><li>Todas as questões são inéditas, escritas pelo Aconcursos no estilo das bancas. Não são questões de provas anteriores nem uma previsão garantida da prova.</li></ul></div>'
+      +'<button class="btn pri big" type="button" id="sGo"'+(n?'':' disabled')+'>Começar simulado</button>'
+      +(last?'<p class="lastsim">Último simulado: '+esc((CONC.find(c=>c.id===baseId(last.c))||{}).o||'')+' · '+last.ok+' de '+last.n+' ('+Math.round(last.ok/last.n*100)+'%) em '+dName(local(last.t))+'</p>':'');
   }
   if(!sim.done){
-    const c=CONC.find(x=>x.id===sim.conc);
-    return '<div class="simtop"><div><b>Simulado · '+esc(c.o)+'</b><span id="sCnt">'+Object.keys(sim.ans).length+' de '+sim.qs.length+' respondidas</span></div><span class="tmr" id="sTm">'+fmtT(Date.now()-sim.start)+'</span><button class="btn pri" type="button" id="sEnd">Finalizar</button></div>'
-      +sim.qs.map((id,i)=>qCard(QB.find(q=>q.id===id),{name:id,chosen:sim.ans[id],rev:false,idx:'Questão '+(i+1)})).join('')
+    const c=concOf({conc:sim.conc});
+    return '<div class="simtop"><div><b>Simulado · '+esc(c.o)+'</b><span id="sCnt">'+Object.keys(sim.ans).length+' de '+sim.qs.length+' respondidas</span></div><span class="tmr" id="sTm" title="Tempo restante">'+fmtT(Math.max(0,sim.lim-(Date.now()-sim.start)))+'</span><button class="btn pri" type="button" id="sEnd">Finalizar</button></div>'
+      +sim.qs.map((id,i)=>(i===0||sim.pt[i]!==sim.pt[i-1]?'<h2 class="spart">'+esc(sim.x.p[sim.pt[i]][0])+'</h2>':'')+qCard(simQ(id),{name:id,chosen:sim.ans[id],rev:false,idx:(sim.x.f==='ce'?'Item ':'Questão ')+(i+1)})).join('')
       +'<div class="qact"><button class="btn" type="button" id="sQuit">Sair sem salvar</button><button class="btn pri" type="button" id="sEnd2">Finalizar simulado</button></div>';
   }
-  const r=sim.res,c=CONC.find(x=>x.id===sim.conc),pc=Math.round(r.ok/r.n*100);
-  return '<div class="simres"><div class="srt"><div><p>Resultado · '+esc(c.o)+'</p><b>'+r.ok+' de '+r.n+' questões certas</b><span>Tempo: '+fmtT(r.dur)+(r.blank?' · '+r.blank+' em branco':'')+'</span></div><em class="'+(pc>=70?'g':pc>=50?'m':'b')+'">'+pc+'%</em></div><div class="pm">'+Object.keys(r.por).map(d=>{const x=r.por[d],q2=Math.round(x[0]/x[1]*100);return '<div class="pmr" style="--c:'+disc(d).c+'"><span class="pn"><i></i>'+esc(disc(d).n)+'</span><span class="pc">'+x[0]+' de '+x[1]+'</span><span class="pb"><i style="width:'+q2+'%"></i></span><span class="pq">'+q2+'%</span></div>'}).join('')+'</div><div class="qact"><button class="btn" type="button" id="sNew">Fazer outro simulado</button><a class="btn pri" href="#desempenho">Ver meu desempenho</a></div></div><h2 class="rvh">Gabarito comentado</h2>'
-    +sim.qs.map((id,i)=>qCard(QB.find(q=>q.id===id),{name:id,chosen:sim.ans[id],rev:true,idx:'Questão '+(i+1)})).join('');
+  const r=sim.res,c=concOf({conc:sim.conc}),pc=Math.round(Math.max(0,r.sc)/r.n*100);
+  return '<div class="simres"><div class="srt"><div><p>Resultado · '+esc(c.o+' · '+cargoTxt(sim.conc))+'</p><b>'+r.ok+' de '+r.n+' '+(sim.x.f==='ce'?'itens certos':'questões certas')+'</b><span>'+(r.out?'Tempo esgotado · ':'Tempo: '+fmtT(r.dur)+' de '+fmtT(sim.lim)+' · ')+(r.n-r.ok-r.blank)+(sim.x.f==='ce'?' errados':' erradas')+(r.blank?' · '+r.blank+' em branco':'')+(sim.x.pen?' · Nota líquida: '+r.sc+' (certos menos errados)':'')+'</span></div><em class="'+(pc>=70?'g':pc>=50?'m':'b')+'">'+pc+'%</em></div>'
+    +'<div class="pm">'+r.parts.map(x2=>{const q2=Math.round(x2[1]/x2[2]*100);return '<div class="pmr" style="--c:var(--acc)"><span class="pn"><i></i>'+esc(x2[0])+'</span><span class="pc">'+x2[1]+' de '+x2[2]+'</span><span class="pb"><i style="width:'+q2+'%"></i></span><span class="pq">'+q2+'%</span></div>'}).join('')+'</div><div class="qact"><button class="btn" type="button" id="sNew">Fazer outro simulado</button><a class="btn pri" href="#desempenho">Ver meu desempenho</a></div></div><h2 class="rvh">Gabarito comentado</h2>'
+    +sim.qs.map((id,i)=>qCard(simQ(id),{name:id,chosen:sim.ans[id],rev:true,idx:(sim.x.f==='ce'?'Item ':'Questão ')+(i+1)})).join('');
 }
 const fmtT=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 function bindSim(){
   clearInterval(simT);
-  const sc=$('sC');if(sc)sc.onchange=()=>{sim={setup:1,conc:sc.value,n:(sim&&sim.n)||10};renderQ()};
-  document.querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>{sim=Object.assign(sim||{setup:1,conc:$('sC').value},{n:+b.dataset.sn});renderQ()});
-  const go=$('sGo');if(go)go.onclick=()=>{const cid=$('sC').value,n=(sim&&sim.n)||10;sim={conc:cid,n,qs:simPick(cid,n),ans:{},start:Date.now(),done:false};renderQ();window.scrollTo({top:0})};
+  const sc=$('sC');if(sc)sc.onchange=()=>{sim={setup:1,conc:sc.value,size:(sim&&sim.size)||'full'};renderQ()};
+  document.querySelectorAll('[data-ssz]').forEach(b=>b.onclick=()=>{sim=Object.assign(sim||{setup:1,conc:$('sC').value},{size:b.dataset.ssz});renderQ()});
+  const go=$('sGo');if(go)go.onclick=()=>{const cid=$('sC').value,size=(sim&&sim.size)||'full',p=simPick(cid,size);sim=Object.assign({conc:cid,size,x:simCfg(cid),ans:{},start:Date.now(),done:false},p);renderQ();window.scrollTo({top:0})};
   const end=()=>{const left=sim.qs.length-Object.keys(sim.ans).length;if(left&&!confirmEnd){confirmEnd=true;toast('Faltam '+left+' questões. Toque de novo em Finalizar para entregar.');return}confirmEnd=false;finishSim()};
   ['sEnd','sEnd2'].forEach(i=>{const b=$(i);if(b)b.onclick=end});
-  const qt=$('sQuit');if(qt)qt.onclick=()=>{sim={setup:1,conc:sim.conc,n:sim.n};renderQ()};
-  const nw=$('sNew');if(nw)nw.onclick=()=>{sim={setup:1,conc:sim.conc,n:sim.n};renderQ();window.scrollTo({top:0})};
-  if(sim&&!sim.setup&&!sim.done)simT=setInterval(()=>{const t=$('sTm');if(!t){clearInterval(simT);return}t.textContent=fmtT(Date.now()-sim.start)},1000);
+  const qt=$('sQuit');if(qt)qt.onclick=()=>{sim={setup:1,conc:sim.conc,size:sim.size};renderQ()};
+  const nw=$('sNew');if(nw)nw.onclick=()=>{sim={setup:1,conc:sim.conc,size:sim.size};renderQ();window.scrollTo({top:0})};
+  if(sim&&!sim.setup&&!sim.done)simT=setInterval(()=>{if(!sim||sim.done){clearInterval(simT);return}const left=sim.lim-(Date.now()-sim.start);if(left<=0){clearInterval(simT);toast('Tempo esgotado. A prova foi entregue.');finishSim(true);return}const t=$('sTm');if(t){t.textContent=fmtT(left);t.classList.toggle('low',left<300000)}},1000);
 }
 let confirmEnd=false;
-function finishSim(){
-  const por={};let ok=0,blank=0;
-  sim.qs.forEach(id=>{const q=QB.find(x=>x.id===id),a=sim.ans[id];por[q.d]=por[q.d]||[0,0];por[q.d][1]++;if(a==null){blank++;return}if(qRecord(q,a)){ok++;por[q.d][0]++}});
-  sim.done=true;sim.res={ok,n:sim.qs.length,dur:Date.now()-sim.start,por,blank};
-  QS.sims.push({t:isoL(today),c:sim.conc,n:sim.qs.length,ok,dur:sim.res.dur,por});
+function finishSim(out){
+  const por={},parts=sim.x.p.map(p=>[p[0],0,0]);let ok=0,blank=0;
+  sim.qs.forEach((id,i)=>{const q=QB.find(o=>o.id===id),a=sim.ans[id],m=sim.map&&sim.map[id];por[q.d]=por[q.d]||[0,0];por[q.d][1]++;parts[sim.pt[i]][2]++;if(a==null){blank++;return}if(qRecord(q,m?m[a]:a)){ok++;por[q.d][0]++;parts[sim.pt[i]][1]++}});
+  const n=sim.qs.length,sc=sim.x.pen?ok-(n-ok-blank):ok;
+  sim.done=true;sim.res={ok,n,dur:Math.min(Date.now()-sim.start,sim.lim),por,blank,sc,out:!!out,parts:parts.filter(p=>p[2])};
+  QS.sims.push({t:isoL(today),c:sim.conc,n,ok,dur:sim.res.dur,por,f:sim.x.f,sc});
   if(QS.sims.length>50)QS.sims=QS.sims.slice(-50);
   saveProg();clearInterval(simT);renderQ();window.scrollTo({top:0});
 }
@@ -2570,7 +2704,7 @@ function statsHTML(){
   if(weak.length)h+='<div class="weak"><b>Onde reforçar</b>'+weak.map(x=>{const wr=ids.filter(id=>{const q=QB.find(y=>y.id===id);return q.d===x.d.id&&!R[id].ok}).map(id=>qSug(QB.find(y=>y.id===id))[0]).filter(Boolean);const s=wr[0]||{d:x.d.id,i:0};return '<div class="wk" style="--c:'+x.d.c+'"><span><i></i><b>'+esc(x.d.n)+'</b> · '+Math.round(x.ok/x.n*100)+'% de acerto</span><span class="wa"><button type="button" class="lk" data-ql="'+s.d+':'+s.i+'">Rever aula: '+esc(disc(s.d).a[s.i][0])+'</button><button type="button" class="lk" data-qtrain="'+x.d.id+'">Treinar</button></span></div>'}).join('')+'</div>';
   const byB=Object.keys(BANCAS).map(b=>{const x=ids.filter(id=>QB.find(q=>q.id===id).b===b);return {b,n:x.length,ok:x.filter(id=>R[id].ok).length}}).filter(x=>x.n);
   h+='<details class="pmat"><summary>Por estilo de banca</summary><div class="pm">'+byB.map(x=>{const q2=Math.round(x.ok/x.n*100);return '<div class="pmr" style="--c:var(--acc)"><span class="pn"><i></i>'+esc(BANCAS[x.b])+'</span><span class="pc">'+x.ok+' de '+x.n+'</span><span class="pb"><i style="width:'+q2+'%"></i></span><span class="pq">'+q2+'%</span></div>'}).join('')+'</div></details>';
-  if(QS.sims.length)h+='<details class="pmat"><summary>Simulados</summary><div class="pm">'+QS.sims.slice().reverse().map(s=>{const c=CONC.find(x=>x.id===s.c)||{o:''},q2=Math.round(s.ok/s.n*100);return '<div class="pmr" style="--c:var(--acc)"><span class="pn"><i></i>'+esc(c.o)+'</span><span class="pc">'+dName(local(s.t))+' · '+s.ok+' de '+s.n+' · '+fmtT(s.dur)+'</span><span class="pb"><i style="width:'+q2+'%"></i></span><span class="pq">'+q2+'%</span></div>'}).join('')+'</div></details>';
+  if(QS.sims.length)h+='<details class="pmat"><summary>Simulados</summary><div class="pm">'+QS.sims.slice().reverse().map(s=>{const c=CONC.find(x=>x.id===baseId(s.c))||{o:''},q2=Math.round(s.ok/s.n*100);return '<div class="pmr" style="--c:var(--acc)"><span class="pn"><i></i>'+esc(c.o)+'</span><span class="pc">'+dName(local(s.t))+' · '+s.ok+' de '+s.n+' · '+fmtT(s.dur)+'</span><span class="pb"><i style="width:'+q2+'%"></i></span><span class="pq">'+q2+'%</span></div>'}).join('')+'</div></details>';
   h+='<div class="qact"><button class="btn" type="button" id="dZero">Zerar estatísticas</button>'+(n-ok?'<button class="btn pri" type="button" id="dWrong">Refazer as '+(n-ok)+' que errei</button>':'')+'</div>';
   return h;
 }
