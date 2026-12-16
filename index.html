@@ -979,7 +979,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261216134351';
+const APP_VERSION='20261216135254';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -2666,7 +2666,7 @@ function renderCrono(){
     $('cNew').onclick=startPlan;return;
   }
   const p=plan(),wk=prof.disp.reduce((a,b)=>a+b,0);
-  let h=planBar()+'<div class="ch"><div><h1>Seu cronograma</h1><p>Até a prova em '+dName(p.end)+' · '+hm(wk)+' por semana</p></div><div class="acts2"><button class="btn" type="button" id="cHours">Ajustar horas</button><button class="btn" type="button" id="cAf">Ajustar matérias</button></div></div><div class="cmode"><span>No cronograma:</span><div class="seg" role="radiogroup" aria-label="O que entra no cronograma"><button type="button" role="radio" data-cmq="a" aria-checked="'+(prof.mq!=='aq')+'">Só aulas</button><button type="button" role="radio" data-cmq="aq" aria-checked="'+(prof.mq==='aq')+'">Aulas + questões</button></div></div>';
+  let h=planBar()+'<div class="ch"><div><h1>Seu cronograma</h1><p>Até a prova em '+dName(p.end)+' · '+hm(wk)+' por semana</p></div><div class="acts2"><button class="btn" type="button" id="cHours">Ajustar horas</button><button class="btn" type="button" id="cAf">Ajustar matérias</button></div></div>';
   const MS=matsOf(prof),tot=MS.reduce((a,d)=>a+d.a.length,0),feitas=MS.reduce((a,d)=>a+nDone(d),0),falta=tot-feitas,pc=tot?Math.round(feitas/tot*100):0;
   const fim=fimCurso(MS);
   const dias=Math.max(0,Math.round((p.end-today)/864e5)),d0=p.days[0],hj=d0?d0.b.filter(b=>!b.x):[],hjOk=hj.filter(b=>st.done[k(b.d,b.i)]).length;
