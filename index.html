@@ -14,6 +14,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233355ff'/%3E%3Cpath d='M20.5 48 32 16.5 43.5 48M25 37.5h14' fill='none' stroke='%23fff' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#3355ff">
+<script>try{var t=localStorage.getItem("aconcursos-tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="claude:search" content="Plataforma de estudos para concurso público no estilo de um cursinho online, com videoaulas gratuitas do YouTube por disciplina e assunto. Tem página inicial com os principais concursos de nível médio e superior e a situação de cada edital, cadastro de conta e um cronograma de estudos montado a partir das horas livres e da afinidade com cada matéria. Inclui também o edital e o resumo dos assuntos da prova.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -61,6 +62,15 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 .seg a[aria-current]{color:var(--ink)}
 .acct{display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px}
 .acct.out{padding:0 18px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.thw{position:relative;margin-left:auto;margin-right:8px}
+.thb{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:background .2s}
+.thb:hover{background:var(--card)}
+.thb svg,.thm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.thm{position:absolute;right:0;top:52px;z-index:30;min-width:180px;padding:6px;border-radius:16px;background:var(--bg);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.thm[hidden]{display:none}
+.thm button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.thm button:hover{background:var(--card)}
+.thm button[aria-checked=true]{color:var(--acc);font-weight:600;background:var(--tint)}
 .av{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 14px "Plus Jakarta Sans",sans-serif}
 @media(max-width:820px){.top .seg{display:none}.acct .nm{display:none}.acct{padding:0 6px}.acct.out{padding:0 16px}}
 .tabbar{display:none}
@@ -85,6 +95,13 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
       <a href="#questoes">Questões</a>
       <a href="#cronograma">Cronograma</a>
     </nav>
+    <div class="thw"><button class="thb" id="thb" type="button" aria-label="Tema: automático" aria-haspopup="true" aria-expanded="false" title="Tema"></button>
+      <div class="thm" id="thm" role="menu" hidden>
+        <button type="button" role="menuitemradio" data-th="auto"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></svg>Automático</button>
+        <button type="button" role="menuitemradio" data-th="light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Claro</button>
+        <button type="button" role="menuitemradio" data-th="dark"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Escuro</button>
+      </div>
+    </div>
     <button class="acct out" id="acct" type="button">Criar conta</button>
   </div>
 </header>
@@ -889,17 +906,17 @@ const CONC=[
 {id:'pcmg',uf:'MG',m:['port','info','dir','red'],ph:['d/dc/Belo_Horizonte_%28December_2024%29_275.jpg','Sturm','CC BY-SA 4.0','center 60%'],k:'guarda',sg:'PC MG',cl:['#495057','#141619'],o:'Polícia Civil de MG',c:'Investigador, delegado, perito e médico-legista',n:'s',s:'autorizado',e:0,v:'Até 3.000',p:'A confirmar',b:'A definir',w:'Edital esperado para 2027',f:'https://www.acheconcursos.com.br/noticias/concurso-pc-mg-2027-e-autorizado-e-tem-3-mil-vagas-94953'},
 {id:'pmba',uf:'BA',m:['port','info','dir','red'],ph:['e/ee/Pm_ba_salvadorIMG_1568.jpg','Igortorres2020','CC BY-SA 4.0','center 78%'],k:'guarda',sg:'PM BA',cl:['#c92a2a','#561010'],o:'PM Bahia',c:'Soldado e oficial',n:'m',s:'previsto',e:0,v:'2.700',p:'A confirmar',b:'A definir',w:'Edital previsto até fev 2027',f:'https://www.direcaoconcursos.com.br/noticias/concurso-pm-ba-edital-ate-fevereiro-2027'},
 {id:'inss',uf:'BR',m:['port','rlm','info','adm','dcon','dir','prev','atd'],ph:['1/19/Fachada_do_Instituto_Nacional_do_Seguro_Social_%28INSS%29_%2847095608621%29.jpg','Agência Senado','CC BY 2.0','center 55%'],k:'prev',sg:'INSS',cl:['#5f3dc4','#271459'],o:'INSS',c:'Técnico e analista do seguro social',n:'ms',s:'previsto',e:0,v:'10 mil pedidas',p:'R$ 6.355 a R$ 16.770 (carreira)',b:'A definir',w:'Aguarda autorização · previsto para 2027',f:'https://blog.grancursosonline.com.br/concurso-INSS/'},
-{id:'pmsp',ins:'https://www.vunesp.com.br',insFim:'2027-01-07',pd:'2027-02-28',uf:'SP',m:['port','rlm','hist','geo','atu','info','adm','red'],k:'guarda',sg:'PM SP',cl:['#1c3d7a','#0b1a38'],o:'PM São Paulo',c:'Aluno-soldado',n:'m',s:'aberto',e:1,v:'2.000',p:'R$ 5.482',b:'Vunesp',w:'Inscrições até 7 jan 2027 · prova em 28 fev 2027',f:'https://www.direcaoconcursos.com.br/noticias/edital-concurso-pm-sp-soldado-publicado'},
-{id:'trf3',ins:'https://www.vunesp.com.br',ed2:'https://www.trf3.jus.br/documentos/sege/RING_-_Concursos/2026/Editais/Edital_01_2026_completo.pdf',pd:'2027-01-31',uf:'SP',m:['port','info','adm','dir','nadm','red'],k:'tribunal',sg:'TRF3',cl:['#5c3d2e','#24150d'],o:'TRF 3ª Região (SP e MS)',c:'Técnico e analista judiciário',n:'s',s:'edital',e:1,v:'11 + cadastro',p:'R$ 9.776 a R$ 20.013',b:'Vunesp',w:'Prova em 31 jan 2027',f:'https://www.novaconcursos.com.br/portal/noticias/edital-trf3-publicado-tecnico-analista/',x:'Todos os cargos exigem nível superior, inclusive o de técnico. As inscrições já terminaram.'},
-{id:'caixa',ins:'https://www.cesgranrio.org.br',uf:'BR',m:['port','info','nadm','atd','red'],k:'banco',sg:'Caixa',cl:['#1864ab','#0b2e57'],o:'Caixa Econômica Federal',c:'Técnico bancário',n:'m',s:'previsto',e:0,v:'A definir',p:'R$ 3.762 (último)',b:'Cesgranrio (provável)',w:'Edital previsto para 2027',f:'https://jcconcursos.com.br/noticia/concursos/concurso-caixa-economica-federal-edital-de-tecnico-bancario-previsto-para-2027-146302'},
-{id:'bb',uf:'BR',m:['port','info','atd','red'],k:'banco',sg:'BB',cl:['#b38600','#3d2e00'],o:'Banco do Brasil',c:'Escriturário',n:'m',s:'previsto',e:0,v:'A definir',p:'R$ 6.412 com benefícios',b:'A definir',w:'Edital deve ficar para 2027',f:'https://jcconcursos.com.br/noticia/concursos/concurso-banco-do-brasil-2026-144764'},
-{id:'prf',uf:'BR',m:['port','rlm','info','adm','dcon','dir','nadm','arq','atd','red'],k:'guarda',sg:'PRF',cl:['#343a40','#101214'],o:'PRF (área administrativa)',c:'Agente administrativo',n:'m',s:'previsto',e:0,v:'264 (pedido)',p:'R$ 5.173',b:'A definir',w:'Pedido de 264 vagas em análise no governo',f:'https://folha.qconcursos.com/n/concurso-prf-administrativo-ministra-fala-sobre-edital-em-2027',x:'O último concurso para o cargo foi em 2014.'},
-{id:'pcpe',ins:'https://www.cebraspe.org.br/concursos/pc_pe_26',ed2:'https://cdn.cebraspe.org.br/concursos/PC_PE_26/arquivos/C8954198EED687EE933077C3EC25BFDB828354459F7AA3D175D6265BF6DF10C9.pdf',insFim:'2026-12-16',pd:'2027-03-07',uf:'PE',m:[],k:'guarda',sg:'PC PE',cl:['#212529','#0a0b0c'],o:'Polícia Civil de PE',c:'Agente e escrivão',n:'s',s:'aberto',e:1,v:'1.315',p:'R$ 5.668',b:'Cebraspe',w:'Inscrições até 16 dez 2026 · prova em 7 mar 2027',f:'https://noticias.focusconcursos.com.br/noticias/concurso-pc-pe-edital-oferece-1315-vagas-salarios-chegam-a-r-135-mil',x:'Exige nível superior em qualquer área e CNH categoria B.'},
-{id:'ppe',ins:'https://www.cebraspe.org.br',ed2:'https://arquivos.qconcursos.com/f/edital_policia-penal-pe_2026.pdf',insFim:'2027-01-04',pd:'2027-03-21',uf:'PE',m:['port','rlm','info','dcon','dir','dpen','dpp','dh','red'],k:'guarda',sg:'Penal PE',cl:['#364fc7','#131c4d'],o:'Polícia Penal de PE',c:'Policial penal',n:'s',s:'aberto',e:1,v:'700',p:'R$ 5.668',b:'Cebraspe',w:'Inscrições até 4 jan 2027 · prova em 21 mar 2027',f:'https://www.novaconcursos.com.br/portal/noticias/edital-policia-penal-pe-publicado-700-vagas/',x:'Exige nível superior em qualquer área e CNH categoria B.'},
-{id:'pmpe',ins:'https://www.institutoaocp.org.br',ed2:'https://www.agrobase.com.br/concursos/wp-content/uploads/sites/4/2026/12/PMPE-Edital.pdf',pd:'2027-02-21',uf:'PE',m:[],k:'guarda',sg:'PM PE',cl:['#a61e4d','#3d0b1c'],o:'PM Pernambuco',c:'Soldado e oficial',n:'ms',s:'edital',e:1,v:'1.320',p:'R$ 5.618 a R$ 12.937',b:'Instituto AOCP',w:'Inscrições encerradas · prova em 21 fev 2027',f:'https://www.estrategiaconcursos.com.br/blog/concurso-pmpe-edital-publicado-2026/'},
-{id:'dpepb',ins:'https://www.concursosfcc.com.br',pd:'2027-02-28',uf:'PB',m:[],k:'tribunal',sg:'DPE PB',cl:['#0b7285','#032b33'],o:'Defensoria Pública da PB',c:'Técnico e analista',n:'ms',s:'edital',e:1,v:'20',p:'R$ 4.043 a R$ 5.198',b:'FCC',w:'Inscrições encerradas · prova em 28 fev 2027',f:'https://www.novaconcursos.com.br/portal/noticias/concurso-dpe-pb-primeiro-edital-publicado/'},
-{id:'cbmba',uf:'BA',m:[],k:'guarda',sg:'CBM BA',cl:['#e03131','#5c0f0f'],o:'Bombeiros da Bahia',c:'Soldado e oficial',n:'m',s:'autorizado',e:0,v:'660',p:'R$ 3.992 (soldado)',b:'A definir',w:'Autorizado: 600 vagas de soldado e 60 de oficial',f:'https://folha.qconcursos.com/n/concurso-bombeiros-ba-edital-autorizado-2026'},
-{id:'bnb',uf:'BR',m:['port','rlm','mfin','banc','info','atd'],k:'banco',sg:'BNB',cl:['#c2255c','#4a0d23'],o:'Banco do Nordeste',c:'Analista bancário (vagas no Nordeste, norte de MG e ES)',n:'m',s:'previsto',e:0,v:'Cerca de 400',p:'R$ 3.788 (último)',b:'A definir',w:'Novo edital esperado para 2027',f:'https://folha.qconcursos.com/n/concurso-bnb-novo-edital-2027-vagas'},
+{id:'pmsp',ph:['2/27/Policiais_Militares_SP.jpg','Diogo Moreira/Governo do Estado de São Paulo','CC BY 2.0','center 40%'],ins:'https://www.vunesp.com.br',insFim:'2027-01-07',pd:'2027-02-28',uf:'SP',m:['port','rlm','hist','geo','atu','info','adm','red'],k:'guarda',sg:'PM SP',cl:['#1c3d7a','#0b1a38'],o:'PM São Paulo',c:'Aluno-soldado',n:'m',s:'aberto',e:1,v:'2.000',p:'R$ 5.482',b:'Vunesp',w:'Inscrições até 7 jan 2027 · prova em 28 fev 2027',f:'https://www.direcaoconcursos.com.br/noticias/edital-concurso-pm-sp-soldado-publicado'},
+{id:'trf3',ph:['1/17/Avenida_Paulista_afternoon.jpg','PProdonoff','CC0','center'],ins:'https://www.vunesp.com.br',ed2:'https://www.trf3.jus.br/documentos/sege/RING_-_Concursos/2026/Editais/Edital_01_2026_completo.pdf',pd:'2027-01-31',uf:'SP',m:['port','info','adm','dir','nadm','red'],k:'tribunal',sg:'TRF3',cl:['#5c3d2e','#24150d'],o:'TRF 3ª Região (SP e MS)',c:'Técnico e analista judiciário',n:'s',s:'edital',e:1,v:'11 + cadastro',p:'R$ 9.776 a R$ 20.013',b:'Vunesp',w:'Prova em 31 jan 2027',f:'https://www.novaconcursos.com.br/portal/noticias/edital-trf3-publicado-tecnico-analista/',x:'Todos os cargos exigem nível superior, inclusive o de técnico. As inscrições já terminaram.'},
+{id:'caixa',ph:['9/98/Fotos_produzidas_pelo_Senado_%2851829466735%29.jpg','Agência Senado','CC BY 2.0','center'],ins:'https://www.cesgranrio.org.br',uf:'BR',m:['port','info','nadm','atd','red'],k:'banco',sg:'Caixa',cl:['#1864ab','#0b2e57'],o:'Caixa Econômica Federal',c:'Técnico bancário',n:'m',s:'previsto',e:0,v:'A definir',p:'R$ 3.762 (último)',b:'Cesgranrio (provável)',w:'Edital previsto para 2027',f:'https://jcconcursos.com.br/noticia/concursos/concurso-caixa-economica-federal-edital-de-tecnico-bancario-previsto-para-2027-146302'},
+{id:'bb',ph:['a/a6/Fachada_do_edif%C3%ADcio_sede_do_Banco_do_Brasil_em_Bras%C3%ADlia.jpg','Agência Senado','CC BY 2.0','center'],uf:'BR',m:['port','info','atd','red'],k:'banco',sg:'BB',cl:['#b38600','#3d2e00'],o:'Banco do Brasil',c:'Escriturário',n:'m',s:'previsto',e:0,v:'A definir',p:'R$ 6.412 com benefícios',b:'A definir',w:'Edital deve ficar para 2027',f:'https://jcconcursos.com.br/noticia/concursos/concurso-banco-do-brasil-2026-144764'},
+{id:'prf',ph:['7/76/Brazilian_Federal_Highway_Police_2.jpg','Antonio Cruz/ABr','CC BY 3.0 BR','center'],uf:'BR',m:['port','rlm','info','adm','dcon','dir','nadm','arq','atd','red'],k:'guarda',sg:'PRF',cl:['#343a40','#101214'],o:'PRF (área administrativa)',c:'Agente administrativo',n:'m',s:'previsto',e:0,v:'264 (pedido)',p:'R$ 5.173',b:'A definir',w:'Pedido de 264 vagas em análise no governo',f:'https://folha.qconcursos.com/n/concurso-prf-administrativo-ministra-fala-sobre-edital-em-2027',x:'O último concurso para o cargo foi em 2014.'},
+{id:'pcpe',ph:['3/38/Rua_da_Aurora_%282%29.jpg','Guilherme Jófili','CC BY 2.0','center'],ins:'https://www.cebraspe.org.br/concursos/pc_pe_26',ed2:'https://cdn.cebraspe.org.br/concursos/PC_PE_26/arquivos/C8954198EED687EE933077C3EC25BFDB828354459F7AA3D175D6265BF6DF10C9.pdf',insFim:'2026-12-16',pd:'2027-03-07',uf:'PE',m:[],k:'guarda',sg:'PC PE',cl:['#212529','#0a0b0c'],o:'Polícia Civil de PE',c:'Agente e escrivão',n:'s',s:'aberto',e:1,v:'1.315',p:'R$ 5.668',b:'Cebraspe',w:'Inscrições até 16 dez 2026 · prova em 7 mar 2027',f:'https://noticias.focusconcursos.com.br/noticias/concurso-pc-pe-edital-oferece-1315-vagas-salarios-chegam-a-r-135-mil',x:'Exige nível superior em qualquer área e CNH categoria B.'},
+{id:'ppe',ph:['6/6a/Marco_Zero_Recife.jpg','Eduardo Domingos','CC BY-SA 4.0','center'],ins:'https://www.cebraspe.org.br',ed2:'https://arquivos.qconcursos.com/f/edital_policia-penal-pe_2026.pdf',insFim:'2027-01-04',pd:'2027-03-21',uf:'PE',m:['port','rlm','info','dcon','dir','dpen','dpp','dh','red'],k:'guarda',sg:'Penal PE',cl:['#364fc7','#131c4d'],o:'Polícia Penal de PE',c:'Policial penal',n:'s',s:'aberto',e:1,v:'700',p:'R$ 5.668',b:'Cebraspe',w:'Inscrições até 4 jan 2027 · prova em 21 mar 2027',f:'https://www.novaconcursos.com.br/portal/noticias/edital-policia-penal-pe-publicado-700-vagas/',x:'Exige nível superior em qualquer área e CNH categoria B.'},
+{id:'pmpe',ph:['6/6b/9%C2%BA_Batalh%C3%A3o_da_Pol%C3%ADcia_Militar_-_Garanhuns%2C_Pernambuco%2C_Brasil_%288641200383%29.jpg','Abdias Jr','CC BY 2.0','center'],ins:'https://www.institutoaocp.org.br',ed2:'https://www.agrobase.com.br/concursos/wp-content/uploads/sites/4/2026/12/PMPE-Edital.pdf',pd:'2027-02-21',uf:'PE',m:[],k:'guarda',sg:'PM PE',cl:['#a61e4d','#3d0b1c'],o:'PM Pernambuco',c:'Soldado e oficial',n:'ms',s:'edital',e:1,v:'1.320',p:'R$ 5.618 a R$ 12.937',b:'Instituto AOCP',w:'Inscrições encerradas · prova em 21 fev 2027',f:'https://www.estrategiaconcursos.com.br/blog/concurso-pmpe-edital-publicado-2026/'},
+{id:'dpepb',ph:['4/41/Ponta_do_Seixas%2C_Jo%C3%A3o_Pessoa_%28PB%29.jpg','MTur Destinos','Domínio público','center'],ins:'https://www.concursosfcc.com.br',pd:'2027-02-28',uf:'PB',m:[],k:'tribunal',sg:'DPE PB',cl:['#0b7285','#032b33'],o:'Defensoria Pública da PB',c:'Técnico e analista',n:'ms',s:'edital',e:1,v:'20',p:'R$ 4.043 a R$ 5.198',b:'FCC',w:'Inscrições encerradas · prova em 28 fev 2027',f:'https://www.novaconcursos.com.br/portal/noticias/concurso-dpe-pb-primeiro-edital-publicado/'},
+{id:'cbmba',ph:['e/ef/Sede_do_Corpo_dos_Bombeiros_Salvador_2018-0954.jpg','Paul R. Burley','CC BY-SA 4.0','center'],uf:'BA',m:[],k:'guarda',sg:'CBM BA',cl:['#e03131','#5c0f0f'],o:'Bombeiros da Bahia',c:'Soldado e oficial',n:'m',s:'autorizado',e:0,v:'660',p:'R$ 3.992 (soldado)',b:'A definir',w:'Autorizado: 600 vagas de soldado e 60 de oficial',f:'https://folha.qconcursos.com/n/concurso-bombeiros-ba-edital-autorizado-2026'},
+{id:'bnb',ph:['5/52/CCBNB_Fortaleza.jpg','Centro Cultural Banco do Nordeste','CC BY 2.0','center'],uf:'BR',m:['port','rlm','mfin','banc','info','atd'],k:'banco',sg:'BNB',cl:['#c2255c','#4a0d23'],o:'Banco do Nordeste',c:'Analista bancário (vagas no Nordeste, norte de MG e ES)',n:'m',s:'previsto',e:0,v:'Cerca de 400',p:'R$ 3.788 (último)',b:'A definir',w:'Novo edital esperado para 2027',f:'https://folha.qconcursos.com/n/concurso-bnb-novo-edital-2027-vagas'},
 ];
 /* concorrência estimada: previsão do Aconcursos, não é garantia */
 const CCL={baixo:['Baixa','#2b8a3e',1],medio:['Média','#d9480f',2],alto:['Alta','#c92a2a',3]};
@@ -1002,7 +1019,7 @@ function linksHTML(c){
 const ICO={doc:'<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',link:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',news:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h10M7 16h7"/></svg>'};
 const CAT={univ:'Educação',guarda:'Segurança',conselho:'Conselho profissional',controle:'Controle',fiscal:'Fiscal',banco:'Bancária',energia:'Estatal',prev:'Previdência',tribunal:'Tribunais'};
 const WM='https://upload.wikimedia.org/wikipedia/commons/thumb/';
-const LIC={'CC BY 2.0':'by/2.0','CC BY-SA 3.0':'by-sa/3.0','CC BY-SA 4.0':'by-sa/4.0','CC BY 3.0 BR':'by/3.0/br'};
+const LIC={'CC0':'../publicdomain/zero/1.0','Domínio público':'../publicdomain/mark/1.0','CC BY 2.0':'by/2.0','CC BY-SA 3.0':'by-sa/3.0','CC BY-SA 4.0':'by-sa/4.0','CC BY 3.0 BR':'by/3.0/br'};
 function phFile(c){return c.ph[0].split('/').pop()}
 function phURL(c,w){return WM+c.ph[0]+'/'+w+'px-'+phFile(c)}
 function cover(c,tag){
@@ -1047,7 +1064,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261216164405';
+const APP_VERSION='20261218123725';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1559,6 +1576,26 @@ $('modal').addEventListener('input',e=>{
 $('modal').addEventListener('change',e=>{if(['pUf','pN','pSt','pCc'].includes(e.target.id)){pFilt();return}});
 let pqT=0;$('modal').addEventListener('input',e=>{if(e.target.id==='pQ'){clearTimeout(pqT);pqT=setTimeout(()=>pFilt(true),180)}});
 $('acct').addEventListener('click',openAcct);
+/* ---------- Tema claro / escuro ---------- */
+const TH_K='aconcursos-tema',THI={};
+document.querySelectorAll('#thm [data-th]').forEach(b=>THI[b.dataset.th]=b.querySelector('svg').outerHTML);
+const THN={auto:'automático',light:'claro',dark:'escuro'};
+function thGet(){try{const t=localStorage.getItem(TH_K);return t==='light'||t==='dark'?t:'auto'}catch(e){return 'auto'}}
+function thApply(t){
+  const r=document.documentElement;
+  if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
+  const dk=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?'#0e1015':'#ffffff';
+  $('thb').innerHTML=THI[t];$('thb').setAttribute('aria-label','Tema: '+THN[t]);$('thb').title='Tema: '+THN[t];
+  document.querySelectorAll('#thm [data-th]').forEach(b=>b.setAttribute('aria-checked',b.dataset.th===t));
+}
+function thMenu(open){$('thm').hidden=!open;$('thb').setAttribute('aria-expanded',open)}
+$('thb').addEventListener('click',e=>{e.stopPropagation();thMenu($('thm').hidden)});
+$('thm').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;const t=b.dataset.th;try{if(t==='auto')localStorage.removeItem(TH_K);else localStorage.setItem(TH_K,t)}catch(x){}thApply(t);thMenu(false);$('thb').focus()});
+document.addEventListener('click',e=>{if(!$('thm').hidden&&!e.target.closest('.thw'))thMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('thm').hidden){thMenu(false);$('thb').focus()}});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(thGet()==='auto')thApply('auto')});
+thApply(thGet());
 
 /* ---------- início ---------- */
 let cf={n:'todos',e:false,s:false,q:'',uf:'',nac:true,k:'',st:''};
