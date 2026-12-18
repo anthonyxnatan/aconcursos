@@ -615,6 +615,41 @@ li.done .it{color:var(--mute)}
 .qfb.bad{background:color-mix(in srgb,#d6336c 7%,transparent);border:1px solid color-mix(in srgb,#d6336c 30%,transparent)}
 .qfb>b{display:block;font-size:16px}.qfb.ok>b{color:#0b8a43}.qfb.bad>b{color:#c2255c}
 .qfb p{margin:8px 0 12px;line-height:1.55}
+.qlbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:6px 0 16px}
+.qlbar>span{margin-right:auto;align-self:center;font-weight:600;color:var(--mute);font-size:14px}
+.qlbar .sel{flex:0 1 190px}
+.qlist{display:flex;flex-direction:column;gap:18px}
+.qi{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);animation:in .3s ease}
+.qih{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:var(--card);font-size:13px}
+.qin{font-weight:700;color:var(--mute);min-width:18px}
+.qid{font:600 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:6px}
+.qip{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.qip i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.qip small{color:var(--mute);font-size:13px}
+.qih em{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+.qih em.y{background:color-mix(in srgb,#12a150 14%,transparent);color:light-dark(#0b8a43,#3fd17f)}
+.qih em.n{background:color-mix(in srgb,#d6336c 12%,transparent);color:light-dark(#c2255c,#ff8fb1)}
+.qim{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:9px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.qim b{color:var(--ink);font-weight:600}
+.qib{padding:16px 16px 18px}
+.qgo{margin-top:14px}
+.qgo:disabled{opacity:.45;cursor:default}
+.qif{display:flex;flex-wrap:wrap;border-top:1px solid var(--line)}
+.qif button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 10px;border:0;background:none;font:inherit;font-size:13px;color:var(--mute);cursor:pointer;transition:background .15s,color .15s}
+.qif button:hover,.qif button[aria-pressed=true]{color:var(--acc);background:var(--tint)}
+.qif button b{font-weight:500}
+.qif svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.qpan{padding:14px 16px;border-top:1px solid var(--line);background:var(--card);font-size:14px;line-height:1.5}
+.qpan textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;padding:10px 12px;resize:vertical}
+.qpan small{color:var(--mute);font-size:12px}
+.qfb.info{background:var(--tint);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+.qfb.info>b{color:var(--acc)}
+.qpg{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:24px 0 8px}
+.qpg span{color:var(--mute);padding:0 2px}
+.qpg button{min-width:40px;height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.qpg button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qpg button:disabled{opacity:.35;cursor:default}
+@media(max-width:600px){.qif button b{display:none}.qif button{padding:13px 6px}.qih em{margin-left:0}}
 .qsug{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.qsug>span{font-size:13px;font-weight:600;color:var(--mute);width:100%}
 .qsug .chip{height:38px;font-size:14px}
 .qact{display:flex;justify-content:space-between;gap:10px;margin:6px 0 24px}
@@ -874,7 +909,7 @@ const D=[
 {id:'adm',g:'Gerais',c:'#7048e8',n:'Administração Pública',a:[
 ['Constituição: Administração Pública','mEzbwu5Fin0'],['Estrutura da Administração Federal','zjmdP5ZGLak'],['Agentes públicos','CNr2Nt50WOA'],['Lei 8.112/1990','Ac7n8LNkw1E'],['Código de Ética (Decreto 1.171/1994)','00izlYOFbWw'],['Improbidade (Lei 8.429/1992)','QwNcy04oq8I'],['Processo administrativo (Lei 9.784/1999)','XvYfFz48T3M'],['Acesso à informação (Lei 12.527/2011)','kdj7QA1z5ms'],['LGPD (Lei 13.709/2018)','QRIGXoIiZ_8'],['Licitações (Lei 14.133/2021)','C90eLjVvBy0'],['Decreto 9.830/2019','I1mxo9zUf6M'],['Governo digital (Lei 14.129/2021)','RZtPqpm-ank'],['Lei de Arquivos (Lei 8.159/1991)','2y7D3svm9wU'],['Materiais e patrimônio','qBz4RoIn7Aw'],['Sustentabilidade (A3P)','JuEcOCVjTOs'],['Carta de Serviços ao Usuário','U9VX-1uyj0A'],['Redação oficial','sl1AW-mIGfI'],['Instituições Federais de Ensino Superior',null,'Sem vídeo · estude pelo texto'],['Estatuto da UFBA',null,'Sem vídeo · leia no site da UFBA']]},
 {id:'dir',g:'Específicos',c:'#e8590c',n:'Direito Administrativo',a:[
-['Estado, governo e princípios','FTtZ2vp5-KI'],['Administração direta e indireta','R2NHZhQ3hFw'],['Cargo, emprego e função','sJ5uFUZdU3g'],['Poderes administrativos e abuso de poder','l0YNZxpTZ34'],['Serviços públicos','rOREQ4OwKtA'],['Controle da Administração','a_Jq4UE1APw'],['Responsabilidade civil do Estado','fS0LrjO5Wfs'],['Licitações: modalidades, dispensa e inexigibilidade','S3KsJvJTWnw']]},
+['Estado, governo e princípios','HxuiDR3dVZk'],['Administração direta e indireta','R2NHZhQ3hFw'],['Cargo, emprego e função','sJ5uFUZdU3g'],['Poderes administrativos e abuso de poder','l0YNZxpTZ34'],['Serviços públicos','rOREQ4OwKtA'],['Controle da Administração','a_Jq4UE1APw'],['Responsabilidade civil do Estado','fS0LrjO5Wfs'],['Licitações: modalidades, dispensa e inexigibilidade','S3KsJvJTWnw']]},
 {id:'nadm',g:'Específicos',c:'#d6336c',n:'Noções de Administração',a:[
 ['Estrutura organizacional e departamentalização','8V3fHbW2oUg'],['Processo organizacional','WRd6Ig9zV1U'],['Gestão de processos','6JQZuURiUrc'],['Gestão da qualidade','-qE97fo-R3o'],['Gestão de projetos','q2A5CzvctFY']]},
 {id:'pes',g:'Específicos',c:'#c27c00',n:'Gestão de Pessoas',a:[
@@ -1065,7 +1100,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261218130415';
+const APP_VERSION='20261218133912';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
@@ -1421,7 +1456,7 @@ function pFilt(keepFocus){
   grab();const l=pList();if(l.length&&!l.some(c=>c.id===baseId(dr.conc))){const c=l[0];dr.conc=keyOf(c);dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}
   const sc=$('mBody').parentElement.scrollTop;renderModal();$('mBody').parentElement.scrollTop=sc;seeImgs($('mBody'));if(keepFocus){const q=$('pQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
-function openModal(m,s){if(m==='new'){pf={uf:cf.uf||'',n:'todos',st:'',nac:true,q:''}}mode=m;step=s||0;delArm=false;rmArm=false;uSeq++;dr=prof?copy(prof):DEF();if(m==='new'&&prof){delete dr.criado;const c=CONC.find(x=>x.id===PRE)||CONC.find(x=>!planFor(x.id))||CONC[0];dr.conc=keyOf(c);dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}else if(PRE&&m==='new'){const c=CONC.find(x=>x.id===PRE);if(c){dr.conc=keyOf(c);dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}}PRE='';if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();seeImgs($('mBody'));setTimeout(()=>{const f=$('mBody').querySelector('input:not([type=hidden]),button');if(f)f.focus()},50)}
+function openModal(m,s){if(m==='new'){pf={uf:cf.uf||'',n:'todos',st:'',nac:true,q:''}}mode=m;step=s||0;delArm=false;rmArm=false;uSeq++;dr=prof?copy(prof):DEF();if(m==='new'&&prof){delete dr.criado;const c=CONC.find(x=>x.id===PRE)||CONC.find(x=>!planFor(x.id))||CONC[0];dr.conc=keyOf(c);dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}else if(PRE&&m==='new'){const c=CONC.find(x=>x.id===PRE);if(c){dr.conc=keyOf(c);dr.prova=c.pd&&local(c.pd)>today?c.pd:isoL(addD(today,90))}}if(m==='new')PRE='';if(!dr.af)dr.af=DEF().af;$('modal').hidden=false;renderModal();seeImgs($('mBody'));setTimeout(()=>{const f=$('mBody').querySelector('input:not([type=hidden]),button');if(f)f.focus()},50)}
 function closeModal(){$('modal').hidden=true}
 const WHY=['Vídeo indisponível','Explica mal o assunto','Áudio ou imagem ruim','Conteúdo desatualizado','Muito longo'];
 let sugWhy=[];
@@ -1449,7 +1484,7 @@ function renderFb(){
     closeModal();toast('Obrigado! Seu feedback foi enviado');};
   setTimeout(()=>$('fbMsg').focus(),50);
 }
-async function openFb(){if(!(await needSB())){toast('O feedback precisa de internet.');return}fbT='sugestao';openModal('fb')}
+async function openFb(t,msg){if(!(await needSB())){toast('O feedback precisa de internet.');return}fbT=typeof t==='string'?t:'sugestao';openModal('fb');if(typeof msg==='string'){const m=$('fbMsg');if(m){m.value=msg;m.focus();m.setSelectionRange(msg.length,msg.length)}}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-fb]'))openFb()});
 async function submitSug(){
   const d=cur(),i=st.i,a=d.a[i]||d.a[0],go=$('aGo');aErr('');
@@ -2318,8 +2353,8 @@ const QB=[
 {id:'bc20',d:'banc',s:[3],b:'cesgranrio',q:'As debêntures são',o:['ações preferenciais','títulos de dívida emitidos por sociedades anônimas','cotas de fundos imobiliários','títulos públicos federais','depósitos à vista'],c:1,e:'Quem compra a debênture empresta dinheiro à empresa.'},
 {id:'bc21',d:'banc',s:[4],b:'cesgranrio',q:'O Fundo Garantidor de Créditos (FGC) garante, por CPF e por instituição, até',o:['R$ 50 mil','R$ 100 mil','R$ 250 mil','R$ 500 mil','R$ 1 milhão'],c:2,e:'Há também um teto global de R$ 1 milhão a cada quatro anos.'},
 {id:'bc22',d:'banc',s:[4],b:'cesgranrio',q:'A garantia pessoal prestada em títulos de crédito, como a nota promissória, é',o:['a fiança','o aval','a hipoteca','o penhor','a alienação fiduciária'],c:1,e:'A fiança é dada em contratos. Hipoteca, penhor e alienação fiduciária são garantias reais.'},
-{id:'bc23',d:'banc',s:[5],b:'cesgranrio',q:'O Open Finance permite',o:['que o banco use os dados do cliente sem autorização','o compartilhamento de dados e serviços entre instituições, com o consentimento do cliente','a abertura de contas sem documento','a criação de moedas digitais privadas','o fim das tarifas bancárias'],c:1,e:'O cliente decide o que compartilhar, com quem e por quanto tempo.'},
-{id:'bc24',d:'banc',s:[6],b:'cesgranrio',q:'As fases clássicas da lavagem de dinheiro são',o:['colocação, ocultação e integração','captação, aplicação e resgate','emissão, circulação e resgate','depósito, saque e transferência','registro, auditoria e baixa'],c:0,e:'A ocultação também é chamada de estratificação ou dissimulação.'},
+{id:'bc23',d:'banc',s:[5],b:'cesgranrio',q:'As transferências feitas pelo Pix são liquidadas',o:['só em dias úteis, até as 17h','em tempo real, 24 horas por dia, todos os dias','no dia útil seguinte','em até três dias úteis','apenas entre contas do mesmo banco'],c:1,e:'O Pix foi criado pelo Banco Central e funciona sem interrupção.'},
+{id:'bc24',d:'banc',s:[6],b:'cesgranrio',q:'O órgão que recebe e analisa as comunicações de operações suspeitas de lavagem de dinheiro no Brasil é o',o:['Coaf','CVM','Susep','Tesouro Nacional','Copom'],c:0,e:'O Conselho de Controle de Atividades Financeiras é a unidade de inteligência financeira do país.'},
 {id:'bc25',d:'banc',s:[7],b:'cesgranrio',q:'No plano de previdência PGBL,',o:['não há benefício fiscal','o contribuinte que faz a declaração completa pode deduzir as contribuições até 12% da renda bruta tributável','o imposto incide só sobre os rendimentos','o resgate é proibido','a contribuição é obrigatória para todos os trabalhadores'],c:1,e:'No resgate, o imposto incide sobre o total. No VGBL, só sobre os rendimentos.'},
 {id:'bc26',d:'banc',s:[0],b:'cebraspe',q:'O Conselho Monetário Nacional é o órgão normativo do Sistema Financeiro Nacional e não realiza operações bancárias.',o:CE,c:0,e:'Certo. Ele edita normas, e o Banco Central as executa.'},
 {id:'bc27',d:'banc',s:[4],b:'cebraspe',q:'Os depósitos em caderneta de poupança estão entre os créditos cobertos pelo FGC.',o:CE,c:0,e:'Certo.'},
@@ -2343,7 +2378,7 @@ const QB=[
 {id:'pm11',d:'dpm',s:[1],b:'idib',q:'Pelo Código Penal Militar, recusar-se a obedecer a ordem do superior sobre assunto ou matéria de serviço configura',o:['recusa de obediência','deserção','abandono de posto','peculato','dormir em serviço'],c:0,e:'Art. 163 do Código Penal Militar.'},
 {id:'pm12',d:'dpm',s:[2],b:'aocp',q:'Pelo Código Penal Militar, comete deserção o militar que se ausenta, sem licença, da unidade em que serve ou do lugar onde deve permanecer, por mais de',o:['24 horas','3 dias','8 dias','15 dias','30 dias'],c:2,e:'Art. 187 do Código Penal Militar.'},
 {id:'pm13',d:'dpm',s:[2],b:'vunesp',q:'Abandonar, sem ordem superior, o posto ou lugar de serviço que lhe tenha sido designado configura, no Código Penal Militar, o crime de',o:['deserção','abandono de posto','motim','insubordinação','omissão de eficiência da força'],c:1,e:'Art. 195 do Código Penal Militar.'},
-{id:'pm14',d:'dpm',s:[2],b:'idib',q:'O militar que dorme quando está de sentinela comete o crime de',o:['abandono de posto','dormir em serviço','deserção','embriaguez em serviço','descumprimento de missão'],c:1,e:'Art. 203 do Código Penal Militar.'},
+{id:'pm14',d:'dpm',s:[2],b:'idib',q:'Pelo Código Penal Militar, embriagar-se o militar quando em serviço, ou apresentar-se embriagado para prestá-lo, configura o crime de',o:['dormir em serviço','embriaguez em serviço','deserção','abandono de posto','motim'],c:1,e:'Art. 202 do Código Penal Militar.'},
 {id:'pm15',d:'dpm',s:[4],b:'aocp',q:'Pelo Código de Processo Penal Militar, o inquérito policial militar deve terminar, se o indiciado estiver solto, em',o:['10 dias','20 dias','40 dias','60 dias','90 dias'],c:2,e:'Art. 20 do CPPM: 20 dias com indiciado preso e 40 dias com indiciado solto, prorrogáveis por mais 20.'},
 {id:'pm16',d:'dpm',s:[4],b:'vunesp',q:'O inquérito policial militar é',o:['processo judicial com contraditório','apuração sumária de fato que configure crime militar e da sua autoria','procedimento conduzido pelo juiz auditor','obrigatoriamente conduzido por um praça','dispensado em todos os crimes militares'],c:1,e:'Art. 9º do CPPM. A sua finalidade é fornecer elementos para a ação penal.'},
 {id:'pm17',d:'dpm',s:[5],b:'idib',q:'Pela Constituição, as polícias militares e os corpos de bombeiros militares são instituições organizadas com base na',o:['autonomia e na eletividade','hierarquia e na disciplina','sindicalização e na greve','livre filiação partidária','subordinação ao Ministério Público'],c:1,e:'Art. 42 da Constituição. Aos militares são proibidas a sindicalização e a greve.'},
@@ -2352,7 +2387,7 @@ const QB=[
 {id:'pm20',d:'dpm',s:[0],b:'idib',q:'Os crimes dolosos contra a vida de civil praticados por militares estaduais são julgados',o:['pela Justiça Militar estadual','pelo Tribunal do Júri','pelo Superior Tribunal Militar','pela Justiça Federal','pelo comandante-geral da corporação'],c:1,e:'Art. 125, § 4º, da Constituição.'},
 // ---------- Direitos Humanos ----------
 {id:'dh26',d:'dh',s:[0],b:'vunesp',q:'Os direitos civis e políticos, ligados à liberdade e que limitam a atuação do Estado, são classificados como direitos de',o:['primeira geração (dimensão)','segunda geração (dimensão)','terceira geração (dimensão)','quarta geração (dimensão)','quinta geração (dimensão)'],c:0,e:'A segunda dimensão é a dos direitos sociais (igualdade) e a terceira, a dos direitos de fraternidade, como o meio ambiente.'},
-{id:'dh27',d:'dh',s:[1],b:'aocp',q:'A Declaração Universal dos Direitos Humanos foi adotada pela Assembleia Geral da ONU em',o:['1919','1945','1948','1966','1988'],c:2,e:'Em 10 de dezembro de 1948.'},
+{id:'dh27',d:'dh',s:[1],b:'aocp',q:'Pelo art. 1º da Declaração Universal dos Direitos Humanos, todos os seres humanos nascem',o:['livres e iguais em dignidade e em direitos','iguais apenas perante a lei do seu país','com direitos que dependem da nacionalidade','livres, desde que maiores de idade','com deveres, mas sem direitos'],c:0,e:'O artigo continua: são dotados de razão e consciência e devem agir uns para com os outros com espírito de fraternidade.'},
 {id:'dh28',d:'dh',s:[2],b:'vunesp',q:'O Pacto de San José da Costa Rica é o nome pelo qual é conhecida(o)',o:['a Declaração Universal dos Direitos Humanos','a Convenção Americana sobre Direitos Humanos','o Estatuto de Roma','a Carta da ONU','a Convenção sobre os Direitos da Criança'],c:1,e:'É de 1969 e foi incorporada ao Brasil em 1992.'},
 {id:'dh29',d:'dh',s:[3],b:'idib',q:'Os tratados internacionais sobre direitos humanos aprovados em cada Casa do Congresso, em dois turnos, por três quintos dos votos, equivalem a',o:['leis ordinárias','leis complementares','emendas constitucionais','decretos','resoluções'],c:2,e:'Art. 5º, § 3º, da Constituição.'},
 {id:'dh30',d:'dh',s:[5],b:'aocp',q:'O Estatuto da Pessoa Idosa protege as pessoas com idade igual ou superior a',o:['55 anos','60 anos','65 anos','70 anos','80 anos'],c:1,e:'Art. 1º da Lei 10.741/2003. Há prioridade especial para quem tem mais de 80 anos.'},
@@ -3810,6 +3845,7 @@ const CBANCA={ufba:'avalia',ifg:'aocp',angra:'idib',confef:'quadrix',cgu:'cebras
 const LET='ABCDE';
 // embaralha as alternativas de forma fixa por questão (o gabarito não fica sempre na mesma letra)
 QB.forEach(q=>{if(q.o===CE)return;let h=0;for(const ch of q.id+'aconcursos')h=(h*31+ch.charCodeAt(0))>>>0;const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}const right=q.o[q.c];q.o=idx.map(i=>q.o[i]);q.c=q.o.indexOf(right)});
+let qPage=0,qPer=10,qOrd='pad',QST={};try{qPer=+localStorage.getItem('aconcursos-qper')||10}catch(e){}
 let qTab='pr',qf={d:'',b:'',m:'all',c:''},qList=null,qi=0,qSel=null,qRev=false,sim=null,simT=0,zArm=false;
 const isCE=q=>q.o===CE;
 function qSug(q){return q.s.map(x=>Array.isArray(x)?{d:x[0],i:x[1]}:{d:q.d,i:x}).filter(x=>disc(x.d)&&disc(x.d).a[x.i])}
@@ -3823,7 +3859,7 @@ function qCard(q,o){
   if(rev){const ok=ch===q.c;fb='<div class="qfb '+(ok?'ok':'bad')+'"><b>'+(ch==null?'Sem resposta. ':ok?'Você acertou! ':'Você errou. ')+'Gabarito: '+(isCE(q)?q.o[q.c]:LET[q.c])+'</b><p>'+esc(q.e)+'</p><div class="qsug"><span>Aulas sugeridas</span>'+qSug(q).map(x=>'<button type="button" class="chip" data-ql="'+x.d+':'+x.i+'" style="--c:'+disc(x.d).c+'"><i></i>'+esc(disc(x.d).a[x.i][0])+'</button>').join('')+'</div></div>'}
   return '<article class="qc" style="--c:'+d.c+'">'+(o.idx?'<p class="qn">'+o.idx+'</p>':'')+'<div class="qtags"><span class="qd"><i></i>'+esc(d.n)+'</span><span>'+esc(qAss(q))+'</span><span class="qo2" title="Questão escrita pelo Aconcursos no estilo dessa banca">Inédita · estilo '+esc(BANCAS[q.b])+'</span><span>'+(isCE(q)?'Certo ou errado':'Múltipla escolha')+'</span></div><p class="qe">'+esc(q.q)+'</p><div class="qops'+(isCE(q)?' ce':'')+'">'+opts+'</div>'+fb+'</article>';
 }
-function qFilter(){const cc=qf.c&&CONC.find(x=>x.id===qf.c),ms=cc?cc.m:null;return QB.filter(q=>(qf.ids?qf.ids.includes(q.id):(!qf.t||qSug(q).some(x=>x.d+':'+x.i===qf.t)))&&(!qf.d||q.d===qf.d)&&(!qf.b||q.b===qf.b)&&(!ms||ms.includes(q.d))&&(qf.m==='all'||(qf.m==='new'&&!QS.r[q.id])||(qf.m==='wrong'&&QS.r[q.id]&&!QS.r[q.id].ok))).map(q=>q.id)}
+function qFilter(){const cc=qf.c&&CONC.find(x=>x.id===qf.c),ms=cc?cc.m:null;return QB.filter(q=>(qf.ids?qf.ids.includes(q.id):(!qf.t||qSug(q).some(x=>x.d+':'+x.i===qf.t)))&&(!qf.d||q.d===qf.d)&&(!qf.b||q.b===qf.b)&&(!ms||ms.includes(q.d))&&(qf.m==='all'||(qf.m==='new'&&!QS.r[q.id])||(qf.m==='wrong'&&QS.r[q.id]&&!QS.r[q.id].ok)||(qf.m==='cad'&&(QS.cad||[]).includes(q.id)))).map(q=>q.id)}
 function qTabs(){return '<div class="qtabs" role="tablist"><a href="#questoes" role="tab" aria-selected="'+(qTab==='pr')+'">Praticar</a><a href="#simulado" role="tab" aria-selected="'+(qTab==='si')+'">Simulado</a><a href="#desempenho" role="tab" aria-selected="'+(qTab==='de')+'">Desempenho</a><a href="#provas" role="tab" aria-selected="'+(qTab==='pv')+'">Provas anteriores</a></div>'}
 function renderQ(){
   const el=$('qv');if(!el)return;
@@ -3834,37 +3870,84 @@ function renderQ(){
     el.innerHTML=qTabs()+'<div class="qhead"><div><h1 class="hd">Provas anteriores</h1><p class="lead">As provas originais das últimas edições e das bancas de cada concurso, com crédito a quem fez. Os arquivos abrem direto na fonte.</p></div></div><p class="hint" style="margin-bottom:18px">Os direitos das questões são das bancas. Quando a prova do próprio concurso não está disponível, indicamos provas do mesmo cargo ou da mesma banca.</p>'+ids.map(id=>{const c=CONC.find(x=>x.id===id);return '<section class="pvs"><h2>'+esc(c.o)+(planFor(id)?' <em class="nowb">Seu plano</em>':'')+'</h2><p>'+esc(c.c)+' · banca atual: '+esc(c.b)+'</p>'+provasHTML(id)+'</section>'}).join('');
     return;
   }
-  if(!qList){qList=qFilter();qi=0;qSel=null;qRev=false}
+  if(!qList){qList=qSort(qFilter());qi=0;qSel=null;qRev=false;qPage=0}
   const ms=prof?concOf(prof).m:null;
   let h=qTabs()+'<div class="qhead"><div><h1 class="hd">Questões</h1><p class="lead">Resolva, veja o gabarito comentado e vá direto para a aula do assunto.</p></div></div>';
-  h+='<div class="sels qsels"><label class="sel"><span>Matéria</span><select id="qD"><option value="">Todas</option>'+D.filter(d=>QB.some(q=>q.d===d.id)).map(d=>'<option value="'+d.id+'"'+(qf.d===d.id?' selected':'')+'>'+esc(d.n)+' ('+QB.filter(q=>q.d===d.id).length+')</option>').join('')+'</select></label><label class="sel"><span>Estilo da banca</span><select id="qB"><option value="">Todas</option>'+Object.keys(BANCAS).filter(b=>QB.some(q=>q.b===b)).map(b=>'<option value="'+b+'"'+(qf.b===b?' selected':'')+'>'+BANCAS[b]+'</option>').join('')+'</select></label><label class="sel"><span>Mostrar</span><select id="qM"><option value="all"'+(qf.m==='all'?' selected':'')+'>Todas</option><option value="new"'+(qf.m==='new'?' selected':'')+'>Não respondidas</option><option value="wrong"'+(qf.m==='wrong'?' selected':'')+'>Que eu errei</option></select></label><label class="sel"><span>Concurso</span><select id="qC"><option value="">Todos</option>'+CONC.slice().sort((x,y)=>(planFor(y.id)?1:0)-(planFor(x.id)?1:0)).map(c=>'<option value="'+c.id+'"'+(qf.c===c.id?' selected':'')+'>'+esc(c.sg)+(planFor(c.id)?' (seu plano)':'')+'</option>').join('')+'</select></label></div>';
+  h+='<div class="sels qsels"><label class="sel"><span>Matéria</span><select id="qD"><option value="">Todas</option>'+D.filter(d=>QB.some(q=>q.d===d.id)).map(d=>'<option value="'+d.id+'"'+(qf.d===d.id?' selected':'')+'>'+esc(d.n)+' ('+QB.filter(q=>q.d===d.id).length+')</option>').join('')+'</select></label><label class="sel"><span>Estilo da banca</span><select id="qB"><option value="">Todas</option>'+Object.keys(BANCAS).filter(b=>QB.some(q=>q.b===b)).map(b=>'<option value="'+b+'"'+(qf.b===b?' selected':'')+'>'+BANCAS[b]+'</option>').join('')+'</select></label><label class="sel"><span>Mostrar</span><select id="qM"><option value="all"'+(qf.m==='all'?' selected':'')+'>Todas</option><option value="new"'+(qf.m==='new'?' selected':'')+'>Não respondidas</option><option value="wrong"'+(qf.m==='wrong'?' selected':'')+'>Que eu errei</option><option value="cad"'+(qf.m==='cad'?' selected':'')+'>Salvas no caderno</option></select></label><label class="sel"><span>Concurso</span><select id="qC"><option value="">Todos</option>'+CONC.slice().sort((x,y)=>(planFor(y.id)?1:0)-(planFor(x.id)?1:0)).map(c=>'<option value="'+c.id+'"'+(qf.c===c.id?' selected':'')+'>'+esc(c.sg)+(planFor(c.id)?' (seu plano)':'')+'</option>').join('')+'</select></label></div>';
   if(qf.t){const [td,ti]=qf.t.split(':'),dd=disc(td);h+='<div class="qtopic" style="--c:'+dd.c+'"><span>'+(qf.ids?'Questões da aula':'Assunto')+'</span><b>'+esc(dd.a[+ti][0])+'</b><small>'+esc(dd.n)+'</small><button class="lk" type="button" id="qTx">Ver todos os assuntos</button></div>'}
-  if(!qList.length){h+='<div class="qempty"><b>'+(qf.m==='wrong'?'Nenhuma questão errada com esses filtros.':qf.m==='new'?'Você já respondeu todas as questões desses filtros.':'Nenhuma questão com esses filtros.')+'</b><p>Mude os filtros ou volte depois: o banco cresce com o tempo.</p></div>';el.innerHTML=h;bindQ();return}
-  const q=QB.find(x=>x.id===qList[qi]),prev=QS.r[q.id];
-  h+='<div class="qbar"><span>Questão '+(qi+1)+' de '+qList.length+'</span>'+(prev&&!qRev?'<em class="'+(prev.ok?'y':'n')+'">Você '+(prev.ok?'acertou':'errou')+' da última vez</em>':'')+'<span class="qpb"><i style="width:'+Math.round((qi+1)/qList.length*100)+'%"></i></span></div>';
-  h+=qCard(q,{chosen:qSel,rev:qRev});
-  h+='<div class="qact"><button class="btn" type="button" id="qPrev"'+(qi?'':' disabled')+'>Anterior</button>'+(qRev?'<button class="btn pri" type="button" id="qNext">'+(qi<qList.length-1?'Próxima questão':'Recomeçar')+'</button>':'<button class="btn pri" type="button" id="qGo"'+(qSel==null?' disabled':'')+'>Responder</button>')+'</div>';
+  if(!qList.length){h+='<div class="qempty"><b>'+(qf.m==='wrong'?'Nenhuma questão errada com esses filtros.':qf.m==='cad'?'Você ainda não salvou questões no caderno.':qf.m==='new'?'Você já respondeu todas as questões desses filtros.':'Nenhuma questão com esses filtros.')+'</b><p>Mude os filtros ou volte depois: o banco cresce com o tempo.</p></div>';el.innerHTML=h;bindQ();return}
+  const per=qPer,pages=Math.max(1,Math.ceil(qList.length/per));if(qPage>=pages)qPage=pages-1;
+  h+='<div class="qlbar"><span>'+qList.length+(qList.length===1?' questão':' questões')+(pages>1?' · página '+(qPage+1)+' de '+pages:'')+'</span><label class="sel"><span>Por página</span><select id="qPer">'+[5,10,20,50].map(n=>'<option value="'+n+'"'+(n===per?' selected':'')+'>'+n+'</option>').join('')+'</select></label><label class="sel"><span>Ordenar por</span><select id="qOrd">'+QORD.map(o=>'<option value="'+o[0]+'"'+(o[0]===qOrd?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div>';
+  h+='<div class="qlist">'+qList.slice(qPage*per,qPage*per+per).map((id,j)=>qItem(QB.find(x=>x.id===id),qPage*per+j+1)).join('')+'</div>'+qPager(pages);
   el.innerHTML=h;bindQ();
 }
 function bindQ(){
   const re=()=>{qList=null;renderQ()};
   const a=$('qD'),b=$('qB'),c=$('qM'),m=$('qC');
   const tx=$('qTx');if(tx)tx.onclick=()=>{qf.t='';qf.ids=null;re()};
-  if(a)a.onchange=()=>{qf.d=a.value;qf.t='';qf.ids=null;re()};if(b)b.onchange=()=>{qf.b=b.value;re()};if(c)c.onchange=()=>{qf.m=c.value;re()};if(m)m.onchange=()=>{qf.c=m.value;re()};
+  if(a)a.onchange=()=>{qf.d=a.value;qf.t='';qf.ids=null;re()};
+  const pe=$('qPer'),od=$('qOrd');if(pe)pe.onchange=()=>{const first=qPage*qPer;qPer=+pe.value;try{localStorage.setItem('aconcursos-qper',qPer)}catch(x){}qPage=Math.floor(first/qPer);renderQ()};if(od)od.onchange=()=>{qOrd=od.value;re()};if(b)b.onchange=()=>{qf.b=b.value;re()};if(c)c.onchange=()=>{qf.m=c.value;re()};if(m)m.onchange=()=>{qf.c=m.value;re()};
   const go=$('qGo');if(go)go.onclick=()=>{const q=QB.find(x=>x.id===qList[qi]);const ok=qRecord(q,qSel);qRev=true;if(qf.ids&&qf.t){const [td,ti]=qf.t.split(':'),key=k(td,'q'+ti);if(!st.done[key]&&qf.ids.every(id=>QS.r[id]&&QS.r[id].t===isoL(today))){st.done[key]=isoL(today);saveProg();setTimeout(()=>toast('Questões da aula concluídas. Seu cronograma foi atualizado.'),1200)}}renderQ();toast(ok?'Resposta certa':'Resposta errada');const f=document.querySelector('#qv .qfb');if(f)f.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'})};
   const nx=$('qNext');if(nx)nx.onclick=()=>{qi=qi<qList.length-1?qi+1:0;qSel=null;qRev=false;renderQ();$('qv').scrollIntoView({block:'start'})};
   const pv=$('qPrev');if(pv)pv.onclick=()=>{if(qi){qi--;qSel=null;qRev=false;renderQ()}};
 }
+/* ---------- lista de questões ---------- */
+const QORD=[['pad','Padrão'],['ale','Aleatória'],['nov','Não respondidas primeiro'],['err','Erradas primeiro']];
+function qSort(l){
+  if(qOrd==='ale'){for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l}
+  const rk=id=>{const r=QS.r[id];return qOrd==='nov'?(!r?0:!r.ok?1:2):qOrd==='err'?(r&&!r.ok?0:!r?1:2):0};
+  return qOrd==='pad'?l:l.map((id,i)=>[id,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(x=>x[0]);
+}
+const QAI={gab:'<path d="M4 12.5l5 5L20 6.5"/>',aula:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',st:'<path d="M5 20V11M12 20V4M19 20v-7"/>',nt:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',cad:'<path d="M6.5 4h11v16.5L12 16.8 6.5 20.5z"/>',err:'<path d="M5 21V4h11l-2 4 2 4H5"/>'};
+function qItem(q,n){
+  const d=disc(q.d),s=QST[q.id]||{},prev=QS.r[q.id],rev=!!s.rev,ch=s.sel,ce=isCE(q),sv=(QS.cad||[]).includes(q.id),nt=QS.nt&&QS.nt[q.id];
+  const opts=q.o.map((t,i)=>{const cls=rev?(i===q.c?' right':i===ch&&s.ans?' wrong':''):(i===ch?' sel':'');return '<button type="button" class="qop'+cls+'" data-qo="'+i+'" data-qn="L:'+q.id+'"'+(rev?' disabled':'')+' aria-pressed="'+(i===ch)+'"><span class="ql">'+(ce?(i?'E':'C'):LET[i])+'</span><span>'+esc(t)+'</span></button>'}).join('');
+  let fb='';
+  if(rev){const ok=s.ans&&ch===q.c;fb='<div class="qfb '+(!s.ans?'info':ok?'ok':'bad')+'"><b>'+(!s.ans?'':ok?'Você acertou! ':'Você errou. ')+'Gabarito: '+(ce?q.o[q.c]:LET[q.c])+'</b><p>'+esc(q.e||'Sem comentário.')+'</p>'+(s.ans?'':'<button class="lk" type="button" data-qa="redo:'+q.id+'">Esconder e responder</button>')+'</div>'}
+  const acts=[['gab','Gabarito comentado'],['aula','Aula'],['st','Estatísticas'],['nt',nt?'Anotação':'Anotar'],['cad',sv?'No caderno':'Salvar'],['err','Notificar erro']];
+  let pan='';
+  if(s.pan==='st'){const r=prev;pan='<div class="qpan">'+(r?'Você respondeu esta questão '+r.n+(r.n===1?' vez':' vezes')+' e acertou '+r.k+'. Última resposta em '+local(r.t).toLocaleDateString('pt-BR')+': '+(r.ok?'certa':'errada')+'.':'Você ainda não respondeu esta questão.')+'</div>'}
+  if(s.pan==='nt')pan='<div class="qpan"><label class="fld"><span>Sua anotação</span><textarea data-qnt="'+q.id+'" maxlength="1000" rows="3" placeholder="Ex.: macete, artigo de lei, por que errei">'+esc(nt||'')+'</textarea></label><small>Salva automaticamente na sua conta.</small></div>';
+  return '<article class="qi" id="qi-'+q.id+'" data-n="'+n+'" style="--c:'+d.c+'">'
+    +'<header class="qih"><span class="qin">'+n+'</span><span class="qid">Q'+esc(q.id.toUpperCase())+'</span><span class="qip"><i></i>'+esc(d.n)+(qAss(q)?' <small>›</small> '+esc(qAss(q)):'')+'</span>'+(prev?'<em class="'+(prev.ok?'y':'n')+'">'+(prev.ok?'Acertou':'Errou')+' da última vez</em>':'')+'</header>'
+    +'<p class="qim"><span><b>Banca:</b> estilo '+esc(BANCAS[q.b])+'</span><span><b>Formato:</b> '+(ce?'Certo ou errado':'Múltipla escolha')+'</span><span><b>Origem:</b> inédita do Aconcursos</span></p>'
+    +'<div class="qib"><p class="qe">'+esc(q.q)+'</p><div class="qops'+(ce?' ce':'')+'">'+opts+'</div>'+(rev?fb:'<button class="btn pri qgo" type="button" data-qgo="'+q.id+'"'+(ch==null?' disabled':'')+'>Responder</button>')+'</div>'
+    +'<footer class="qif">'+acts.map(a=>'<button type="button" data-qa="'+a[0]+':'+q.id+'" aria-label="'+a[1]+'"'+(a[0]==='st'||a[0]==='nt'?' aria-pressed="'+(s.pan===a[0])+'"':a[0]==='cad'?' aria-pressed="'+sv+'"':a[0]==='gab'?' aria-pressed="'+rev+'"':'')+'><svg viewBox="0 0 24 24">'+QAI[a[0]]+'</svg><b>'+a[1]+'</b></button>').join('')+'</footer>'+pan+'</article>';
+}
+function qPager(pages){
+  if(pages<2)return '';const p=qPage,set=new Set([0,pages-1,p-1,p,p+1].filter(x=>x>=0&&x<pages)),arr=[...set].sort((a,b)=>a-b);let h='',last=-1;
+  arr.forEach(x=>{if(x-last>1)h+='<span>…</span>';h+='<button type="button" data-qp="'+x+'"'+(x===p?' aria-current="page"':'')+'>'+(x+1)+'</button>';last=x});
+  return '<nav class="qpg" aria-label="Páginas de questões"><button type="button" data-qp="'+(p-1)+'"'+(p?'':' disabled')+' aria-label="Página anterior">‹</button>'+h+'<button type="button" data-qp="'+(p+1)+'"'+(p<pages-1?'':' disabled')+' aria-label="Próxima página">›</button></nav>';
+}
+function qRedraw(id){const a=$('qi-'+id);if(a)a.outerHTML=qItem(QB.find(x=>x.id===id),+a.dataset.n)}
+let ntT=0;
+document.addEventListener('input',e=>{const t=e.target.closest('[data-qnt]');if(!t)return;const id=t.dataset.qnt;QS.nt=QS.nt||{};const v=t.value.trim();if(v)QS.nt[id]=t.value.slice(0,1000);else delete QS.nt[id];clearTimeout(ntT);ntT=setTimeout(saveProg,600)});
+document.addEventListener('click',e=>{
+  const go=e.target.closest('[data-qgo]');
+  if(go){const id=go.dataset.qgo,s=QST[id]||{};if(s.sel==null)return;const q=QB.find(x=>x.id===id),ok=qRecord(q,s.sel);s.rev=true;s.ans=true;QST[id]=s;
+    if(qf.ids&&qf.t){const [td,ti]=qf.t.split(':'),key=k(td,'q'+ti);if(!st.done[key]&&qf.ids.every(x=>QS.r[x]&&QS.r[x].t===isoL(today))){st.done[key]=isoL(today);saveProg();setTimeout(()=>toast('Questões da aula concluídas. Seu cronograma foi atualizado.'),1200)}}
+    qRedraw(id);toast(ok?'Resposta certa':'Resposta errada');return}
+  const pg=e.target.closest('[data-qp]');if(pg&&!pg.disabled){qPage=+pg.dataset.qp;renderQ();const l=document.querySelector('.qlbar');if(l)l.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'});return}
+  const qa=e.target.closest('[data-qa]');if(!qa)return;
+  const [a,id]=qa.dataset.qa.split(':'),s=QST[id]=QST[id]||{},q=QB.find(x=>x.id===id);
+  if(a==='gab'){if(s.ans)return;s.rev=!s.rev;qRedraw(id);return}
+  if(a==='redo'){s.rev=false;s.ans=false;s.sel=null;qRedraw(id);return}
+  if(a==='aula'){const x=qSug(q)[0];if(x)openLesson(x.d,x.i);return}
+  if(a==='st'||a==='nt'){s.pan=s.pan===a?null:a;qRedraw(id);if(s.pan==='nt'){const t=document.querySelector('[data-qnt="'+id+'"]');if(t)t.focus()}return}
+  if(a==='cad'){QS.cad=QS.cad||[];const i=QS.cad.indexOf(id);if(i<0){QS.cad.push(id);toast('Questão salva no caderno')}else{QS.cad.splice(i,1);toast('Questão tirada do caderno')}saveProg();qRedraw(id);return}
+  if(a==='err'){openFb('problema','Erro na questão Q'+id.toUpperCase()+': ');return}
+});
 document.addEventListener('click',e=>{
   const op=e.target.closest('[data-qo]');
   if(op&&!op.disabled){const i=+op.dataset.qo,n=op.dataset.qn;
+    if(n.startsWith('L:')){const id=n.slice(2);(QST[id]=QST[id]||{}).sel=i;op.parentElement.querySelectorAll('.qop').forEach(x=>{const on=x===op;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});const g=document.querySelector('[data-qgo="'+id+'"]');if(g)g.disabled=false;return}
     if(n==='q'){qSel=i;op.parentElement.querySelectorAll('.qop').forEach(x=>{const on=x===op;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});const g=$('qGo');if(g)g.disabled=false;return}
     if(sim&&!sim.done){sim.ans[n]=i;op.parentElement.querySelectorAll('.qop').forEach(x=>{const on=x===op;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});const c=$('sCnt');if(c)c.textContent=Object.keys(sim.ans).length+' de '+sim.qs.length+' respondidas';return}
   }
   const ql=e.target.closest('[data-ql]');if(ql){const [d,i]=ql.dataset.ql.split(':');openLesson(d,+i);return}
   const tr=e.target.closest('[data-qtrain]');if(tr){qf.d=tr.dataset.qtrain;qf.m='all';qList=null;location.hash='#questoes';return}
   if(e.target.closest('#dWrong')){qf={d:'',b:'',m:'wrong',c:''};qList=null;location.hash='#questoes';return}
-  if(e.target.closest('#dZero')){if(!zArm){zArm=true;e.target.closest('#dZero').textContent='Toque de novo para zerar';return}QS={r:{},sims:[]};zArm=false;saveProg();renderQ();toast('Estatísticas zeradas');return}
+  if(e.target.closest('#dZero')){if(!zArm){zArm=true;e.target.closest('#dZero').textContent='Toque de novo para zerar';return}QS={r:{},sims:[],cad:QS.cad||[],nt:QS.nt||{}};zArm=false;saveProg();renderQ();toast('Estatísticas zeradas');return}
 });
 // ---------- simulado ----------
 /* Estrutura das provas para os simulados. f: me5 (5 alternativas), me4 (4 alternativas), ce (certo ou errado).
@@ -4025,9 +4108,9 @@ function statsHTML(){
 const cur=()=>disc(st.d)||D[0];
 const nDone=d=>d.a.filter((_,i)=>st.done[k(d.id,i)]).length;
 function aulasHead(){
-  const tot=D.reduce((a,d)=>a+d.a.filter(x=>x[1]).length,0);
+  const tot=D.reduce((a,d)=>a+d.a.length,0),vid=D.reduce((a,d)=>a+d.a.filter(x=>x[1]).length,0);
   const c=prof&&concOf(prof);
-  $('count').textContent=c?c.o+' · '+c.c:tot+' aulas gratuitas em '+D.length+' matérias';
+  $('count').textContent=c?c.o+' · '+c.c:tot+' aulas gratuitas em '+D.length+' matérias, '+vid+' delas em vídeo';
   $('pbarA').innerHTML=planBar();
 }
 let chipAll=false;
