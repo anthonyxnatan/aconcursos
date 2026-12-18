@@ -594,7 +594,9 @@ li.done .it{color:var(--mute)}
 .qbar em{font-style:normal;font-size:12.5px;padding:3px 10px;border-radius:999px}
 .qbar em.y{background:color-mix(in srgb,#12a150 14%,transparent);color:#0b8a43}.qbar em.n{background:color-mix(in srgb,#d6336c 12%,transparent);color:#c2255c}
 .qpb{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.qpb i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
-.qc{border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,3vw,26px);margin-bottom:14px;background:var(--bg);animation:in .3s ease}
+.qc{border:1px solid light-dark(var(--line),#323848);border-radius:var(--r);padding:clamp(16px,3vw,26px);margin-bottom:18px;background:light-dark(var(--bg),#161a23);box-shadow:light-dark(none,0 6px 22px rgba(0,0,0,.45));animation:in .3s ease}
+.qc .qop{background:light-dark(#fff,#0f1219)}
+.qc .qop.sel{background:var(--tint)}
 .qn{margin:0 0 8px;font-weight:700;color:var(--acc);font-size:14px}
 .qtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .qtags span{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card);color:var(--mute)}
@@ -618,10 +620,14 @@ li.done .it{color:var(--mute)}
 .qlbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:6px 0 16px}
 .qlbar>span{margin-right:auto;align-self:center;font-weight:600;color:var(--mute);font-size:14px}
 .qlbar .sel{flex:0 1 190px}
-.qlist{display:flex;flex-direction:column;gap:18px}
-.qi{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);animation:in .3s ease}
-.qih{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:var(--card);font-size:13px}
-.qin{font-weight:700;color:var(--mute);min-width:18px}
+.qlist{display:flex;flex-direction:column;gap:22px}
+.qi{border:1px solid light-dark(var(--line),#323848);border-left:4px solid var(--c);border-radius:18px;overflow:hidden;background:light-dark(#fff,#161a23);box-shadow:light-dark(0 1px 3px rgba(16,20,30,.06),0 6px 22px rgba(0,0,0,.45));animation:in .3s ease}
+.qi .qop{background:light-dark(#fff,#0f1219);border-color:light-dark(var(--line),#2f3544)}
+.qi .qop.sel{background:var(--tint);border-color:var(--acc)}
+.qi .qop.right{background:color-mix(in srgb,#12a150 12%,transparent);border-color:#12a150}
+.qi .qop.wrong{background:color-mix(in srgb,#d6336c 11%,transparent);border-color:#d6336c}
+.qih{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:11px 16px;background:light-dark(var(--card),#1f2430);border-bottom:1px solid light-dark(transparent,#323848);font-size:13px}
+.qin{display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:8px;font-weight:700;font-size:12.5px;color:#fff;background:var(--c)}
 .qid{font:600 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:6px}
 .qip{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .qip i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
@@ -629,12 +635,12 @@ li.done .it{color:var(--mute)}
 .qih em{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
 .qih em.y{background:color-mix(in srgb,#12a150 14%,transparent);color:light-dark(#0b8a43,#3fd17f)}
 .qih em.n{background:color-mix(in srgb,#d6336c 12%,transparent);color:light-dark(#c2255c,#ff8fb1)}
-.qim{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:9px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.qim{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:9px 16px;border-bottom:1px solid light-dark(var(--line),#2a2f3c);font-size:12.5px;color:var(--mute)}
 .qim b{color:var(--ink);font-weight:600}
 .qib{padding:16px 16px 18px}
 .qgo{margin-top:14px}
 .qgo:disabled{opacity:.45;cursor:default}
-.qif{display:flex;flex-wrap:wrap;border-top:1px solid var(--line)}
+.qif{display:flex;flex-wrap:wrap;border-top:1px solid light-dark(var(--line),#2a2f3c);background:light-dark(transparent,#131720)}
 .qif button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 10px;border:0;background:none;font:inherit;font-size:13px;color:var(--mute);cursor:pointer;transition:background .15s,color .15s}
 .qif button:hover,.qif button[aria-pressed=true]{color:var(--acc);background:var(--tint)}
 .qif button b{font-weight:500}
@@ -1100,7 +1106,7 @@ const disc=id=>D.find(x=>x.id===id);
 /* ---------- dados do aluno ---------- */
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 /* ---------- versão: evita ficar preso numa cópia antiga guardada pelo navegador ---------- */
-const APP_VERSION='20261218135633';
+const APP_VERSION='20261218140023';
 let upShown=false;
 async function checkVersion(first){
   if(IN_CLAUDE||location.protocol==='file:')return;
